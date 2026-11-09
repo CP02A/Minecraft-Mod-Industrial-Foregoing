@@ -29,7 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
@@ -42,6 +42,10 @@ import java.util.UUID;
 public class BackpackDataManager extends SavedData {
     public static HashMap<String, BackpackItemHandler> CLIENT_SIDE_BACKPACKS = new HashMap<>();
 
+    public static final net.minecraft.world.level.saveddata.SavedDataType<BackpackDataManager> TYPE = new net.minecraft.world.level.saveddata.SavedDataType<>(
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(com.buuz135.industrial.utils.Reference.MOD_ID, BackpackDataManager.NAME.toLowerCase(java.util.Locale.ROOT)),
+            level -> new BackpackDataManager(),
+            level -> CompoundTag.CODEC.xmap(tag -> BackpackDataManager.load(level.registryAccess(), tag), data -> data.save(new CompoundTag(), level.registryAccess())));
     public static final String NAME = "IFBackpack";
     public static final int SLOT_AMOUNT = 4 * 8;
     public HashMap<String, BackpackItemHandler> itemHandlers;
@@ -66,10 +70,10 @@ public class BackpackDataManager extends SavedData {
     public static BackpackDataManager load(HolderLookup.Provider provider, CompoundTag nbt) {
         BackpackDataManager manager = new BackpackDataManager();
         manager.itemHandlers = new HashMap<>();
-        CompoundTag backpacks = nbt.getCompound("Backpacks");
-        for (String s : backpacks.getAllKeys()) {
+        CompoundTag backpacks = nbt.getCompoundOrEmpty("Backpacks");
+        for (String s : backpacks.keySet()) {
             BackpackItemHandler hander = new BackpackItemHandler(manager);
-            hander.deserializeNBT(provider, backpacks.getCompound(s));
+            hander.deserializeNBT(provider, backpacks.getCompoundOrEmpty(s));
             manager.itemHandlers.put(s, hander);
         }
 
@@ -81,13 +85,12 @@ public class BackpackDataManager extends SavedData {
         if (world instanceof ServerLevel) {
             ServerLevel serverWorld = ((ServerLevel) world).getServer().getLevel(Level.OVERWORLD);
             BackpackDataManager data = serverWorld.getDataStorage().computeIfAbsent(
-                    new Factory<>(BackpackDataManager::new, (compoundTag, provider) -> BackpackDataManager.load(provider, compoundTag)), NAME);
+                    TYPE);
             return data;
         }
         return null;
     }
 
-    @Override
     public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
         CompoundTag nbt = new CompoundTag();
         itemHandlers.forEach((s, iItemHandler) -> nbt.put(s, iItemHandler.serializeNBT(provider)));
@@ -124,11 +127,11 @@ public class BackpackDataManager extends SavedData {
 
         @Override
         public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-            CompoundTag slots = nbt.getCompound("Slots");
-            for (String s : slots.getAllKeys()) {
-                definitionList.get(Integer.parseInt(s)).deserializeNBT(provider, slots.getCompound(s));
+            CompoundTag slots = nbt.getCompoundOrEmpty("Slots");
+            for (String s : slots.keySet()) {
+                definitionList.get(Integer.parseInt(s)).deserializeNBT(provider, slots.getCompoundOrEmpty(s));
             }
-            this.maxAmount = nbt.getInt("MaxAmount");
+            this.maxAmount = nbt.getIntOr("MaxAmount", 0);
         }
 
         @Override
@@ -246,7 +249,7 @@ public class BackpackDataManager extends SavedData {
         @Override
         public CompoundTag serializeNBT(HolderLookup.Provider provider) {
             CompoundTag compoundNBT = new CompoundTag();
-            compoundNBT.put("Stack", stack.saveOptional(provider));
+            compoundNBT.put("Stack", com.hrznstudio.titanium.util.ItemStackSerialization.save(provider, stack));
             compoundNBT.putInt("Amount", amount);
             compoundNBT.putBoolean("Void", voidItems);
             compoundNBT.putBoolean("Refill", refillItems);
@@ -255,10 +258,10 @@ public class BackpackDataManager extends SavedData {
 
         @Override
         public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-            this.stack = ItemStack.parseOptional(provider, nbt.getCompound("Stack"));
-            this.amount = nbt.getInt("Amount");
-            this.voidItems = nbt.getBoolean("Void");
-            this.refillItems = nbt.getBoolean("Refill");
+            this.stack = com.hrznstudio.titanium.util.ItemStackSerialization.load(provider, nbt.getCompoundOrEmpty("Stack"));
+            this.amount = nbt.getIntOr("Amount", 0);
+            this.voidItems = nbt.getBooleanOr("Void", false);
+            this.refillItems = nbt.getBooleanOr("Refill", false);
         }
 
         public boolean isVoidItems() {

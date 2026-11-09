@@ -26,7 +26,7 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.misc.tile.StasisChamberTile;
 import com.buuz135.industrial.module.ModuleMisc;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -53,7 +53,7 @@ public class StasisChamberBlock extends IndustrialBlock<StasisChamberTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this).pattern("sss").pattern("gmg").pattern("ipi")
+        IFShapedRecipeBuilder.shapedRecipe(this).pattern("sss").pattern("gmg").pattern("ipi")
                 .define('s', Blocks.SOUL_SAND)
                 .define('g', Items.GHAST_TEAR)
                 .define('m', IndustrialTags.Items.MACHINE_FRAME_ADVANCED)

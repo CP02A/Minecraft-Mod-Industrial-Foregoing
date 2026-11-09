@@ -26,10 +26,10 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.agriculturehusbandry.tile.SewageComposterTile;
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import com.hrznstudio.titanium.util.TagUtil;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -55,14 +55,14 @@ public class SewageComposterBlock extends IndustrialBlock<SewageComposterTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("PFP").pattern("DMD").pattern("BGB")
                 .define('P', IndustrialTags.Items.PLASTIC)
                 .define('F', Items.FURNACE)
                 .define('D', Items.PISTON)
                 .define('B', Items.BRICK)
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_PITY)
-                .define('G', TagUtil.getItemTag(ResourceLocation.fromNamespaceAndPath("c", "gears/iron")))
+                .define('G', TagUtil.getItemTag(Identifier.fromNamespaceAndPath("c", "gears/iron")))
                 .save(consumer);
     }
 }

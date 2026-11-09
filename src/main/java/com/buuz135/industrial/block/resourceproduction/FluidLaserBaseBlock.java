@@ -26,7 +26,7 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.resourceproduction.tile.FluidLaserBaseTile;
 import com.buuz135.industrial.module.ModuleResourceProduction;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -45,7 +45,7 @@ public class FluidLaserBaseBlock extends IndustrialBlock<FluidLaserBaseTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this).pattern("pfp").pattern("bmb").pattern("grg")
+        IFShapedRecipeBuilder.shapedRecipe(this).pattern("pfp").pattern("bmb").pattern("grg")
                 .define('p', IndustrialTags.Items.PLASTIC)
                 .define('f', Items.DIAMOND_PICKAXE)
                 .define('b', Items.BUCKET)

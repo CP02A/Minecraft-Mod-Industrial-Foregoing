@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import net.neoforged.neoforge.items.IItemHandler;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.AnimalFeederConfig;
@@ -74,7 +75,7 @@ public class AnimalFeederTile extends IndustrialAreaWorkingTile<AnimalFeederTile
                     stack = getFeedingItem(secondParent);
                     if (stack.isEmpty()) {
                         original.setCount(1);
-                        ItemHandlerHelper.insertItem(input, original, false);
+                        ItemHandlerHelper.insertItem(IItemHandler.of(input), original, false);
                         continue;
                     }
                     stack.shrink(1);

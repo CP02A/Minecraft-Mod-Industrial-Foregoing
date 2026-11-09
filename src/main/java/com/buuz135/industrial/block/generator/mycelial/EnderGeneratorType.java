@@ -22,6 +22,9 @@
 
 package com.buuz135.industrial.block.generator.mycelial;
 
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
+import com.buuz135.industrial.utils.IFCompat;
+import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.plugin.jei.generator.MycelialGeneratorRecipe;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
@@ -33,7 +36,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -66,15 +69,15 @@ public class EnderGeneratorType implements IMycelialGeneratorType {
     }
 
     @Override
-    public boolean canStart(INBTSerializable<CompoundTag>[] inputs) {
+    public boolean canStart(Object[] inputs) {
         return inputs.length > 0 && inputs[0] instanceof SidedInventoryComponent && ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).getCount() > 0;
     }
 
     @Override
-    public Pair<Integer, Integer> getTimeAndPowerGeneration(INBTSerializable<CompoundTag>[] inputs) {
+    public Pair<Integer, Integer> getTimeAndPowerGeneration(Object[] inputs) {
         if (inputs.length > 0 && inputs[0] instanceof SidedInventoryComponent && ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).getCount() > 0) {
             ItemStack ender = ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).copy();
-            ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).shrink(1);
+            IFCompat.shrinkSlot(((SidedInventoryComponent<?>) inputs[0]), 0, 1);
             return calculate(ender);
         }
         return Pair.of(0, 80);
@@ -101,7 +104,7 @@ public class EnderGeneratorType implements IMycelialGeneratorType {
         for (Item item : new Item[]{Items.ENDER_EYE, Items.ENDER_PEARL}) {
             ItemStack stack = new ItemStack(item);
             Pair<Integer, Integer> power = calculate(stack);
-            recipes.add(new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(Ingredient.of(stack))), new ArrayList<>(), power.getLeft(), power.getRight()));
+            recipes.add(new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(IFIngredients.of(stack))), new ArrayList<>(), power.getLeft(), power.getRight()));
         }
         return recipes;
     }
@@ -112,7 +115,7 @@ public class EnderGeneratorType implements IMycelialGeneratorType {
     }
 
     @Override
-    public ShapedRecipeBuilder addIngredients(ShapedRecipeBuilder recipeBuilder) {
+    public IFShapedRecipeBuilder addIngredients(IFShapedRecipeBuilder recipeBuilder) {
         recipeBuilder = recipeBuilder.define('B', Items.ENDER_PEARL)
                 .define('C', Items.ENDER_EYE)
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_ADVANCED);

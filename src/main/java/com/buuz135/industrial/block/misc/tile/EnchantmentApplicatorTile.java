@@ -21,6 +21,10 @@
  */
 package com.buuz135.industrial.block.misc.tile;
 
+import com.buuz135.industrial.utils.IFCompat;
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentApplicatorConfig;
 import com.buuz135.industrial.gui.component.TextureScreenAddon;
@@ -39,7 +43,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -70,7 +74,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
 
     public EnchantmentApplicatorTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleMisc.ENCHANTMENT_APPLICATOR, 112, 40, blockPos, blockState);
-        this.addTank(tank = (SidedFluidTankComponent<EnchantmentApplicatorTile>) new SidedFluidTankComponent<EnchantmentApplicatorTile>("essence", EnchantmentApplicatorConfig.tankSize, 34, 20, 0).
+        this.addTank(tank = (SidedFluidTankComponent<EnchantmentApplicatorTile>) new IFSidedFluidTankComponent<EnchantmentApplicatorTile>("essence", EnchantmentApplicatorConfig.tankSize, 34, 20, 0).
                 setColor(DyeColor.LIME).
                 setComponentHarness(this).
                 setOnContentChange(() -> syncObject(this.tank)).
@@ -126,11 +130,10 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
         return xp > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) xp;
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void initClient() {
         super.initClient();
-        ResourceLocation res = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+        Identifier res = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
         this.addGuiAddonFactory(() -> new TextureScreenAddon(158, 4, 14, 14, res, 96, 233) {
 
             @Override
@@ -146,7 +149,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
     public boolean canIncrease() {
         Pair<ItemStack, Integer> output = updateRepairOutput();
         long amount = this.tank.getFluidAmount();
-        var capability = this.level.getCapability(Capabilities.FluidHandler.BLOCK, this.worldPosition.above(), Direction.DOWN);
+        var capability = TransferCompat.fluidBlock(this.level, this.worldPosition.above(), Direction.DOWN);
         if (capability != null) {
             amount += getMatchingAmount(capability);
         }
@@ -158,14 +161,14 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
         return () -> {
             Pair<ItemStack, Integer> output = updateRepairOutput();
             this.inputFirst.setStackInSlot(0, ItemStack.EMPTY);
-            this.inputSecond.getStackInSlot(0).shrink(1);
+            IFCompat.shrinkSlot(this.inputSecond, 0, 1);
             this.output.setStackInSlot(0, output.getLeft());
             var amount = getEssenceConsumed(output.getRight());
-            var capability = this.level.getCapability(Capabilities.FluidHandler.BLOCK, this.worldPosition.above(), Direction.DOWN);
+            var capability = TransferCompat.fluidBlock(this.level, this.worldPosition.above(), Direction.DOWN);
             if (capability != null) {
                 amount = drainAmount(amount, capability);
             }
-            if (amount > 0) this.tank.drainForced(amount, IFluidHandler.FluidAction.EXECUTE);
+            if (amount > 0) TransferCompat.drainForced(this.tank, amount, IFluidHandler.FluidAction.EXECUTE);
         };
     }
 
@@ -206,7 +209,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
             boolean addEnchantment = false;
             if (!inputSecond.isEmpty()) {
                 addEnchantment = inputSecond.has(DataComponents.STORED_ENCHANTMENTS);
-                if (inputFirstCopy.isDamageableItem() && inputFirstCopy.getItem().isValidRepairItem(inputFirst, inputSecond)) { //Combine
+                if (inputFirstCopy.isDamageableItem() && inputFirstCopy.isValidRepairItem(inputSecond)) { //Combine
                     int l2 = Math.min(inputFirstCopy.getDamageValue(), inputFirstCopy.getMaxDamage() / 4);
                     if (l2 <= 0) { //No Output
                         return Pair.of(ItemStack.EMPTY, 0);
@@ -276,7 +279,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
                     }
                 }
             }
-            if (addEnchantment && !inputFirstCopy.isBookEnchantable(inputSecond)) inputFirstCopy = ItemStack.EMPTY;
+            // TODO(26.1 port): NeoForge removed IItemStackExtension#isBookEnchantable (it defaulted to true); no per-item book veto anymore.
             maximumCost = j + i;
             if (i <= 0) {
                 inputFirstCopy = ItemStack.EMPTY;

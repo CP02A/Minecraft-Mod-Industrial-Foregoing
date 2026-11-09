@@ -26,7 +26,7 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.agriculturehusbandry.tile.AnimalRancherTile;
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -53,7 +53,7 @@ public class AnimalRancherBlock extends IndustrialBlock<AnimalRancherTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("PPP").pattern("SBS").pattern("GMG")
                 .define('P', IndustrialTags.Items.PLASTIC)
                 .define('G', IndustrialTags.Items.GEAR_GOLD)

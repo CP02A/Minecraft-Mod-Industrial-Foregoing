@@ -35,7 +35,7 @@ public class InfinityTankStorage implements IFluidHandlerItem, IScreenAddonProvi
         for (TankDefinition tankDefinition : this.tanks) {
             var tank = new FluidTank(tankDefinition.capacity(), tankDefinition.filter());
             if (component.contains(tankDefinition.name())) {
-                tank = tank.readFromNBT(IFAttachments.registryAccess(), component.getCompound(tankDefinition.name()));
+                tank.setFluid(com.buuz135.industrial.utils.IFCompat.loadFluid(IFAttachments.registryAccess(), component.getCompoundOrEmpty(tankDefinition.name())));
             }
             tankMap.put(tankDefinition.name(), tank);
         }
@@ -118,15 +118,14 @@ public class InfinityTankStorage implements IFluidHandlerItem, IScreenAddonProvi
         var component = new CompoundTag();
         for (TankDefinition tankDefinition : this.tanks) {
             var tank = tankMap.get(tankDefinition.name());
-            component.put(tankDefinition.name(), tank.writeToNBT(IFAttachments.registryAccess(), component.getCompound(tankDefinition.name())));
+            component.put(tankDefinition.name(), com.buuz135.industrial.utils.IFCompat.saveFluid(IFAttachments.registryAccess(), tank.getFluid()));
         }
         this.stack.set(IFAttachments.INFINITY_TANKS, component);
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
-    public @NotNull List<IFactory<? extends IScreenAddon>> getScreenAddons() {
-        List<IFactory<? extends IScreenAddon>> list = new ArrayList<>();
+    public @NotNull List<IFactory<?>> getScreenAddons() {
+        List<IFactory<?>> list = new ArrayList<>();
         for (int i = 0; i < this.tanks.size(); i++) {
             var tankDefinition = this.tanks.get(i);
             int finalI = i;

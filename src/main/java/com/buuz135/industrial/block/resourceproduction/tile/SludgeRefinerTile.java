@@ -22,6 +22,10 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import net.neoforged.neoforge.items.IItemHandler;
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.SludgeRefinerConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -56,7 +60,7 @@ public class SludgeRefinerTile extends IndustrialProcessingTile<SludgeRefinerTil
 
     public SludgeRefinerTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleResourceProduction.SLUDGE_REFINER, 53, 40, blockPos, blockState);
-        addTank(sludge = (SidedFluidTankComponent<SludgeRefinerTile>) new SidedFluidTankComponent<SludgeRefinerTile>("sludge", SludgeRefinerConfig.maxSludgeTankSize, 31, 20, 0)
+        addTank(sludge = (SidedFluidTankComponent<SludgeRefinerTile>) new IFSidedFluidTankComponent<SludgeRefinerTile>("sludge", SludgeRefinerConfig.maxSludgeTankSize, 31, 20, 0)
                 .setColor(DyeColor.MAGENTA)
                 .setComponentHarness(this)
                 .setTankAction(FluidTankComponent.Action.FILL)
@@ -79,11 +83,11 @@ public class SludgeRefinerTile extends IndustrialProcessingTile<SludgeRefinerTil
     @Override
     public Runnable onFinish() {
         return () -> {
-            Optional<Holder<Item>> optionalItem = BuiltInRegistries.ITEM.getRandomElementOf(IndustrialTags.Items.SLUDGE_OUTPUT, this.level.random);
+            Optional<Holder<Item>> optionalItem = BuiltInRegistries.ITEM.getRandomElementOf(IndustrialTags.Items.SLUDGE_OUTPUT, this.level.getRandom());
             optionalItem.ifPresent(item -> {
-                if (ItemHandlerHelper.insertItem(output, new ItemStack(item), true).isEmpty()) {
-                    sludge.drainForced(500, IFluidHandler.FluidAction.EXECUTE);
-                    ItemHandlerHelper.insertItem(output, new ItemStack(item), false);
+                if (ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(item), true).isEmpty()) {
+                    TransferCompat.drainForced(sludge, 500, IFluidHandler.FluidAction.EXECUTE);
+                    ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(item), false);
                 }
             });
         };

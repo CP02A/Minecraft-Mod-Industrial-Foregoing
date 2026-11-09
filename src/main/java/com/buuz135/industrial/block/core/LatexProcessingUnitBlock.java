@@ -26,7 +26,7 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.core.tile.LatexProcessingUnitTile;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -55,7 +55,7 @@ public class LatexProcessingUnitBlock extends IndustrialBlock<LatexProcessingUni
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("IGI").pattern("BMB").pattern("IFI")
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('G', Tags.Items.STORAGE_BLOCKS_REDSTONE)

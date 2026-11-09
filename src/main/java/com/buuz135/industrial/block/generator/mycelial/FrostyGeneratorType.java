@@ -22,6 +22,9 @@
 
 package com.buuz135.industrial.block.generator.mycelial;
 
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
+import com.buuz135.industrial.utils.IFCompat;
+import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.plugin.jei.generator.MycelialGeneratorRecipe;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
@@ -40,7 +43,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -73,15 +76,15 @@ public class FrostyGeneratorType implements IMycelialGeneratorType {
     }
 
     @Override
-    public boolean canStart(INBTSerializable<CompoundTag>[] inputs) {
+    public boolean canStart(Object[] inputs) {
         return inputs.length > 0 && inputs[0] instanceof SidedInventoryComponent && ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).getCount() > 0;
     }
 
     @Override
-    public Pair<Integer, Integer> getTimeAndPowerGeneration(INBTSerializable<CompoundTag>[] inputs) {
+    public Pair<Integer, Integer> getTimeAndPowerGeneration(Object[] inputs) {
         if (inputs.length > 0 && inputs[0] instanceof SidedInventoryComponent && ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).getCount() > 0) {
             ItemStack stack = ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).copy();
-            ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).shrink(1);
+            IFCompat.shrinkSlot(((SidedInventoryComponent<?>) inputs[0]), 0, 1);
             return calculate(stack);
         }
         return Pair.of(0, 80);
@@ -108,7 +111,7 @@ public class FrostyGeneratorType implements IMycelialGeneratorType {
         for (Item item : new Item[]{Items.ICE, Items.PACKED_ICE, Items.SNOWBALL, Items.SNOW_BLOCK, Items.SNOW, Items.BLUE_ICE}) {
             ItemStack stack = new ItemStack(item);
             Pair<Integer, Integer> power = calculate(stack);
-            recipes.add(new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(Ingredient.of(stack))), new ArrayList<>(), power.getLeft(), power.getRight()));
+            recipes.add(new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(IFIngredients.of(stack))), new ArrayList<>(), power.getLeft(), power.getRight()));
         }
         return recipes;
     }
@@ -124,7 +127,7 @@ public class FrostyGeneratorType implements IMycelialGeneratorType {
     }
 
     @Override
-    public ShapedRecipeBuilder addIngredients(ShapedRecipeBuilder recipeBuilder) {
+    public IFShapedRecipeBuilder addIngredients(IFShapedRecipeBuilder recipeBuilder) {
         recipeBuilder = recipeBuilder.define('B', Items.SNOWBALL)
                 .define('C', Blocks.ICE)
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_SIMPLE);
@@ -135,7 +138,7 @@ public class FrostyGeneratorType implements IMycelialGeneratorType {
     public void onTick(Level world, BlockPos pos) {
         AABB area = new AABB(pos.getX() - 3, pos.getY() - 3, pos.getZ() - 3, pos.getX() + 3, pos.getY() + 3, pos.getZ() + 3);
         for (LivingEntity livingEntity : world.getEntitiesOfClass(LivingEntity.class, area)) {
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 4));
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 4));
         }
     }
 

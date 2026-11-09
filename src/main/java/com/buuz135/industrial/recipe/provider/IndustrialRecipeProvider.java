@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.recipe.provider;
 
+import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
@@ -30,15 +31,19 @@ import com.buuz135.industrial.module.ModuleTool;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.api.IRecipeProvider;
 import com.hrznstudio.titanium.block.BasicBlock;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapelessRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapelessRecipeBuilder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -55,7 +60,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-public class IndustrialRecipeProvider extends RecipeProvider {
+public class IndustrialRecipeProvider extends RecipeProvider.Runner {
 
     private final Lazy<List<Block>> blocks;
 
@@ -65,13 +70,40 @@ public class IndustrialRecipeProvider extends RecipeProvider {
     }
 
     @Override
-    public void buildRecipes(RecipeOutput consumer) {
+    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        return new Provider(registries, output, this.blocks);
+    }
+
+    @Override
+    public String getName() {
+        return "Industrial Foregoing Recipes";
+    }
+
+    private static class Provider extends RecipeProvider {
+
+        private final Lazy<List<Block>> blocks;
+
+        protected Provider(HolderLookup.Provider registries, RecipeOutput output, Lazy<List<Block>> blocks) {
+            super(registries, output);
+            this.blocks = blocks;
+        }
+
+    @Override
+    protected void buildRecipes() {
+        IFIngredients.setItemLookup(this.items);
+        // 26.1: item default components are bound when server resources load, which never happens in datagen.
+        // IF's recipe definitions create ItemStacks, so bind them here from the datagen registries.
+        if (!net.minecraft.world.item.Items.STONE.builtInRegistryHolder().areComponentsBound()) {
+            net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(this.registries)
+                    .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
+        }
+        RecipeOutput consumer = this.output;
         this.blocks.get().stream().filter(block -> block instanceof BasicBlock).map(block -> (BasicBlock) block).forEach(blockBase -> blockBase.registerRecipe(consumer));
-        TitaniumShapedRecipeBuilder.shapedRecipe(ModuleCore.PINK_SLIME_BLOCK.get())
+        IFShapedRecipeBuilder.shapedRecipe(ModuleCore.PINK_SLIME_BLOCK.get())
                 .pattern("PPP").pattern("PPP").pattern("PPP")
                 .define('P', ModuleCore.PINK_SLIME_ITEM.get())
                 .save(consumer);
-        TitaniumShapelessRecipeBuilder.shapelessRecipe(ModuleCore.PINK_SLIME_ITEM.get(), 9)
+        IFShapelessRecipeBuilder.shapelessRecipe(ModuleCore.PINK_SLIME_ITEM.get(), 9)
                 .requires(ModuleCore.PINK_SLIME_BLOCK.get())
                 .save(consumer);
         //TRANSPORT
@@ -99,22 +131,22 @@ public class IndustrialRecipeProvider extends RecipeProvider {
         ((IRecipeProvider) ModuleCore.PROCESSING_ADDON_1.get()).registerRecipe(consumer);
         ((IRecipeProvider) ModuleCore.PROCESSING_ADDON_2.get()).registerRecipe(consumer);
         ((IRecipeProvider) ModuleCore.MACHINE_SETTINGS_COPIER.get()).registerRecipe(consumer);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModuleCore.DRY_RUBBER.get()), RecipeCategory.MISC, ModuleCore.PLASTIC.get(), 0.3f, 200).unlockedBy("has_plastic", this.has(ModuleCore.DRY_RUBBER.get())).save(consumer);
-        TitaniumShapedRecipeBuilder.shapedRecipe(ModuleCore.PITY.get())
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModuleCore.DRY_RUBBER.get()), RecipeCategory.MISC, CookingBookCategory.MISC, ModuleCore.PLASTIC.get(), 0.3f, 200).unlockedBy("has_plastic", this.has(ModuleCore.DRY_RUBBER.get())).save(consumer);
+        IFShapedRecipeBuilder.shapedRecipe(ModuleCore.PITY.get())
                 .pattern("WIW").pattern("IRI").pattern("WIW")
                 .define('W', ItemTags.LOGS)
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('R', Tags.Items.STORAGE_BLOCKS_REDSTONE)
                 .save(consumer);
-        TitaniumShapedRecipeBuilder.shapedRecipe(ModuleCore.IRON_GEAR.get())
+        IFShapedRecipeBuilder.shapedRecipe(ModuleCore.IRON_GEAR.get())
                 .pattern(" P ").pattern("P P").pattern(" P ")
                 .define('P', Items.IRON_INGOT)
                 .save(consumer);
-        TitaniumShapedRecipeBuilder.shapedRecipe(ModuleCore.GOLD_GEAR.get())
+        IFShapedRecipeBuilder.shapedRecipe(ModuleCore.GOLD_GEAR.get())
                 .pattern(" P ").pattern("P P").pattern(" P ")
                 .define('P', Items.GOLD_INGOT)
                 .save(consumer);
-        TitaniumShapedRecipeBuilder.shapedRecipe(ModuleCore.DIAMOND_GEAR.get())
+        IFShapedRecipeBuilder.shapedRecipe(ModuleCore.DIAMOND_GEAR.get())
                 .pattern(" P ").pattern("P P").pattern(" P ")
                 .define('P', Items.DIAMOND)
                 .save(consumer);
@@ -123,11 +155,14 @@ public class IndustrialRecipeProvider extends RecipeProvider {
             ((IRecipeProvider) laserLen.get()).registerRecipe(consumer);
         }
         for (DyeColor value : DyeColor.values()) {
-            TitaniumShapelessRecipeBuilder.shapelessRecipe(ModuleCore.LASER_LENS[value.getId()].get())
-                    .requires(Ingredient.of(Arrays.stream(ModuleCore.LASER_LENS).map(itemRegistryObject -> new ItemStack(itemRegistryObject.get())).collect(Collectors.toList()).stream()))
+            // Titanium 26.1's shapeless builder has no Ingredient/custom-id overloads anymore; use the vanilla builder directly
+            ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModuleCore.LASER_LENS[value.getId()].get())
+                    .requires(Ingredient.of(Arrays.stream(ModuleCore.LASER_LENS).map(DeferredHolder::get)))
                     .requires(value.getTag())
-                    .save(consumer, ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "laser_lens_" + value.getSerializedName() + "_recolor"));
+                    .unlockedBy("has_item", this.has(ModuleCore.LASER_LENS[0].get()))
+                    .save(consumer, ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_lens_" + value.getSerializedName() + "_recolor")));
         }
         IndustrialSerializableProvider.init(consumer);
+    }
     }
 }

@@ -22,6 +22,10 @@
 
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import net.neoforged.neoforge.items.IItemHandler;
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.api.plant.PlantRecollectable;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
@@ -70,12 +74,12 @@ public class PlantGathererTile extends IndustrialAreaWorkingTile<PlantGathererTi
                 .setColor(DyeColor.ORANGE)
                 .setRange(5, 3)
                 .setComponentHarness(this));
-        addTank(tank = (SidedFluidTankComponent<PlantGathererTile>) new SidedFluidTankComponent<PlantGathererTile>("sludge", PlantGathererConfig.maxSludgeTankSize, 43, 20, 1)
+        addTank(tank = (SidedFluidTankComponent<PlantGathererTile>) new IFSidedFluidTankComponent<PlantGathererTile>("sludge", PlantGathererConfig.maxSludgeTankSize, 43, 20, 1)
                 .setColor(DyeColor.MAGENTA)
                 .setTankAction(FluidTankComponent.Action.DRAIN)
                 .setTankType(FluidTankComponent.Type.SMALL)
                 .setComponentHarness(this));
-        addTank(ether = (SidedFluidTankComponent<PlantGathererTile>) new SidedFluidTankComponent<PlantGathererTile>("ether", PlantGathererConfig.maxEtherTankSize, 43, 57, 2)
+        addTank(ether = (SidedFluidTankComponent<PlantGathererTile>) new IFSidedFluidTankComponent<PlantGathererTile>("ether", PlantGathererConfig.maxEtherTankSize, 43, 57, 2)
                 .setColor(DyeColor.CYAN)
                 .setTankAction(FluidTankComponent.Action.FILL)
                 .setTankType(FluidTankComponent.Type.SMALL)
@@ -95,7 +99,7 @@ public class PlantGathererTile extends IndustrialAreaWorkingTile<PlantGathererTi
     public IndustrialWorkingTile.WorkAction work() {
         if (this.etherBar.getProgress() == 0 && this.ether.getFluidAmount() > 0) {
             this.etherBar.setProgress(this.etherBar.getMaxProgress());
-            this.ether.drainForced(1, IFluidHandler.FluidAction.EXECUTE);
+            TransferCompat.drainForced(this.ether, 1, IFluidHandler.FluidAction.EXECUTE);
         }
         if (hasEnergy(powerPerOperation)) {
             int amount = Math.max(1, BlockUtils.getBlockPosInAABB(getWorkingArea().bounds()).size() / 20);
@@ -103,19 +107,19 @@ public class PlantGathererTile extends IndustrialAreaWorkingTile<PlantGathererTi
                 BlockPos pointed = getPointedBlockPos();
                 if (isLoaded(pointed) && !ItemStackUtils.isInventoryFull(output)) {
                     if (this.etherBar.getProgress() > 0) {
-                        if (HydroponicBedTile.tryToHarvestAndReplant(this.level, pointed, this.level.getBlockState(pointed), this.output, this.etherBar, this, () -> {
+                        if (HydroponicBedTile.tryToHarvestAndReplant(this.level, pointed, this.level.getBlockState(pointed), IItemHandler.of(this.output), this.etherBar, this, () -> {
                             Optional<PlantRecollectable> optional = IFRegistries.PLANT_RECOLLECTABLES_REGISTRY.stream().filter(plantRecollectable -> plantRecollectable.canBeHarvested(level, pointed, this.level.getBlockState(pointed))).findFirst();
                             return optional.orElse(null);
                         }, ItemStack.EMPTY)) {
-                            tank.fillForced(new FluidStack(ModuleCore.SLUDGE.getSourceFluid().get(), 10), IFluidHandler.FluidAction.EXECUTE);
+                            TransferCompat.fillForced(tank, new FluidStack(ModuleCore.SLUDGE.getSourceFluid().get(), 10), IFluidHandler.FluidAction.EXECUTE);
                             return new WorkAction(0.3f, powerPerOperation);
                         }
                     } else {
                         Optional<PlantRecollectable> optional = IFRegistries.PLANT_RECOLLECTABLES_REGISTRY.stream().filter(plantRecollectable -> plantRecollectable.canBeHarvested(this.level, pointed, this.level.getBlockState(pointed))).findFirst();
                         if (optional.isPresent()) {
                             List<ItemStack> drops = optional.get().doHarvestOperation(this.level, pointed, this.level.getBlockState(pointed));
-                            tank.fillForced(new FluidStack(ModuleCore.SLUDGE.getSourceFluid().get(), 10 * drops.size()), IFluidHandler.FluidAction.EXECUTE);
-                            drops.forEach(stack -> ItemHandlerHelper.insertItem(output, stack, false));
+                            TransferCompat.fillForced(tank, new FluidStack(ModuleCore.SLUDGE.getSourceFluid().get(), 10 * drops.size()), IFluidHandler.FluidAction.EXECUTE);
+                            drops.forEach(stack -> ItemHandlerHelper.insertItem(IItemHandler.of(output), stack, false));
                             if (optional.get().shouldCheckNextPlant(this.level, pointed, this.level.getBlockState(pointed))) {
                                 increasePointer();
                             }

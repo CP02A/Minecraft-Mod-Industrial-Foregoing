@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.recipe;
 
+import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.utils.Reference;
 import com.mojang.serialization.Codec;
@@ -29,11 +30,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -69,28 +69,29 @@ public class FluidExtractorRecipe implements Recipe<CraftingInput> {
     }
 
     public static void init(RecipeOutput output) {
-        createRecipe(output, "acacia", new FluidExtractorRecipe(Ingredient.of(new ItemStack(Blocks.ACACIA_LOG)), Blocks.STRIPPED_ACACIA_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
-        createRecipe(output, "mangrove", new FluidExtractorRecipe(Ingredient.of(new ItemStack(Blocks.MANGROVE_LOG)), Blocks.STRIPPED_MANGROVE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
-        createRecipe(output, "dark_oak", new FluidExtractorRecipe(Ingredient.of(new ItemStack(Blocks.DARK_OAK_LOG)), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
-        createRecipe(output, "cherry", new FluidExtractorRecipe(Ingredient.of(new ItemStack(Blocks.CHERRY_LOG)), Blocks.STRIPPED_CHERRY_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
-        createRecipe(output, "oak", new FluidExtractorRecipe(Ingredient.of(new ItemStack(Blocks.OAK_LOG)), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "spruce", new FluidExtractorRecipe(Ingredient.of(new ItemStack(Blocks.SPRUCE_LOG)), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "birch", new FluidExtractorRecipe(Ingredient.of(new ItemStack(Blocks.BIRCH_LOG)), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "jungle", new FluidExtractorRecipe(Ingredient.of(new ItemStack(Blocks.JUNGLE_LOG)), Blocks.STRIPPED_JUNGLE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "default", new FluidExtractorRecipe(Ingredient.of(ItemTags.LOGS), Blocks.AIR.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1), true));
+        createRecipe(output, "acacia", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.ACACIA_LOG)), Blocks.STRIPPED_ACACIA_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
+        createRecipe(output, "mangrove", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.MANGROVE_LOG)), Blocks.STRIPPED_MANGROVE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
+        createRecipe(output, "dark_oak", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.DARK_OAK_LOG)), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
+        createRecipe(output, "cherry", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.CHERRY_LOG)), Blocks.STRIPPED_CHERRY_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
+        createRecipe(output, "oak", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.OAK_LOG)), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "spruce", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.SPRUCE_LOG)), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "birch", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.BIRCH_LOG)), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "jungle", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.JUNGLE_LOG)), Blocks.STRIPPED_JUNGLE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "default", new FluidExtractorRecipe(IFIngredients.of(ItemTags.LOGS), Blocks.AIR.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1), true));
     }
 
     public static void createRecipe(RecipeOutput recipeOutput, String name, FluidExtractorRecipe recipe) {
         var rl = generateRL(name);
+        var key = IFRecipeHelper.key(rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(rl))
-                .rewards(AdvancementRewards.Builder.recipe(rl))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
-        recipeOutput.accept(rl, recipe, advancementHolder);
+        recipeOutput.accept(key, recipe, advancementHolder);
     }
 
-    public static ResourceLocation generateRL(String key) {
-        return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "fluid_extractor/" + key);
+    public static Identifier generateRL(String key) {
+        return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "fluid_extractor/" + key);
     }
 
     public boolean outputsLatex() {
@@ -107,28 +108,40 @@ public class FluidExtractorRecipe implements Recipe<CraftingInput> {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
+    public ItemStack assemble(CraftingInput craftingInput) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
+    public boolean showNotification() {
         return false;
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return ItemStack.EMPTY;
+    public String group() {
+        return "";
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
-        return ModuleCore.FLUID_EXTRACTOR_SERIALIZER.get();
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
     }
 
     @Override
-    public RecipeType<?> getType() {
-        return ModuleCore.FLUID_EXTRACTOR_TYPE.get();
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
+        return (RecipeSerializer<? extends Recipe<CraftingInput>>) ModuleCore.FLUID_EXTRACTOR_SERIALIZER.get();
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public RecipeType<? extends Recipe<CraftingInput>> getType() {
+        return (RecipeType<? extends Recipe<CraftingInput>>) ModuleCore.FLUID_EXTRACTOR_TYPE.get();
     }
 
 

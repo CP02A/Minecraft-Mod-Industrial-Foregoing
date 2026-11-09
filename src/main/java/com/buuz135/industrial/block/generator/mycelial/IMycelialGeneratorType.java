@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.generator.mycelial;
 
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import com.buuz135.industrial.plugin.jei.generator.MycelialGeneratorRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
@@ -31,7 +32,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -54,9 +55,9 @@ public interface IMycelialGeneratorType {
 
     List<Predicate<FluidStack>> getTankInputPredicates();
 
-    boolean canStart(INBTSerializable<CompoundTag>[] inputs);
+    boolean canStart(Object[] inputs);
 
-    Pair<Integer, Integer> getTimeAndPowerGeneration(INBTSerializable<CompoundTag>[] inputs);
+    Pair<Integer, Integer> getTimeAndPowerGeneration(Object[] inputs);
 
     DyeColor[] getInputColors();
 
@@ -66,7 +67,7 @@ public interface IMycelialGeneratorType {
 
     List<MycelialGeneratorRecipe> getRecipes(RegistryAccess registryAccess);
 
-    ShapedRecipeBuilder addIngredients(ShapedRecipeBuilder recipeBuilder);
+    IFShapedRecipeBuilder addIngredients(IFShapedRecipeBuilder recipeBuilder);
 
     default void onTick(Level world, BlockPos pos) {
 

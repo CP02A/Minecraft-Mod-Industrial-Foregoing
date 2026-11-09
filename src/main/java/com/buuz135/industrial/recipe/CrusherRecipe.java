@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.recipe;
 
+import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.util.TagUtil;
@@ -28,10 +29,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
@@ -55,7 +55,7 @@ public class CrusherRecipe implements Recipe<CraftingInput> {
         this(input, output, null);
     }
 
-    public CrusherRecipe(Ingredient input, Ingredient output, ResourceLocation isTag) {
+    public CrusherRecipe(Ingredient input, Ingredient output, Identifier isTag) {
         this.input = input;
         this.output = output;
         this.isTag = isTag;
@@ -66,29 +66,30 @@ public class CrusherRecipe implements Recipe<CraftingInput> {
 
     public Ingredient input;
     public Ingredient output;
-    private ResourceLocation isTag;
+    private Identifier isTag;
 
     public static void init(RecipeOutput output) {
-        createRecipe(output, "cobblestone", new CrusherRecipe(Ingredient.of(TagUtil.getItemTag(ResourceLocation.fromNamespaceAndPath("c", "cobblestones/normal"))), Ingredient.of(Items.GRAVEL)));
-        createRecipe(output, "gravel", new CrusherRecipe(Ingredient.of(TagUtil.getItemTag(ResourceLocation.fromNamespaceAndPath("c", "gravels"))), Ingredient.of(Items.SAND)));
-        createRecipe(output, "sand", new CrusherRecipe(Ingredient.of(TagUtil.getItemTag(ResourceLocation.fromNamespaceAndPath("c", "sands"))), Ingredient.of(TagUtil.getItemTag(ResourceLocation.fromNamespaceAndPath("c", "silicon"))), ResourceLocation.fromNamespaceAndPath("c", "silicon")));
+        createRecipe(output, "cobblestone", new CrusherRecipe(IFIngredients.of(TagUtil.getItemTag(Identifier.fromNamespaceAndPath("c", "cobblestones/normal"))), IFIngredients.of(Items.GRAVEL)));
+        createRecipe(output, "gravel", new CrusherRecipe(IFIngredients.of(TagUtil.getItemTag(Identifier.fromNamespaceAndPath("c", "gravels"))), IFIngredients.of(Items.SAND)));
+        createRecipe(output, "sand", new CrusherRecipe(IFIngredients.of(TagUtil.getItemTag(Identifier.fromNamespaceAndPath("c", "sands"))), IFIngredients.of(TagUtil.getItemTag(Identifier.fromNamespaceAndPath("c", "silicon"))), Identifier.fromNamespaceAndPath("c", "silicon")));
     }
 
     public static void createRecipe(RecipeOutput recipeOutput, String name, CrusherRecipe recipe) {
         var rl = generateRL(name);
+        var key = IFRecipeHelper.key(rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(rl))
-                .rewards(AdvancementRewards.Builder.recipe(rl))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         List<ICondition> conditions = new ArrayList<>();
         if (recipe.isTag != null) {
-            conditions.add(new NotCondition(new TagEmptyCondition(recipe.isTag)));
+            conditions.add(new NotCondition(new TagEmptyCondition<>(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, recipe.isTag))));
         }
-        recipeOutput.accept(rl, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
+        recipeOutput.accept(key, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
     }
 
-    public static ResourceLocation generateRL(String key) {
-        return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "crusher/" + key);
+    public static Identifier generateRL(String key) {
+        return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "crusher/" + key);
     }
 
     @Override
@@ -97,28 +98,40 @@ public class CrusherRecipe implements Recipe<CraftingInput> {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
+    public ItemStack assemble(CraftingInput craftingInput) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
+    public boolean showNotification() {
         return false;
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return ItemStack.EMPTY;
+    public String group() {
+        return "";
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
-        return ModuleCore.CRUSHER_SERIALIZER.get();
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
     }
 
     @Override
-    public RecipeType<?> getType() {
-        return ModuleCore.CRUSHER_TYPE.get();
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
+        return (RecipeSerializer<? extends Recipe<CraftingInput>>) ModuleCore.CRUSHER_SERIALIZER.get();
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public RecipeType<? extends Recipe<CraftingInput>> getType() {
+        return (RecipeType<? extends Recipe<CraftingInput>>) ModuleCore.CRUSHER_TYPE.get();
     }
 
 

@@ -25,7 +25,7 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.agriculturehusbandry.tile.MobDuplicatorTile;
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -44,7 +44,7 @@ public class MobDuplicatorBlock extends IndustrialBlock<MobDuplicatorTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("PWP").pattern("CMC").pattern("ERE")
                 .define('P', IndustrialTags.Items.PLASTIC)
                 .define('W', Items.NETHER_WART)

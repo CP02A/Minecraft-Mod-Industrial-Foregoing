@@ -21,6 +21,11 @@
  */
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import com.buuz135.industrial.utils.IFCompat;
+import net.neoforged.neoforge.items.IItemHandler;
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.FluidSievingMachineConfig;
 import com.buuz135.industrial.fluid.OreTitaniumFluidType;
@@ -58,9 +63,9 @@ public class FluidSievingMachineTile extends IndustrialProcessingTile<FluidSievi
 
     public FluidSievingMachineTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleResourceProduction.FLUID_SIEVING_MACHINE, 106, 40, blockPos, blockState);
-        addTank(this.input = (SidedFluidTankComponent<FluidSievingMachineTile>) new SidedFluidTankComponent<FluidSievingMachineTile>("input", FluidSievingMachineConfig.maxTankSize, 35, 20, 0) {
+        addTank(this.input = (SidedFluidTankComponent<FluidSievingMachineTile>) new IFSidedFluidTankComponent<FluidSievingMachineTile>("input", FluidSievingMachineConfig.maxTankSize, 35, 20, 0) {
                     @Override
-                    protected void onContentsChanged() {
+                    protected void onContentsChanged(int index, net.neoforged.neoforge.fluids.FluidStack previousContents) {
                         syncObject(FluidSievingMachineTile.this.input);
                     }
 
@@ -91,7 +96,7 @@ public class FluidSievingMachineTile extends IndustrialProcessingTile<FluidSievi
 
     @Override
     public boolean canIncrease() {
-        return this.input.getFluidAmount() >= 100 && !InventoryUtil.getStacks(this.sand).isEmpty() && ItemHandlerHelper.insertItem(this.output, OreTitaniumFluidType.getOutputDust(this.input.getFluid()), true).isEmpty();
+        return this.input.getFluidAmount() >= 100 && !InventoryUtil.getStacks(this.sand).isEmpty() && ItemHandlerHelper.insertItem(IItemHandler.of(this.output), OreTitaniumFluidType.getOutputDust(this.input.getFluid()), true).isEmpty();
     }
 
     @Override
@@ -99,13 +104,13 @@ public class FluidSievingMachineTile extends IndustrialProcessingTile<FluidSievi
         return () -> {
             for (int i = 0; i < this.sand.getSlots(); i++) {
                 if (!this.sand.getStackInSlot(i).isEmpty()) {
-                    this.sand.getStackInSlot(i).shrink(1);
+                    IFCompat.shrinkSlot(this.sand, i, 1);
                     break;
                 }
             }
             ItemStack output = OreTitaniumFluidType.getOutputDust(this.input.getFluid());
-            ItemHandlerHelper.insertItem(this.output, output, false);
-            this.input.drainForced(100, IFluidHandler.FluidAction.EXECUTE);
+            ItemHandlerHelper.insertItem(IItemHandler.of(this.output), output, false);
+            TransferCompat.drainForced(this.input, 100, IFluidHandler.FluidAction.EXECUTE);
         };
     }
 

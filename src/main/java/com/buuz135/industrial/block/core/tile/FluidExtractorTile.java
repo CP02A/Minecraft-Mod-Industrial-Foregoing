@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.core.tile;
 
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.config.machine.core.FluidExtractorConfig;
@@ -80,18 +81,18 @@ public class FluidExtractorTile extends IndustrialAreaWorkingTile<FluidExtractor
 
                 FluidExtractionProgress extractionProgress = EXTRACTION.computeIfAbsent(this.level.dimensionType(), dimensionType -> new HashMap<>()).computeIfAbsent(this.level.getChunkAt(pos).getPos(), chunkPos -> new HashMap<>()).computeIfAbsent(pos, pos1 -> new FluidExtractionProgress(this.level));
                 if (currentRecipe.outputsLatex()) {
-                    tank.fillForced(new FluidStack(currentRecipe.output.getFluid(), currentRecipe.output.getAmount() * (powered ? 3 : 1)), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(tank, new FluidStack(currentRecipe.output.getFluid(), currentRecipe.output.getAmount() * (powered ? 3 : 1)), IFluidHandler.FluidAction.EXECUTE);
                 } else {
-                    tank.fillForced(currentRecipe.output.copy(), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(tank, currentRecipe.output.copy(), IFluidHandler.FluidAction.EXECUTE);
                 }
-                if (this.level.random.nextDouble() <= currentRecipe.breakChance) {
+                if (this.level.getRandom().nextDouble() <= currentRecipe.breakChance) {
                     extractionProgress.setProgress(extractionProgress.getProgress() + 1);
                 }
                 if (extractionProgress.getProgress() > 7) {
                     extractionProgress.setProgress(0);
                     this.level.setBlockAndUpdate(pos, currentRecipe.result);
                     if (currentRecipe.outputsLatex()) {
-                        tank.fillForced(new FluidStack(currentRecipe.output.getFluid(), currentRecipe.output.getAmount() * (powered ? 200 : 1)), IFluidHandler.FluidAction.EXECUTE);
+                        TransferCompat.fillForced(tank, new FluidStack(currentRecipe.output.getFluid(), currentRecipe.output.getAmount() * (powered ? 200 : 1)), IFluidHandler.FluidAction.EXECUTE);
                     }
                 }
                 if (powered)
@@ -114,7 +115,7 @@ public class FluidExtractorTile extends IndustrialAreaWorkingTile<FluidExtractor
 
     @Nullable
     public FluidExtractorRecipe findRecipe(Level world, BlockPos pos) {
-        Collection<FluidExtractorRecipe> recipeList = RecipeUtil.getRecipes(world, (RecipeType<FluidExtractorRecipe>) ModuleCore.FLUID_EXTRACTOR_TYPE.get());
+        Collection<FluidExtractorRecipe> recipeList = com.buuz135.industrial.utils.IFRecipes.getRecipes(world, (RecipeType<FluidExtractorRecipe>) ModuleCore.FLUID_EXTRACTOR_TYPE.get());
         for (FluidExtractorRecipe recipe : recipeList) {
             if (!recipe.defaultRecipe && recipe.matches(world, pos)) return recipe;
         }
@@ -137,7 +138,7 @@ public class FluidExtractorTile extends IndustrialAreaWorkingTile<FluidExtractor
 
         public FluidExtractionProgress(Level world) {
             this.progress = 0;
-            this.breakID = world.random.nextInt();
+            this.breakID = world.getRandom().nextInt();
         }
 
         public int getProgress() {

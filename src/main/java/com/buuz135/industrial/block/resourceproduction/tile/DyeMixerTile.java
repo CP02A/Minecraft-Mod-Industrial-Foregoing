@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import com.buuz135.industrial.utils.IFCompat;
+import net.neoforged.neoforge.items.IItemHandler;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.DyeMixerConfig;
 import com.buuz135.industrial.gui.component.ItemGuiAddon;
@@ -116,8 +118,7 @@ public class DyeMixerTile extends IndustrialProcessingTile<DyeMixerTile> {
         );
         addProgressBar(this.red = new ProgressBarComponent<DyeMixerTile>(33 + 20, 20, 300) {
             @Override
-            @OnlyIn(Dist.CLIENT)
-            public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+            public List<IFactory<?>> getScreenAddons() {
                 return Collections.singletonList(() -> new ProgressBarScreenAddon<DyeMixerTile>(red.getPosX(), red.getPosY(), this) {
                     @Override
                     public List<Component> getTooltipLines() {
@@ -131,8 +132,7 @@ public class DyeMixerTile extends IndustrialProcessingTile<DyeMixerTile> {
                 .setColor(DyeColor.RED));
         addProgressBar(this.blue = new ProgressBarComponent<DyeMixerTile>(33 + 20 + 13, 20, 300) {
             @Override
-            @OnlyIn(Dist.CLIENT)
-            public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+            public List<IFactory<?>> getScreenAddons() {
                 return Collections.singletonList(() -> new ProgressBarScreenAddon<DyeMixerTile>(blue.getPosX(), blue.getPosY(), this) {
                     @Override
                     public List<Component> getTooltipLines() {
@@ -146,8 +146,7 @@ public class DyeMixerTile extends IndustrialProcessingTile<DyeMixerTile> {
                 .setColor(DyeColor.BLUE));
         addProgressBar(this.green = new ProgressBarComponent<DyeMixerTile>(33 + 20 + 13 * 2, 20, 300) {
             @Override
-            @OnlyIn(Dist.CLIENT)
-            public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+            public List<IFactory<?>> getScreenAddons() {
                 return Collections.singletonList(() -> new ProgressBarScreenAddon<DyeMixerTile>(green.getPosX(), green.getPosY(), this) {
                     @Override
                     public List<Component> getTooltipLines() {
@@ -182,13 +181,12 @@ public class DyeMixerTile extends IndustrialProcessingTile<DyeMixerTile> {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void initClient() {
         super.initClient();
         addGuiAddonFactory(() -> new ItemGuiAddon(133, 20) {
             @Override
             public ItemStack getItemStack() {
-                return new ItemStack(DyeItem.byColor(DyeColor.byId(dye)));
+                return new ItemStack(IFCompat.dyeItem(DyeColor.byId(dye)));
             }
         });
     }
@@ -199,8 +197,8 @@ public class DyeMixerTile extends IndustrialProcessingTile<DyeMixerTile> {
         increaseBar(inputGreen.getStackInSlot(0), green);
         increaseBar(inputBlue.getStackInSlot(0), blue);
         ColorUsage color = colorUsages[dye];
-        ItemStack dye = new ItemStack(DyeItem.byColor(DyeColor.byId(this.dye)));
-        return red.getProgress() >= color.r && green.getProgress() >= color.g && blue.getProgress() >= color.b && ItemHandlerHelper.insertItem(output, dye, true).isEmpty();
+        ItemStack dye = new ItemStack(IFCompat.dyeItem(DyeColor.byId(this.dye)));
+        return red.getProgress() >= color.r && green.getProgress() >= color.g && blue.getProgress() >= color.b && ItemHandlerHelper.insertItem(IItemHandler.of(output), dye, true).isEmpty();
     }
 
     private void increaseBar(ItemStack stack, ProgressBarComponent bar) {
@@ -214,13 +212,13 @@ public class DyeMixerTile extends IndustrialProcessingTile<DyeMixerTile> {
     @Override
     public Runnable onFinish() {
         return () -> {
-            ItemStack dye = new ItemStack(DyeItem.byColor(DyeColor.byId(this.dye)));
-            if (ItemHandlerHelper.insertItem(output, dye, true).isEmpty()) {
+            ItemStack dye = new ItemStack(IFCompat.dyeItem(DyeColor.byId(this.dye)));
+            if (ItemHandlerHelper.insertItem(IItemHandler.of(output), dye, true).isEmpty()) {
                 ColorUsage color = colorUsages[this.dye];
                 red.setProgress(red.getProgress() - color.r);
                 green.setProgress(green.getProgress() - color.g);
                 blue.setProgress(blue.getProgress() - color.b);
-                ItemHandlerHelper.insertItem(output, dye, false);
+                ItemHandlerHelper.insertItem(IItemHandler.of(output), dye, false);
                 markForUpdate();
             }
         };
@@ -245,7 +243,7 @@ public class DyeMixerTile extends IndustrialProcessingTile<DyeMixerTile> {
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("DM_dye")) {
-            dye = tag.getInt("DM_dye");
+            dye = tag.getIntOr("DM_dye", 0);
         }
         super.loadSettings(player, tag);
     }

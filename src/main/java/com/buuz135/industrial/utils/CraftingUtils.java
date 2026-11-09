@@ -51,16 +51,18 @@ public class CraftingUtils {
         if (input.getCount() < size * size) return ItemStack.EMPTY;
         var recipe = getRecipeFor(size, input, world);
         if (recipe != null) {
-            ItemStack output = recipe.getResultItem(world.registryAccess());
-            return output.copy();
+            List<ItemStack> inputs = new ArrayList<>();
+            for (int i = 0; i < size * size; i++) inputs.add(input.copyWithCount(1));
+            return recipe.assemble(CraftingInput.of(size, size, inputs)).copy();
         }
         return ItemStack.EMPTY;
     }
 
     private static List<CraftingRecipe> getRecipesWithSize(int size, Level world) {
         return recipesBySize.computeIfAbsent(size, k -> {
-            RecipeManager recipeManager = world.getRecipeManager();
-            return recipeManager.getAllRecipesFor(RecipeType.CRAFTING)
+            if (!(world instanceof net.minecraft.server.level.ServerLevel serverLevel)) return List.of();
+            RecipeManager recipeManager = serverLevel.recipeAccess();
+            return recipeManager.recipeMap().byType(RecipeType.CRAFTING)
                 .stream()
                 .map(RecipeHolder::value)
                 .filter(recipe -> canCraftInDimensions(recipe, size) && allIngredientsEqual(recipe))
@@ -69,19 +71,20 @@ public class CraftingUtils {
     }
 
     private static boolean canCraftInDimensions(CraftingRecipe recipe, int size) {
-        if (!recipe.canCraftInDimensions(size, size)) {
+        if (recipe.placementInfo().isImpossibleToPlace()) {
             return false;
         }
         if (recipe instanceof ShapedRecipe shapedRecipe) {
             return shapedRecipe.getWidth() == size && shapedRecipe.getHeight() == size;
         } else if (recipe instanceof ShapelessRecipe shapelessRecipe) {
-            return shapelessRecipe.getIngredients().size() == (size * size);
+            return shapelessRecipe.placementInfo().ingredients().size() == (size * size);
+        } else {
+            return recipe.placementInfo().ingredients().size() <= size * size;
         }
-        return true;
     }
 
     private static boolean allIngredientsEqual(CraftingRecipe recipe) {
-        NonNullList<Ingredient> ingredients = recipe.getIngredients();
+        List<Ingredient> ingredients = recipe.placementInfo().ingredients();
         int count = ingredients.size();
         if (count <= 1) {
             return true;
@@ -115,8 +118,8 @@ public class CraftingUtils {
     }
 
     public static ItemStack getCrushOutput(Level world, ItemStack stack) {
-        for (CrusherRecipe recipe : RecipeUtil.getRecipes(world, (RecipeType<CrusherRecipe>)ModuleCore.CRUSHER_TYPE.get())) {
-            if (recipe.input.test(stack)) return recipe.output.getItems()[0];
+        for (CrusherRecipe recipe : com.buuz135.industrial.utils.IFRecipes.getRecipes(world, (RecipeType<CrusherRecipe>)ModuleCore.CRUSHER_TYPE.get())) {
+            if (recipe.input.test(stack)) return IFIngredients.getItems(recipe.output)[0];
         }
         return ItemStack.EMPTY;
     }

@@ -22,6 +22,9 @@
 
 package com.buuz135.industrial.block.generator.tile;
 
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialGeneratorTile;
 import com.buuz135.industrial.config.machine.generator.BiofuelGeneratorConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -47,7 +50,7 @@ public class BiofuelGeneratorTile extends IndustrialGeneratorTile<BiofuelGenerat
 
     public BiofuelGeneratorTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleGenerator.BIOFUEL_GENERATOR, blockPos, blockState);
-        addTank(biofuel = (SidedFluidTankComponent<BiofuelGeneratorTile>) new SidedFluidTankComponent<BiofuelGeneratorTile>("biofuel", BiofuelGeneratorConfig.maxBiofuelTankSize, 43, 20, 0).
+        addTank(biofuel = (SidedFluidTankComponent<BiofuelGeneratorTile>) new IFSidedFluidTankComponent<BiofuelGeneratorTile>("biofuel", BiofuelGeneratorConfig.maxBiofuelTankSize, 43, 20, 0).
                 setColor(DyeColor.PURPLE).
                 setComponentHarness(this).
                 setTankAction(FluidTankComponent.Action.FILL).
@@ -60,7 +63,7 @@ public class BiofuelGeneratorTile extends IndustrialGeneratorTile<BiofuelGenerat
     @Override
     public int consumeFuel() {
         if (biofuel.getFluidAmount() > 0) {
-            biofuel.drainForced(1, IFluidHandler.FluidAction.EXECUTE);
+            TransferCompat.drainForced(biofuel, 1, IFluidHandler.FluidAction.EXECUTE);
             return 4;
         }
         return 0;

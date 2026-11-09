@@ -22,6 +22,9 @@
 
 package com.buuz135.industrial.block.generator.mycelial;
 
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
+import com.buuz135.industrial.utils.IFCompat;
+import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.plugin.jei.generator.MycelialGeneratorRecipe;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
@@ -37,7 +40,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -62,7 +65,7 @@ public class FurnaceGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<BiPredicate<ItemStack, Integer>> getSlotInputPredicates() {
-        return Collections.singletonList((stack, slot) -> stack.getBurnTime(RecipeType.SMELTING) > 0);
+        return Collections.singletonList((stack, slot) -> stack.getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues()) > 0);
     }
 
     @Override
@@ -71,21 +74,22 @@ public class FurnaceGeneratorType implements IMycelialGeneratorType {
     }
 
     @Override
-    public boolean canStart(INBTSerializable<CompoundTag>[] inputs) {
+    public boolean canStart(Object[] inputs) {
         return inputs.length > 0 && inputs[0] instanceof SidedInventoryComponent && ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).getCount() > 0;
     }
 
     @Override
-    public Pair<Integer, Integer> getTimeAndPowerGeneration(INBTSerializable<CompoundTag>[] inputs) {
+    public Pair<Integer, Integer> getTimeAndPowerGeneration(Object[] inputs) {
         if (inputs.length > 0 && inputs[0] instanceof SidedInventoryComponent && ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).getCount() > 0) {
             ItemStack itemstack = ((SidedInventoryComponent) inputs[0]).getStackInSlot(0);
-            int burnTime = itemstack.getBurnTime(RecipeType.SMELTING);
-            if (itemstack.hasCraftingRemainingItem())
-                ((SidedInventoryComponent) inputs[0]).setStackInSlot(0, itemstack.getCraftingRemainingItem());
+            int burnTime = itemstack.getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues());
+            if (IFCompat.hasCraftingRemainder(itemstack))
+                ((SidedInventoryComponent) inputs[0]).setStackInSlot(0, IFCompat.craftingRemainder(itemstack));
             else if (!itemstack.isEmpty()) {
                 itemstack.shrink(1);
+                ((SidedInventoryComponent) inputs[0]).setStackInSlot(0, itemstack); // 26.1: getStackInSlot returns a copy; write changes back
                 if (itemstack.isEmpty()) {
-                    ((SidedInventoryComponent) inputs[0]).setStackInSlot(0, itemstack.getCraftingRemainingItem());
+                    ((SidedInventoryComponent) inputs[0]).setStackInSlot(0, IFCompat.craftingRemainder(itemstack));
                 }
             }
             return Pair.of(burnTime, 80);
@@ -110,11 +114,11 @@ public class FurnaceGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<MycelialGeneratorRecipe> getRecipes(RegistryAccess registryAccess) {
-        return BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(stack -> stack.getBurnTime(RecipeType.SMELTING) > 0).map(item -> new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(Ingredient.of(item))), new ArrayList<>(), item.getBurnTime(RecipeType.SMELTING), 80)).collect(Collectors.toList());
+        return BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(stack -> stack.getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues()) > 0).map(item -> new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(IFIngredients.of(item))), new ArrayList<>(), item.getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues()), 80)).collect(Collectors.toList());
     }
 
     @Override
-    public ShapedRecipeBuilder addIngredients(ShapedRecipeBuilder recipeBuilder) {
+    public IFShapedRecipeBuilder addIngredients(IFShapedRecipeBuilder recipeBuilder) {
         recipeBuilder = recipeBuilder.define('B', Tags.Items.STORAGE_BLOCKS_COAL)
                 .define('C', Blocks.FURNACE)
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_SIMPLE);

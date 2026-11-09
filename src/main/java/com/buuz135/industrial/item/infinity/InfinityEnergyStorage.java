@@ -49,7 +49,11 @@ public class InfinityEnergyStorage<T extends IComponentHarness> extends EnergySt
         this.capacity = capacity;
     }
 
-    @Override
+    /**
+     * Legacy (non-transactional) receive that writes straight into the backing stack. The transfer-API view of
+     * infinity items ({@link InfinityItemCapabilities.EnergyAdapter}) runs this on a stack copy and commits the copy
+     * through the ItemAccess.
+     */
     public int receiveEnergy(int maxReceive, boolean simulate) {
         if (!canReceive()) return 0;
         long stored = getLongEnergyStored();
@@ -59,7 +63,6 @@ public class InfinityEnergyStorage<T extends IComponentHarness> extends EnergySt
         return energyReceived;
     }
 
-    @Override
     public int extractEnergy(int maxExtract, boolean simulate) {
         return 0;
     }
@@ -81,12 +84,10 @@ public class InfinityEnergyStorage<T extends IComponentHarness> extends EnergySt
         return (int) capacity;
     }
 
-    @Override
     public boolean canExtract() {
         return false;
     }
 
-    @Override
     public boolean canReceive() {
         return true;
     }
@@ -113,16 +114,13 @@ public class InfinityEnergyStorage<T extends IComponentHarness> extends EnergySt
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, Tag nbt) {
-        if (nbt instanceof CompoundTag compoundTag) {
-            this.energy = compoundTag.getLong("energy");
-        }
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        this.energy = nbt.getLongOr("energy", 0L);
     }
 
     @Nonnull
     @Override
-    @OnlyIn(Dist.CLIENT)
-    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+    public List<IFactory<?>> getScreenAddons() {
         return Collections.singletonList(() -> new InfinityEnergyScreenAddon(getX(), getY(), this));
     }
 }

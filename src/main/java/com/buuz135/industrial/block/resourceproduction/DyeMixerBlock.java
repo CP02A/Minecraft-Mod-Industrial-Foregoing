@@ -26,10 +26,10 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.resourceproduction.tile.DyeMixerTile;
 import com.buuz135.industrial.module.ModuleResourceProduction;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import com.hrznstudio.titanium.util.TagUtil;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.common.Tags;
@@ -55,12 +55,12 @@ public class DyeMixerBlock extends IndustrialBlock<DyeMixerTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("PDP").pattern("DMD").pattern("PRP")
                 .define('P', IndustrialTags.Items.PLASTIC)
                 .define('D', Tags.Items.DYES)
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_PITY)
-                .define('R', TagUtil.getItemTag(ResourceLocation.fromNamespaceAndPath("c", "gears/gold")))
+                .define('R', TagUtil.getItemTag(Identifier.fromNamespaceAndPath("c", "gears/gold")))
                 .save(consumer);
     }
 }

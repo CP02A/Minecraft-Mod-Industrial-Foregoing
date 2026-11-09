@@ -22,6 +22,10 @@
 
 package com.buuz135.industrial.block.core.tile;
 
+import net.neoforged.neoforge.items.IItemHandler;
+import com.buuz135.industrial.utils.TransferCompat;
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.core.LatexProcessingUnitConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -53,11 +57,11 @@ public class LatexProcessingUnitTile extends IndustrialProcessingTile<LatexProce
 
     public LatexProcessingUnitTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleCore.LATEX_PROCESSING, 48 + 25, 40, blockPos, blockState);
-        this.addTank(latex = (SidedFluidTankComponent<LatexProcessingUnitTile>) new SidedFluidTankComponent<LatexProcessingUnitTile>("latex", LatexProcessingUnitConfig.maxLatexTankSize, 29, 20, 0).
+        this.addTank(latex = (SidedFluidTankComponent<LatexProcessingUnitTile>) new IFSidedFluidTankComponent<LatexProcessingUnitTile>("latex", LatexProcessingUnitConfig.maxLatexTankSize, 29, 20, 0).
                 setColor(DyeColor.LIGHT_GRAY).
                 setComponentHarness(this).
                 setValidator(fluidStack -> fluidStack.getFluid().isSame(ModuleCore.LATEX.getSourceFluid().get())));
-        this.addTank(water = (SidedFluidTankComponent<LatexProcessingUnitTile>) new SidedFluidTankComponent<LatexProcessingUnitTile>("water", LatexProcessingUnitConfig.maxWaterTankSize, 30 + 18, 20, 1).
+        this.addTank(water = (SidedFluidTankComponent<LatexProcessingUnitTile>) new IFSidedFluidTankComponent<LatexProcessingUnitTile>("water", LatexProcessingUnitConfig.maxWaterTankSize, 30 + 18, 20, 1).
                 setColor(DyeColor.BLUE).
                 setComponentHarness(this).
                 setValidator(fluidStack -> fluidStack.getFluid().isSame(Fluids.WATER)));
@@ -69,15 +73,15 @@ public class LatexProcessingUnitTile extends IndustrialProcessingTile<LatexProce
 
     @Override
     public boolean canIncrease() {
-        return latex.getFluidAmount() >= AMOUNT_LATEX && water.getFluidAmount() >= AMOUNT_WATER && ItemHandlerHelper.insertItem(output, new ItemStack(ModuleCore.DRY_RUBBER.get()), true).isEmpty();
+        return latex.getFluidAmount() >= AMOUNT_LATEX && water.getFluidAmount() >= AMOUNT_WATER && ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(ModuleCore.DRY_RUBBER.get()), true).isEmpty();
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
-            latex.drain(AMOUNT_LATEX, IFluidHandler.FluidAction.EXECUTE);
-            water.drain(AMOUNT_WATER, IFluidHandler.FluidAction.EXECUTE);
-            ItemHandlerHelper.insertItem(output, new ItemStack(ModuleCore.DRY_RUBBER.get()), false);
+            TransferCompat.drain(latex, AMOUNT_LATEX, IFluidHandler.FluidAction.EXECUTE);
+            TransferCompat.drain(water, AMOUNT_WATER, IFluidHandler.FluidAction.EXECUTE);
+            ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(ModuleCore.DRY_RUBBER.get()), false);
         };
     }
 

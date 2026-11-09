@@ -30,62 +30,109 @@ import com.buuz135.industrial.entity.InfinityLauncherProjectileEntity;
 import com.buuz135.industrial.entity.InfinityNukeEntity;
 import com.buuz135.industrial.entity.InfinityTridentEntity;
 import com.buuz135.industrial.entity.client.*;
-import com.buuz135.industrial.item.MobImprisonmentToolItem;
-import com.buuz135.industrial.item.infinity.InfinityTier;
-import com.buuz135.industrial.item.infinity.ItemInfinity;
 import com.buuz135.industrial.module.*;
 import com.buuz135.industrial.proxy.CommonProxy;
 import com.buuz135.industrial.proxy.client.event.IFClientEvents;
+import com.buuz135.industrial.proxy.client.model.ConveyorBlockModel;
+import com.buuz135.industrial.proxy.client.model.TransporterBlockModel;
+import com.buuz135.industrial.proxy.client.particle.ParticleVex;
 import com.buuz135.industrial.proxy.client.render.*;
-import com.buuz135.industrial.proxy.client.render.item.HydroponicSimProcessorISTER;
-import com.buuz135.industrial.utils.FluidUtils;
-import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.module.BlockWithTile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.Calendar;
+import java.util.List;
 
-@EventBusSubscriber(value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public class ClientProxy extends CommonProxy {
 
-    public static ResourceLocation GUI = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
-    public static BakedModel ears_baked;
-    public static BakedModel HYDROPONIC_SIM_PROCESSOR;
+    public static Identifier GUI = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+    public static final Identifier EARS_MODEL = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
+    public static final StandaloneModelKey<BlockStateModelPart> EARS_KEY = new StandaloneModelKey<>(EARS_MODEL::toString);
 
     public static KeyMapping OPEN_BACKPACK;
 
-    @SubscribeEvent
+    /**
+     * Called from IndustrialForegoing#initClient at mod construction (client dist only): registers every client mod-bus listener.
+     */
+    public static void registerModBusEvents() {
+        EventManager.mod(EntityRenderersEvent.RegisterRenderers.class).process(ClientProxy::onRegisterRenderers).subscribe();
+        EventManager.mod(EntityRenderersEvent.AddLayers.class).process(ClientProxy::addLayers).subscribe();
+        EventManager.mod(EntityRenderersEvent.RegisterLayerDefinitions.class).process(ClientProxy::layerDefinitions).subscribe();
+        EventManager.mod(ModelEvent.RegisterStandalone.class).process(ClientProxy::registerStandaloneModels).subscribe();
+        EventManager.mod(ModelEvent.ModifyBakingResult.class).process(event -> {
+            ConveyorBlockModel.modifyBakingResult(event);
+            TransporterBlockModel.modifyBakingResult(event);
+        }).subscribe();
+        EventManager.mod(RegisterColorHandlersEvent.BlockTintSources.class).process(ClientProxy::registerBlockTints).subscribe();
+        EventManager.mod(RegisterColorHandlersEvent.ItemTintSources.class).process(IFItemModelHooks::registerTints).subscribe();
+        EventManager.mod(RegisterConditionalItemModelPropertyEvent.class).process(IFItemModelHooks::registerConditionalProperties).subscribe();
+        EventManager.mod(RegisterItemModelsEvent.class).process(IFItemModelHooks::registerItemModels).subscribe();
+        EventManager.mod(RegisterParticleGroupsEvent.class).process(event -> event.register(ParticleVex.RENDER, ParticleVex.Group::new)).subscribe();
+    }
+
+    /**
+     * @return the baked cat ears model (replaces the old ears_baked field), or null if it isn't available
+     */
+    public static BlockStateModelPart getEarsModel() {
+        try {
+            return Minecraft.getInstance().getModelManager().getStandaloneModel(EARS_KEY);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static void registerStandaloneModels(ModelEvent.RegisterStandalone event) {
+        event.register(EARS_KEY, SimpleUnbakedStandaloneModel.simpleModelWrapper(EARS_MODEL));
+        // The hydroponic simulation processor base model is now resolved by its custom item model (HydroponicSimProcessorISTER)
+        ConveyorBlockModel.registerStandalone(event);
+        TransporterBlockModel.registerStandalone(event);
+    }
+
+    private static void registerBlockTints(RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(List.of(new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return 0xFFFFFFFF;
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                BlockEntity entity = level.getBlockEntity(pos);
+                if (entity instanceof ConveyorTile conveyorTile) {
+                    return conveyorTile.getColor();
+                }
+                return 0xFFFFFFFF;
+            }
+        }), ModuleTransportStorage.CONVEYOR.getBlock());
+    }
+
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         registerAreaRender(event, ModuleCore.FLUID_EXTRACTOR);
         registerAreaRender(event, ModuleAgricultureHusbandry.PLANT_GATHERER);
@@ -118,18 +165,16 @@ public class ClientProxy extends CommonProxy {
         event.registerBlockEntityRenderer((BlockEntityType<? extends IndustrialAreaWorkingTile>) pair.type().get(), WorkingAreaTESR::new);
     }
 
-    @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
-        for (PlayerSkin.Model skin : event.getSkins()) {
-            var renderer = event.getSkin(skin);
-            if (renderer instanceof PlayerRenderer playerRenderer) {
-                playerRenderer.addLayer(new ContributorsCatEarsRender(playerRenderer));
-                playerRenderer.addLayer(new InfinityLauncherProjectileArmorLayer(playerRenderer));
+        for (PlayerModelType skin : event.getSkins()) {
+            var renderer = event.getPlayerRenderer(skin);
+            if (renderer != null) {
+                renderer.addLayer(new ContributorsCatEarsRender(renderer));
+                renderer.addLayer(new InfinityLauncherProjectileArmorLayer<>(renderer, event.getEntityModels()));
             }
         }
     }
 
-    @SubscribeEvent
     public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(InfinityTridentRenderer.TRIDENT_LAYER, InfinityTridentModel::createBodyLayer);
         event.registerLayerDefinition(InfinityNukeRenderer.NUKE_LAYER, InfinityNukeModel::createBodyLayer);
@@ -138,86 +183,20 @@ public class ClientProxy extends CommonProxy {
         event.registerLayerDefinition(InfinityLauncherProjectileRenderer.PROJECTILE_LAYER, InfinityLauncherProjectileModel::createBodyLayer);
     }
 
-    @SubscribeEvent
-    public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerItem(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return HydroponicSimProcessorISTER.INSTANCE;
-            }
-        }, ModuleAgricultureHusbandry.HYDROPONIC_SIMULATION_PROCESSOR.get());
-    }
-
     @Override
     public void run() {
 
         NeoForge.EVENT_BUS.register(new IFClientEvents());
 
-        //((IReloadableResourceManager) Minecraft.getInstance().getResourceManager()).addReloadListener(resourceManager -> FluidUtils.colorCache.clear());
-
-        ItemBlockRenderTypes.setRenderLayer(ModuleTransportStorage.CONVEYOR.getBlock(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(ModuleTool.INFINITY_BACKPACK_BLOCK.getBlock(), RenderType.cutoutMipped());
-        ItemBlockRenderTypes.setRenderLayer(ModuleCore.PINK_SLIME_BLOCK.get(), RenderType.translucent());
-
-        Minecraft.getInstance().getBlockColors().register((state, worldIn, pos, tintIndex) -> {
-            if (tintIndex == 0 && worldIn != null && pos != null) {
-                BlockEntity entity = worldIn.getBlockEntity(pos);
-                if (entity instanceof ConveyorTile) {
-                    return ((ConveyorTile) entity).getColor();
-                }
-            }
-            return 0xFFFFFFFF;
-        }, ModuleTransportStorage.CONVEYOR.getBlock());
-        Minecraft.getInstance().getItemColors().register((stack, tintIndex) -> {
-            if (tintIndex == 1 || tintIndex == 2 || tintIndex == 3) {
-                SpawnEggItem info = null;
-                var blacklisted = false;
-                if (stack.has(IFAttachments.MOB_IMPRISONMENT_TOOL)) {
-                    var tag = stack.get(IFAttachments.MOB_IMPRISONMENT_TOOL);
-                    ResourceLocation id = ResourceLocation.parse(tag.getString("entity"));
-                    var type = BuiltInRegistries.ENTITY_TYPE.get(id);
-                    info = SpawnEggItem.byId(type);
-                    blacklisted = ((MobImprisonmentToolItem) ModuleTool.MOB_IMPRISONMENT_TOOL.get()).isBlacklisted(type);
-                }
-                return info == null ? 0xFF636363 : tintIndex == 3 ? blacklisted ? 0xFFDB201A : 0xFF636363 : FastColor.ARGB32.opaque(info.getColor(tintIndex - 1));
-            }
-            return 0xFFFFFFFF;
-        }, ModuleTool.MOB_IMPRISONMENT_TOOL.get());
-        Minecraft.getInstance().getItemColors().register((stack, tintIndex) -> {
-            if (tintIndex == 0) {
-                return FastColor.ARGB32.opaque(InfinityTier.getTierBraquet(ItemInfinity.getPowerFromStack(stack)).getLeft().getTextureColor());
-            }
-            return 0xFFFFFFFF;
-        }, ModuleTool.INFINITY_BACKPACK.get(), ModuleTool.INFINITY_LAUNCHER.get(), ModuleTool.INFINITY_NUKE.get(), ModuleTool.INFINITY_TRIDENT.get(), ModuleTool.INFINITY_HAMMER.get(), ModuleTool.INFINITY_SAW.get(), ModuleTool.INFINITY_DRILL.get());
-        Minecraft.getInstance().getItemColors().register((stack, tintIndex) -> {
-            var fluidHandlerItem = stack.getCapability(Capabilities.FluidHandler.ITEM);
-            if (tintIndex == 1 && fluidHandlerItem != null) {
-                if (fluidHandlerItem.getFluidInTank(0).getAmount() > 0) {
-                    int color = FluidUtils.getFluidColor(fluidHandlerItem.getFluidInTank(0));
-                    if (color != -1) return FastColor.ARGB32.opaque(color);
-                }
-            }
-            return 0xFFFFFFFF;
-        }, ModuleCore.RAW_ORE_MEAT.getBucketFluid(), ModuleCore.FERMENTED_ORE_MEAT.getBucketFluid());
+        // 26.1: chunk render layers (conveyor cutout, backpack cutout mipped, pink slime translucent) are derived from the
+        // texture transparency / model json, so ItemBlockRenderTypes#setRenderLayer is gone.
+        // Item colors and item properties are data driven now, see IFItemModelHooks.
 
         EventManager.forge(ItemTooltipEvent.class).filter(event -> BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getNamespace().equals(Reference.MOD_ID)).process(event -> {
             if (Calendar.getInstance().get(Calendar.DAY_OF_MONTH) == 1 && Calendar.getInstance().get(Calendar.MONTH) == Calendar.APRIL) {
                 event.getToolTip().add(Component.literal(Component.translatable("text.industrialforegoing.proxy.client.alt_f4").getString()).withStyle(ChatFormatting.DARK_AQUA));
             }
         }).subscribe();
-
-        Minecraft instance = Minecraft.getInstance();
-        EntityRenderDispatcher manager = instance.getEntityRenderDispatcher();
-
-        ItemProperties.register(ModuleTool.INFINITY_LAUNCHER.get(), ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "cooldown"), (stack, world, entity, number) -> {
-            if (entity instanceof Player) {
-                return ((Player) entity).getCooldowns().isOnCooldown(stack.getItem()) ? 1 : 2;
-            }
-            return 2f;
-        });
-        ItemProperties.register(ModuleCore.MACHINE_SETTINGS_COPIER.get(), ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "stored"), (stack, world, entity, number) -> {
-            return stack.has(IFAttachments.SETTINGS_COPIER) ? 1 : 0;
-        });
     }
 
 }

@@ -3,7 +3,7 @@ package com.buuz135.industrial.item;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.item.BasicItem;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class HydroponicSimulationProcessorItem extends IFCustomItem {
+public class HydroponicSimulationProcessorItem extends IFCustomItem implements com.buuz135.industrial.item.IFDefaultComponents {
 
     public HydroponicSimulationProcessorItem(TitaniumTab tab) {
         super("hydroponic_simulation_processor", tab, new Properties().stacksTo(1));
@@ -30,16 +30,13 @@ public class HydroponicSimulationProcessorItem extends IFCustomItem {
     }
 
     @Override
-    public void verifyComponentsAfterLoad(ItemStack stack) {
-        super.verifyComponentsAfterLoad(stack);
-        if (!stack.has(IFAttachments.HYDROPONIC_SIMULATION_PROCESSOR)) {
-            stack.set(IFAttachments.HYDROPONIC_SIMULATION_PROCESSOR, new CompoundTag());
-        }
+    public void addDefaultComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        builder.set(IFAttachments.HYDROPONIC_SIMULATION_PROCESSOR.get(), new CompoundTag());
     }
 
     @Override
     public void registerRecipe(RecipeOutput recipeOutput) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("PCP").pattern("DRD").pattern("PGP")
                 .define('P', IndustrialTags.Items.PLASTIC)
                 .define('C', Items.COMPARATOR)
@@ -58,7 +55,7 @@ public class HydroponicSimulationProcessorItem extends IFCustomItem {
         tooltip.add(Component.translatable("tooltip.industrialforegoing.hydroponic.simulating").withStyle(ChatFormatting.GRAY)
                 .append(Component.translatable(simulation.crop.isEmpty() ?
                         "tooltip.industrialforegoing.hydroponic.nothing" :
-                        simulation.crop.getDescriptionId()).withStyle(ChatFormatting.GOLD)));
+                        simulation.crop.getItem().getDescriptionId()).withStyle(ChatFormatting.GOLD)));
         tooltip.add(Component.translatable("tooltip.industrialforegoing.hydroponic.executions").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(new DecimalFormat().format(simulation.executions)).withStyle(ChatFormatting.GOLD)));
         tooltip.add(Component.translatable("tooltip.industrialforegoing.hydroponic.efficiency").withStyle(ChatFormatting.GRAY)
@@ -67,7 +64,7 @@ public class HydroponicSimulationProcessorItem extends IFCustomItem {
                 .append(Component.literal(getProgressBar(simulation.executions) + "").withStyle(ChatFormatting.GOLD)));
         tooltip.add(Component.translatable("tooltip.industrialforegoing.hydroponic.potential_drops").withStyle(ChatFormatting.GRAY));
         for (CountedStack stat : simulation.stats) {
-            tooltip.add(Component.literal(ChatFormatting.GRAY + " - " + ChatFormatting.WHITE + new DecimalFormat("0.00").format(((stat.amount / (double) simulation.executions) * effi)) + ChatFormatting.GRAY + "x " + ChatFormatting.GOLD + Component.translatable(stat.stack.getDescriptionId()).getString()));
+            tooltip.add(Component.literal(ChatFormatting.GRAY + " - " + ChatFormatting.WHITE + new DecimalFormat("0.00").format(((stat.amount / (double) simulation.executions) * effi)) + ChatFormatting.GRAY + "x " + ChatFormatting.GOLD + Component.translatable(stat.stack.getItem().getDescriptionId()).getString()));
         }
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("tooltip.industrialforegoing.hydroponic.function_1").withStyle(ChatFormatting.DARK_GRAY));
@@ -107,25 +104,25 @@ public class HydroponicSimulationProcessorItem extends IFCustomItem {
         }
 
         public Simulation(CompoundTag nbt) {
-            this.crop = ItemStack.parseOptional(IFAttachments.registryAccess(), nbt.getCompound("Crop"));
-            this.executions = nbt.getLong("Executions");
+            this.crop = com.hrznstudio.titanium.util.ItemStackSerialization.load(IFAttachments.registryAccess(), nbt.getCompoundOrEmpty("Crop"));
+            this.executions = nbt.getLongOr("Executions", 0L);
             this.stats = new ArrayList<>();
-            var statsCompound = nbt.getCompound("Stats");
-            for (String allKey : statsCompound.getAllKeys()) {
-                var stat = statsCompound.getCompound(allKey);
-                this.stats.add(new CountedStack(ItemStack.parseOptional(IFAttachments.registryAccess(), stat.getCompound("Stack")), stat.getLong("Count")));
+            var statsCompound = nbt.getCompoundOrEmpty("Stats");
+            for (String allKey : statsCompound.keySet()) {
+                var stat = statsCompound.getCompoundOrEmpty(allKey);
+                this.stats.add(new CountedStack(com.hrznstudio.titanium.util.ItemStackSerialization.load(IFAttachments.registryAccess(), stat.getCompoundOrEmpty("Stack")), stat.getLongOr("Count", 0L)));
             }
         }
 
         public CompoundTag toNBT(HolderLookup.Provider levelRegistryAccess) {
             CompoundTag nbt = new CompoundTag();
-            nbt.put("Crop", crop.saveOptional(levelRegistryAccess));
+            nbt.put("Crop", com.hrznstudio.titanium.util.ItemStackSerialization.save(levelRegistryAccess, crop));
             nbt.putLong("Executions", executions);
             var allStats = new CompoundTag();
             int key = 0;
             for (CountedStack stat : this.stats) {
                 var statCompound = new CompoundTag();
-                statCompound.put("Stack", stat.stack.saveOptional(levelRegistryAccess));
+                statCompound.put("Stack", com.hrznstudio.titanium.util.ItemStackSerialization.save(levelRegistryAccess, stat.stack));
                 statCompound.putLong("Count", stat.amount);
                 allStats.put(key + "", statCompound);
                 ++key;

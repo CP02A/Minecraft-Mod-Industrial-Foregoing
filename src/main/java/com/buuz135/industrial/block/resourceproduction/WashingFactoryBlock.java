@@ -27,7 +27,7 @@ import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleResourceProduction;
 import com.buuz135.industrial.module.ModuleTool;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -53,7 +53,7 @@ public class WashingFactoryBlock extends IndustrialBlock<WashingFactoryTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this).pattern("pcp").pattern("gmg").pattern("aba")
+        IFShapedRecipeBuilder.shapedRecipe(this).pattern("pcp").pattern("gmg").pattern("aba")
                 .define('g', IndustrialTags.Items.PLASTIC)
                 .define('c', ModuleTool.MEAT_FEEDER.get())
                 .define('p', ModuleCore.PINK_SLIME_INGOT.get())

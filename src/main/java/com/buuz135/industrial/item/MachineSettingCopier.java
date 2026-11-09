@@ -4,7 +4,7 @@ import com.buuz135.industrial.api.IMachineSettings;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.item.BasicItem;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,7 +30,7 @@ public class MachineSettingCopier extends IFCustomItem {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("PLP").pattern("LRL").pattern("PRP")
                 .define('P', Items.PAPER)
                 .define('R', Items.REDSTONE)
@@ -65,7 +64,7 @@ public class MachineSettingCopier extends IFCustomItem {
                 if (!context.getLevel().isClientSide())
                     machineSettings.loadSettings(player, stack.get(IFAttachments.SETTINGS_COPIER));
                 player.playSound(SoundEvents.ANVIL_USE, 0.1F, 1.0F);
-                player.displayClientMessage(Component.translatable("text.industrialforegoing.machine_settings_copier.settings_stored"), true);
+                player.sendOverlayMessage(Component.translatable("text.industrialforegoing.machine_settings_copier.settings_stored"));
                 return InteractionResult.SUCCESS;
             } else {
                 if (!context.getLevel().isClientSide()) {
@@ -74,7 +73,7 @@ public class MachineSettingCopier extends IFCustomItem {
                     stack.set(IFAttachments.SETTINGS_COPIER, tag);
                 }
                 player.playSound(SoundEvents.ARROW_HIT_PLAYER, 0.5F, 1.0F);
-                player.displayClientMessage(Component.translatable("text.industrialforegoing.machine_settings_copier.settings_copied"), true);
+                player.sendOverlayMessage(Component.translatable("text.industrialforegoing.machine_settings_copier.settings_copied"));
                 return InteractionResult.SUCCESS;
             }
         }
@@ -82,11 +81,11 @@ public class MachineSettingCopier extends IFCustomItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level p_41432_, Player player, InteractionHand hand) {
+    public InteractionResult use(Level p_41432_, Player player, InteractionHand hand) {
         if (player.isShiftKeyDown() && player.getItemInHand(hand).has(IFAttachments.SETTINGS_COPIER)) {
             player.getItemInHand(hand).remove(IFAttachments.SETTINGS_COPIER);
             player.playSound(SoundEvents.FIRE_EXTINGUISH, 0.5F, 1.0F);
-            return InteractionResultHolder.pass(player.getItemInHand(hand));
+            return InteractionResult.PASS;
         }
         return super.use(p_41432_, player, hand);
     }

@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.item;
 
+import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.recipe.DissolutionChamberRecipe;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -49,11 +50,11 @@ public class LaserLensItem extends IFCustomItem {
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, color.getName() + "_laser_lens", new DissolutionChamberRecipe(List.of(
-                Ingredient.of(Tags.Items.GLASS_PANES),
-                Ingredient.of(Tags.Items.GLASS_PANES),
-                Ingredient.of(Tags.Items.GLASS_PANES),
-                Ingredient.of(Tags.Items.GLASS_PANES),
-                Ingredient.of(color.getTag())
+                IFIngredients.of(Tags.Items.GLASS_PANES),
+                IFIngredients.of(Tags.Items.GLASS_PANES),
+                IFIngredients.of(Tags.Items.GLASS_PANES),
+                IFIngredients.of(Tags.Items.GLASS_PANES),
+                IFIngredients.of(color.getTag())
         ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 250), 100, Optional.of(new ItemStack(this)), Optional.empty()));
 
     }

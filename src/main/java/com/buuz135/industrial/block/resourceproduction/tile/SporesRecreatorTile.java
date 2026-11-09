@@ -22,6 +22,10 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import net.neoforged.neoforge.items.IItemHandler;
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.SporeRecreatorConfig;
 import com.buuz135.industrial.module.ModuleResourceProduction;
@@ -56,7 +60,7 @@ public class SporesRecreatorTile extends IndustrialProcessingTile<SporesRecreato
 
     public SporesRecreatorTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleResourceProduction.SPORES_RECREATOR, 79, 40, blockPos, blockState);
-        addTank(tank = (SidedFluidTankComponent<SporesRecreatorTile>) new SidedFluidTankComponent<SporesRecreatorTile>("water", SporeRecreatorConfig.maxWaterTankSize, 31, 20, 0).
+        addTank(tank = (SidedFluidTankComponent<SporesRecreatorTile>) new IFSidedFluidTankComponent<SporesRecreatorTile>("water", SporeRecreatorConfig.maxWaterTankSize, 31, 20, 0).
                 setColor(DyeColor.CYAN).
                 setTankAction(FluidTankComponent.Action.FILL).
                 setComponentHarness(this).
@@ -82,16 +86,16 @@ public class SporesRecreatorTile extends IndustrialProcessingTile<SporesRecreato
     public boolean canIncrease() {
         return !ItemHandlerUtil.getFirstItem(input).isEmpty() && tank.getFluidAmount() >= 100
                 && (ItemHandlerUtil.getFirstItem(input).is(Tags.Items.MUSHROOMS) ? tank.getFluid().getFluid().isSame(Fluids.WATER) : tank.getFluid().getFluid().isSame(Fluids.LAVA))
-                && ItemHandlerHelper.insertItem(output, new ItemStack(ItemHandlerUtil.getFirstItem(input).getItem(), 2), true).isEmpty();
+                && ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(ItemHandlerUtil.getFirstItem(input).getItem(), 2), true).isEmpty();
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
             ItemStack outputStack = new ItemStack(ItemHandlerUtil.getFirstItem(input).getItem(), 2);
-            tank.drainForced(100, IFluidHandler.FluidAction.EXECUTE);
+            TransferCompat.drainForced(tank, 100, IFluidHandler.FluidAction.EXECUTE);
             ItemHandlerUtil.getFirstItem(input).shrink(1);
-            ItemHandlerHelper.insertItem(output, outputStack, false);
+            ItemHandlerHelper.insertItem(IItemHandler.of(output), outputStack, false);
         };
     }
 

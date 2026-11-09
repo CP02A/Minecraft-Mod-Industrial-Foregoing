@@ -57,7 +57,7 @@ public class RecipeViewerHelper {
 
     public static List<StoneWorkWrapper> getStoneWork() {
         List<StoneWorkWrapper> perfectStoneWorkWrappers = new ArrayList<>();
-        for (StoneWorkGenerateRecipe generatorRecipe : RecipeUtil.getRecipes(Minecraft.getInstance().level, (RecipeType<StoneWorkGenerateRecipe>) ModuleCore.STONEWORK_GENERATE_TYPE.get())) {
+        for (StoneWorkGenerateRecipe generatorRecipe : com.buuz135.industrial.utils.IFRecipes.getRecipes(Minecraft.getInstance().level, (RecipeType<StoneWorkGenerateRecipe>) ModuleCore.STONEWORK_GENERATE_TYPE.get())) {
             List<StoneWorkWrapper> wrappers = findAllStoneWorkOutputs(generatorRecipe.output, new ArrayList<>());
             for (StoneWorkWrapper workWrapper : new ArrayList<>(wrappers)) {
                 if (perfectStoneWorkWrappers.stream().noneMatch(stoneWorkWrapper -> ItemStack.isSameItem(workWrapper.output(), stoneWorkWrapper.output()))) {

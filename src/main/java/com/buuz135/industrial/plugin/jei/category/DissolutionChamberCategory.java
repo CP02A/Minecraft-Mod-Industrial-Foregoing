@@ -43,7 +43,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -76,9 +76,26 @@ public class DissolutionChamberCategory implements IRecipeCategory<DissolutionCh
         return Component.translatable(ModuleCore.DISSOLUTION_CHAMBER.getBlock().getDescriptionId());
     }
 
-    @Override
+    // JEI 29 removed IRecipeCategory#getBackground: the background is cached here, sized via getWidth/getHeight and drawn in draw()
+    private IDrawable cachedBackground;
+
     public IDrawable getBackground() {
+        if (cachedBackground == null) cachedBackground = createBackground();
+        return cachedBackground;
+    }
+
+    private IDrawable createBackground() {
         return guiHelper.createBlankDrawable(160, 82);
+    }
+
+    @Override
+    public int getWidth() {
+        return getBackground().getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return getBackground().getHeight();
     }
 
     @Override
@@ -91,11 +108,11 @@ public class DissolutionChamberCategory implements IRecipeCategory<DissolutionCh
         for (int i = 0; i < recipe.input.size(); i++) {
             builder.addSlot(RecipeIngredientRole.INPUT, 24 + DissolutionChamberTile.getSlotPos(i).getLeft(), 11 + DissolutionChamberTile.getSlotPos(i).getRight()).addIngredients(recipe.input.get(i));
         }
-        if (recipe.inputFluid != null && !recipe.inputFluid.ingredient().isEmpty()) {
+        if (recipe.inputFluid != null && !recipe.inputFluid.ingredient().fluids().isEmpty()) {
             builder.addSlot(RecipeIngredientRole.INPUT, 33 + 12 + 3, 32 + 3)
                 .setFluidRenderer(1000, false, 12, 13)
                 .setOverlay(smallTank, 0, 0)
-                .addIngredients(NeoForgeTypes.FLUID_STACK, Arrays.asList(recipe.inputFluid.getFluids()));
+                .addIngredients(NeoForgeTypes.FLUID_STACK, com.buuz135.industrial.recipe.IFRecipeHelper.fluids(recipe.inputFluid));
         }
         if (!recipe.output.isEmpty()) {
             ItemStack stack = recipe.output.get();
@@ -107,7 +124,8 @@ public class DissolutionChamberCategory implements IRecipeCategory<DissolutionCh
     }
 
     @Override
-    public void draw(DissolutionChamberRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(DissolutionChamberRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
+        getBackground().draw(guiGraphics);
         EnergyBarScreenAddon.drawBackground(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 0, 12, 0, 0);
 
 
@@ -125,13 +143,12 @@ public class DissolutionChamberCategory implements IRecipeCategory<DissolutionCh
     }
 
     @Override
-    public List<Component> getTooltipStrings(DissolutionChamberRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+    public void getTooltip(mezz.jei.api.gui.builder.ITooltipBuilder tooltip, DissolutionChamberRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
         Rectangle rec = DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.ENERGY_BACKGROUND).getArea();
         if (new Rectangle(0, 12, rec.width, rec.height).contains(mouseX, mouseY)) {
             int consumed = recipe.processingTime * DissolutionChamberConfig.powerPerTick;
-            return EnergyBarScreenAddon.getTooltip(consumed, (int) Math.max(50000, Math.ceil(consumed)));
+            tooltip.addAll(EnergyBarScreenAddon.getTooltip(consumed, (int) Math.max(50000, Math.ceil(consumed))));
         }
-        return new ArrayList<>();
     }
 
 

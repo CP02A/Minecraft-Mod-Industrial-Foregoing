@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import net.neoforged.neoforge.items.IItemHandler;
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.ResourcefulFurnaceConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -93,15 +95,21 @@ public class ResourcefulFurnaceTile extends IndustrialProcessingTile<Resourceful
         checkForRecipe(2);
     }
 
+    // 26.1: cooking results are templates; assemble against the slot's stack (replaces getResultItem).
+    private ItemStack getResult(SmeltingRecipe recipe, int slot) {
+        return recipe.assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(input.getStackInSlot(slot))).copy();
+    }
+
     private void checkForRecipe(int slot) {
         Collection<SmeltingRecipe> recipes = RecipeUtil.getCookingRecipes(this.level);
-        this.recipes[slot] = recipes.stream().filter(furnaceRecipe -> furnaceRecipe.getIngredients().get(0).test(input.getStackInSlot(slot))).findAny().orElse(null);
+        this.recipes[slot] = recipes.stream().filter(furnaceRecipe -> furnaceRecipe.input().test(input.getStackInSlot(slot))).findAny().orElse(null);
     }
 
     @Override
     public boolean canIncrease() {
-        for (SmeltingRecipe recipe : this.recipes) {
-            if (recipe != null && ItemHandlerHelper.insertItem(output, recipe.getResultItem(this.level.registryAccess()).copy(), true).isEmpty())
+        for (int i = 0; i < this.recipes.length; i++) {
+            SmeltingRecipe recipe = this.recipes[i];
+            if (recipe != null && ItemHandlerHelper.insertItem(IItemHandler.of(output), getResult(recipe, i), true).isEmpty())
                 return true;
         }
         return false;
@@ -112,11 +120,11 @@ public class ResourcefulFurnaceTile extends IndustrialProcessingTile<Resourceful
         return () -> {
             for (int i = 0; i < this.recipes.length; i++) {
                 SmeltingRecipe recipe = this.recipes[i];
-                if (recipe != null && ItemHandlerHelper.insertItem(output, recipe.getResultItem(this.level.registryAccess()).copy(), true).isEmpty()) {
-                    if (ItemHandlerHelper.insertItem(output, recipe.getResultItem(this.level.registryAccess()).copy(), true).isEmpty()) {
+                if (recipe != null && ItemHandlerHelper.insertItem(IItemHandler.of(output), getResult(recipe, i), true).isEmpty()) {
+                    if (ItemHandlerHelper.insertItem(IItemHandler.of(output), getResult(recipe, i), true).isEmpty()) {
                         input.setStackInSlot(i, ItemStack.EMPTY);
-                        ItemHandlerHelper.insertItem(output, recipe.getResultItem(this.level.registryAccess()).copy(), false);
-                        tank.fillForced(new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), (int) (recipe.getExperience() * 20)), IFluidHandler.FluidAction.EXECUTE);
+                        ItemHandlerHelper.insertItem(IItemHandler.of(output), getResult(recipe, i), false);
+                        TransferCompat.fillForced(tank, new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), (int) (recipe.experience() * 20)), IFluidHandler.FluidAction.EXECUTE);
                     }
                 }
             }

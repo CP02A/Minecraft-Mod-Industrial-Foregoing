@@ -64,12 +64,7 @@ public class OreFluid extends FlowingFluid {
     }
 
     @Override
-    public boolean canConvertToSource(FluidState state, Level level, BlockPos pos) {
-        return false;
-    }
-
-    @Override
-    protected boolean canConvertToSource(Level p_256009_) {
+    protected boolean canConvertToSource(net.minecraft.server.level.ServerLevel level) {
         return false;
     }
 

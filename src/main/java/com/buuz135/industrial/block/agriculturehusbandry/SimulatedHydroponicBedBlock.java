@@ -26,7 +26,7 @@ import com.buuz135.industrial.block.agriculturehusbandry.tile.SimulatedHydroponi
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -45,7 +45,7 @@ public class SimulatedHydroponicBedBlock extends IndustrialBlock<SimulatedHydrop
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("PDP").pattern("SBS").pattern("GMG")
                 .define('P', IndustrialTags.Items.PLASTIC)
                 .define('D', ModuleAgricultureHusbandry.HYDROPONIC_SIMULATION_PROCESSOR.get())

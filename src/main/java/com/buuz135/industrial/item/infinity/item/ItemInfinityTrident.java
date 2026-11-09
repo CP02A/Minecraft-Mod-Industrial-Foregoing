@@ -22,6 +22,8 @@
 
 package com.buuz135.industrial.item.infinity.item;
 
+import com.buuz135.industrial.utils.IFIngredients;
+import net.minecraft.world.InteractionResult;
 import com.buuz135.industrial.entity.InfinityTridentEntity;
 import com.buuz135.industrial.item.infinity.InfinityTier;
 import com.buuz135.industrial.item.infinity.ItemInfinity;
@@ -52,15 +54,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -100,17 +101,16 @@ public class ItemInfinityTrident extends ItemInfinity {
     }
 
     @Override
-    public void verifyComponentsAfterLoad(ItemStack stack) {
-        super.verifyComponentsAfterLoad(stack);
-        if (!stack.has(IFAttachments.INFINITY_TRIDENT_LOYALTY)) stack.set(IFAttachments.INFINITY_TRIDENT_LOYALTY, 0);
-        if (!stack.has(IFAttachments.INFINITY_TRIDENT_RIPTIDE)) stack.set(IFAttachments.INFINITY_TRIDENT_RIPTIDE, 0);
-        if (!stack.has(IFAttachments.INFINITY_TRIDENT_CHANNELING))
-            stack.set(IFAttachments.INFINITY_TRIDENT_CHANNELING, false);
+    public void addDefaultComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        super.addDefaultComponents(builder);
+        builder.set(IFAttachments.INFINITY_TRIDENT_LOYALTY.get(), 0);
+        builder.set(IFAttachments.INFINITY_TRIDENT_RIPTIDE.get(), 0);
+        builder.set(IFAttachments.INFINITY_TRIDENT_CHANNELING.get(), false);
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.SPEAR;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.SPEAR;
     }
 
 
@@ -120,14 +120,14 @@ public class ItemInfinityTrident extends ItemInfinity {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn) {
+    public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
         ItemStack itemstack = playerIn.getItemInHand(handIn);
         if (getCurrentRiptide(itemstack) > 0 && !playerIn.isShiftKeyDown()) {
             playerIn.startUsingItem(handIn);
-            return InteractionResultHolder.consume(itemstack);
+            return InteractionResult.CONSUME.heldItemTransformedTo(itemstack);
         } else if (!playerIn.isShiftKeyDown()) {
             playerIn.startUsingItem(handIn);
-            return InteractionResultHolder.consume(itemstack);
+            return InteractionResult.CONSUME.heldItemTransformedTo(itemstack);
         }
         return super.use(worldIn, playerIn, handIn);
     }
@@ -140,14 +140,14 @@ public class ItemInfinityTrident extends ItemInfinity {
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
+    public boolean releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
         if (entityLiving instanceof Player) {
             Player playerentity = (Player) entityLiving;
             int i = this.getUseDuration(stack, entityLiving) - timeLeft;
             if (i >= 10) {
                 int riptideModifier = getCurrentRiptide(stack);
                 if (riptideModifier <= 0 && enoughFuel(stack)) {
-                    if (!worldIn.isClientSide) {
+                    if (!worldIn.isClientSide()) {
                         stack.hurtAndBreak(1, playerentity, EquipmentSlot.MAINHAND);
                         if (riptideModifier == 0) {
                             consumeFuel(stack);
@@ -197,6 +197,8 @@ public class ItemInfinityTrident extends ItemInfinity {
                 }
             }
         }
+    
+        return true;
     }
 
     //Trident stuff
@@ -240,10 +242,9 @@ public class ItemInfinityTrident extends ItemInfinity {
     }
 
     //GUI Stuff
-    @OnlyIn(Dist.CLIENT)
     @Override
-    public List<IFactory<? extends IScreenAddon>> getScreenAddons(Supplier<ItemStack> stack) {
-        List<IFactory<? extends IScreenAddon>> factory = super.getScreenAddons(stack);
+    public List<IFactory<?>> getScreenAddons(Supplier<ItemStack> stack) {
+        List<IFactory<?>> factory = super.getScreenAddons(stack);
         factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(154, 20 + 16 * 2, 14, 14, FacingUtil.Sideness.RIGHT).setId(4)));
         factory.add(() -> new ArrowButtonScreenAddon((ArrowButtonComponent) new ArrowButtonComponent(54, 20 + 16 * 2, 14, 14, FacingUtil.Sideness.LEFT).setId(5)));
         factory.add(() -> new TextScreenAddon("", 54 + 14 + 4, 24 + 16 * 2, false) {
@@ -301,14 +302,14 @@ public class ItemInfinityTrident extends ItemInfinity {
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, "infinity_trident", new DissolutionChamberRecipe(List.of(
-                Ingredient.of(new ItemStack(Items.DIAMOND_BLOCK)),
-                Ingredient.of(new ItemStack(Items.TRIDENT)),
-                Ingredient.of(new ItemStack(Items.DIAMOND_BLOCK)),
-                Ingredient.of(new ItemStack(Items.DIAMOND_HOE)),
-                Ingredient.of(new ItemStack(ModuleCore.RANGE_ADDONS[11].get())),
-                Ingredient.of(IndustrialTags.Items.GEAR_GOLD),
-                Ingredient.of(IndustrialTags.Items.GEAR_GOLD),
-                Ingredient.of(IndustrialTags.Items.GEAR_GOLD)
+                IFIngredients.of(new ItemStack(Items.DIAMOND_BLOCK)),
+                IFIngredients.of(new ItemStack(Items.TRIDENT)),
+                IFIngredients.of(new ItemStack(Items.DIAMOND_BLOCK)),
+                IFIngredients.of(new ItemStack(Items.DIAMOND_HOE)),
+                IFIngredients.of(new ItemStack(ModuleCore.RANGE_ADDONS[11].get())),
+                IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
+                IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
+                IFIngredients.of(IndustrialTags.Items.GEAR_GOLD)
         ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new ItemStack(this)), Optional.empty()));
 
     }

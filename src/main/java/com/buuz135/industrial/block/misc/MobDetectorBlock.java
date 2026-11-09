@@ -27,7 +27,7 @@ import com.buuz135.industrial.block.misc.tile.MobDetectorTile;
 import com.buuz135.industrial.module.ModuleMisc;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.block.RotatableBlock;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -73,7 +73,7 @@ public class MobDetectorBlock extends IndustrialBlock<MobDetectorTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("ppp").pattern("rcr").pattern("omo")
                 .define('p', IndustrialTags.Items.PLASTIC)
                 .define('r', Items.REPEATER)

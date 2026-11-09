@@ -26,7 +26,7 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.core.tile.FluidExtractorTile;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.chat.Component;
@@ -60,7 +60,7 @@ public class FluidExtractorBlock extends IndustrialBlock<FluidExtractorTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("IGI").pattern("CMC").pattern("IPI")
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('G', Items.LIGHT_WEIGHTED_PRESSURE_PLATE)
@@ -72,8 +72,7 @@ public class FluidExtractorBlock extends IndustrialBlock<FluidExtractorTile> {
 
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        tooltipComponents.add(Component.translatable("text.industrialforegoing.tooltip.power_optional").withStyle(ChatFormatting.GOLD));
+    public void appendBlockTooltip(ItemStack stack, java.util.function.Consumer<Component> tooltipComponents) {
+        tooltipComponents.accept(Component.translatable("text.industrialforegoing.tooltip.power_optional").withStyle(ChatFormatting.GOLD));
     }
 }

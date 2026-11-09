@@ -27,7 +27,7 @@ import com.buuz135.industrial.block.resourceproduction.tile.MaterialStoneWorkFac
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleResourceProduction;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -54,7 +54,7 @@ public class MaterialStoneWorkFactoryBlock extends IndustrialBlock<MaterialStone
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this).pattern("pcp").pattern("gmf").pattern("aba")
+        IFShapedRecipeBuilder.shapedRecipe(this).pattern("pcp").pattern("gmf").pattern("aba")
                 .define('p', IndustrialTags.Items.PLASTIC)
                 .define('c', Blocks.CRAFTING_TABLE)
                 .define('g', Items.DIAMOND_PICKAXE)

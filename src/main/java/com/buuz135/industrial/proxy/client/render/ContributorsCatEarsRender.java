@@ -28,74 +28,87 @@ import com.hrznstudio.titanium.reward.storage.ClientRewardStorage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
+import java.util.UUID;
 
-public class ContributorsCatEarsRender extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, PlayerModel> {
 
-    public ContributorsCatEarsRender(LivingEntityRenderer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) {
+    private static final Identifier CAT_EARS = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "cat_ears");
+
+    public ContributorsCatEarsRender(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
         super(renderer);
     }
 
     @Override
-    public void render(PoseStack stack, MultiBufferSource buffer, int p_225628_3_, AbstractClientPlayer entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!ClientRewardStorage.REWARD_STORAGE.getRewards().containsKey(entitylivingbaseIn.getUUID())) return;
-        if (!ClientRewardStorage.REWARD_STORAGE.getRewards().get(entitylivingbaseIn.getUUID()).getEnabled().containsKey(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "cat_ears")))
+    public void submit(PoseStack stack, SubmitNodeCollector collector, int light, AvatarRenderState state, float netHeadYaw, float headPitch) {
+        if (Minecraft.getInstance().level == null) return;
+        Entity entity = Minecraft.getInstance().level.getEntity(state.id);
+        if (entity == null) return;
+        UUID uuid = entity.getUUID();
+        if (!ClientRewardStorage.REWARD_STORAGE.getRewards().containsKey(uuid)) return;
+        if (!ClientRewardStorage.REWARD_STORAGE.getRewards().get(uuid).getEnabled().containsKey(CAT_EARS))
             return;
         stack.pushPose();
         stack.translate(0, -0.015f, 0);
-        if (!entitylivingbaseIn.getInventory().armor.get(3).isEmpty()) stack.translate(0, -0.02f, 0);
-        if (entitylivingbaseIn.isCrouching()) stack.translate(0, 0.27f, 0);
-        String type = ClientRewardStorage.REWARD_STORAGE.getRewards().get(entitylivingbaseIn.getUUID()).getEnabled().get(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "cat_ears"));
+        if (!state.headEquipment.isEmpty()) stack.translate(0, -0.02f, 0);
+        if (state.isCrouching) stack.translate(0, 0.27f, 0);
+        String type = ClientRewardStorage.REWARD_STORAGE.getRewards().get(uuid).getEnabled().get(CAT_EARS);
         stack.mulPose(Axis.YP.rotationDegrees(90));
         stack.mulPose(Axis.XP.rotationDegrees(180));
         stack.mulPose(Axis.YN.rotationDegrees(netHeadYaw));
         stack.mulPose(Axis.ZN.rotationDegrees(headPitch));
         Calendar calendar = Calendar.getInstance();
         if ((calendar.get(Calendar.MONTH) == Calendar.OCTOBER && type.equalsIgnoreCase("normal")) || type.equalsIgnoreCase("spooky")) {
-            spookyScarySkeletons(stack, buffer);
+            spookyScarySkeletons(stack, collector, light);
         } else if ((calendar.get(Calendar.MONTH) == Calendar.DECEMBER && type.equalsIgnoreCase("normal")) || type.equalsIgnoreCase("snowy")) {
-            itsSnowyHere(stack, buffer);
-        } else if (ClientProxy.ears_baked != null) {
-            Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(stack.last(), buffer.getBuffer(RenderType.cutout()), null, ClientProxy.ears_baked, 1f, 1f, 1f, p_225628_3_, OverlayTexture.NO_OVERLAY);
+            itsSnowyHere(stack, collector, light);
+        } else {
+            BlockStateModelPart ears = ClientProxy.getEarsModel();
+            if (ears != null) {
+                collector.submitBlockModel(stack, Sheets.cutoutBlockSheet(), List.of(ears), new int[0], light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            }
         }
         stack.popPose();
     }
 
-    @OnlyIn(Dist.CLIENT)
-    public void spookyScarySkeletons(PoseStack stack, MultiBufferSource buffer) {
-        BakedModel pumpkin = Minecraft.getInstance().getBlockRenderer().getBlockModel(Minecraft.getInstance().level.getGameTime() % 200 < 100 ? Blocks.CARVED_PUMPKIN.defaultBlockState() : Blocks.JACK_O_LANTERN.defaultBlockState());
-        stack.mulPose(Axis.YN.rotationDegrees(90f));
-        stack.translate(0.08f, 0.485f, -0.1f);
-        stack.scale(2 / 16f, 2 / 16f, 2 / 16f);
-
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(stack.last(), buffer.getBuffer(RenderType.solid()), null, pumpkin, 0.5f, 255, 255, 255, 255);
-        stack.translate(-0.08f * 28f, 0f, 0f);
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(stack.last(), buffer.getBuffer(RenderType.solid()), null, pumpkin, 0.5f, 255, 255, 255, 255);
+    private static List<BlockStateModelPart> parts(BlockState state) {
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state).collectParts(RandomSource.create(42), parts);
+        return parts;
     }
 
-    @OnlyIn(Dist.CLIENT)
-    public void itsSnowyHere(PoseStack stack, MultiBufferSource buffer) {
-        BakedModel pumpkin = Minecraft.getInstance().getBlockRenderer().getBlockModel(Blocks.CAKE.defaultBlockState());
+    public void spookyScarySkeletons(PoseStack stack, SubmitNodeCollector collector, int light) {
+        List<BlockStateModelPart> pumpkin = parts(Minecraft.getInstance().level.getGameTime() % 200 < 100 ? Blocks.CARVED_PUMPKIN.defaultBlockState() : Blocks.JACK_O_LANTERN.defaultBlockState());
+        renderPair(stack, collector, light, pumpkin);
+    }
+
+    public void itsSnowyHere(PoseStack stack, SubmitNodeCollector collector, int light) {
+        renderPair(stack, collector, light, parts(Blocks.CAKE.defaultBlockState()));
+    }
+
+    private void renderPair(PoseStack stack, SubmitNodeCollector collector, int light, List<BlockStateModelPart> model) {
         stack.mulPose(Axis.YN.rotationDegrees(90f));
         stack.translate(0.08f, 0.485f, -0.1f);
         stack.scale(2 / 16f, 2 / 16f, 2 / 16f);
-
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(stack.last(), buffer.getBuffer(RenderType.solid()), null, pumpkin, 255, 255, 255, 255, 255);
+        collector.submitBlockModel(stack, Sheets.cutoutBlockSheet(), model, new int[0], light, OverlayTexture.NO_OVERLAY, 0);
         stack.translate(-0.08f * 28f, 0f, 0f);
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(stack.last(), buffer.getBuffer(RenderType.solid()), null, pumpkin, 255, 255, 255, 255, 255);
+        collector.submitBlockModel(stack, Sheets.cutoutBlockSheet(), model, new int[0], light, OverlayTexture.NO_OVERLAY, 0);
     }
 
 }

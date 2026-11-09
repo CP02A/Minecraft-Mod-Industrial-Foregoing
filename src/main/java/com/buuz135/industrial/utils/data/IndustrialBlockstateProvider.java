@@ -28,70 +28,93 @@ import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleTool;
 import com.buuz135.industrial.module.ModuleTransportStorage;
 import com.hrznstudio.titanium.block.RotatableBlock;
+import com.mojang.math.Quadrant;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
+import net.minecraft.client.data.models.blockstates.PropertyDispatch;
+import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.VariantBlockStateBuilder;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.common.util.Lazy;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
-public class IndustrialBlockstateProvider extends BlockStateProvider {
+/**
+ * Blockstate generation for Industrial Foregoing.
+ * <p>
+ * 26.1: NeoForge's BlockStateProvider / ModelFile builders are gone; blockstates are now emitted through the vanilla
+ * {@link BlockModelGenerators} from {@link IndustrialModelProvider}. The block models referenced here are the existing
+ * hand-written ones in src/main/resources (they are not generated).
+ */
+public final class IndustrialBlockstateProvider {
 
-    private ExistingFileHelper helper;
-    private final Lazy<List<Block>> blocks;
-
-    public IndustrialBlockstateProvider(DataGenerator gen, ExistingFileHelper exFileHelper, Lazy<List<Block>> blocks) {
-        super(gen.getPackOutput(), "industrialforegoing", exFileHelper);
-        this.helper = exFileHelper;
-        this.blocks = blocks;
+    private IndustrialBlockstateProvider() {
     }
 
-    public static ResourceLocation getModel(Block block) {
-        return ResourceLocation.fromNamespaceAndPath(BuiltInRegistries.BLOCK.getKey(block).getNamespace(), "block/" + BuiltInRegistries.BLOCK.getKey(block).getPath());
+    public static Identifier getModel(Block block) {
+        return Identifier.fromNamespaceAndPath(BuiltInRegistries.BLOCK.getKey(block).getNamespace(), "block/" + BuiltInRegistries.BLOCK.getKey(block).getPath());
     }
 
-    @Override
-    protected void registerStatesAndModels() {
-        blocks.get().stream().filter(blockBase -> blockBase instanceof IndustrialBlock)
-                .map(blockBase -> (IndustrialBlock) blockBase)
+    /**
+     * Registers the blockstates and returns the blocks a blockstate was generated for.
+     */
+    public static Set<Block> registerStates(BlockModelGenerators generators, List<Block> blocks) {
+        Set<Block> generated = new LinkedHashSet<>();
+        blocks.stream().filter(blockBase -> blockBase instanceof IndustrialBlock)
+                .map(blockBase -> (IndustrialBlock<?>) blockBase)
                 .filter(industrialBlock -> !(industrialBlock.equals(ModuleAgricultureHusbandry.PLANT_SOWER)))
-                .forEach(this::generateForBlock);
-        simpleBlock(ModuleTransportStorage.TRANSPORTER.getBlock(), new ModelFile.UncheckedModelFile(modLoc("block/" + BuiltInRegistries.BLOCK.getKey(ModuleTransportStorage.TRANSPORTER.getBlock()).getPath())));
+                .forEach(block -> generateForBlock(generators, block, generated));
+        simpleBlock(generators, ModuleTransportStorage.TRANSPORTER.getBlock(), generated);
 
-        simpleBlock(ModuleCore.PITY.get(), new ModelFile.UncheckedModelFile(modLoc("block/" + BuiltInRegistries.BLOCK.getKey(ModuleCore.PITY.get()).getPath())));
-        simpleBlock(ModuleCore.SIMPLE.get(), new ModelFile.UncheckedModelFile(modLoc("block/" + BuiltInRegistries.BLOCK.getKey(ModuleCore.SIMPLE.get()).getPath())));
-        simpleBlock(ModuleCore.ADVANCED.get(), new ModelFile.UncheckedModelFile(modLoc("block/" + BuiltInRegistries.BLOCK.getKey(ModuleCore.ADVANCED.get()).getPath())));
-        simpleBlock(ModuleCore.SUPREME.get(), new ModelFile.UncheckedModelFile(modLoc("block/" + BuiltInRegistries.BLOCK.getKey(ModuleCore.SUPREME.get()).getPath())));
+        simpleBlock(generators, ModuleCore.PITY.get(), generated);
+        simpleBlock(generators, ModuleCore.SIMPLE.get(), generated);
+        simpleBlock(generators, ModuleCore.ADVANCED.get(), generated);
+        simpleBlock(generators, ModuleCore.SUPREME.get(), generated);
 
-        generateForBlock((RotatableBlock<?>) ModuleTool.INFINITY_BACKPACK_BLOCK.getBlock());
+        generateForBlock(generators, (RotatableBlock<?>) ModuleTool.INFINITY_BACKPACK_BLOCK.getBlock(), generated);
         //VariantBlockStateBuilder conveyor = getVariantBuilder(ModuleTransport.CONVEYOR);
         //for (ConveyorBlock.EnumType type : ConveyorBlock.TYPE.getAllowedValues()) {
         //    for (Direction direction : ConveyorBlock.FACING.getAllowedValues()) {
         //        conveyor.partialState().with(ConveyorBlock.TYPE, type).with(ConveyorBlock.FACING, direction)
-        //                .addModels(new ConfiguredModel(new BlockModelBuilder(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_" + type.getName().toLowerCase(Locale.ROOT) + "_" + direction.getName().toLowerCase(Locale.ROOT)), helper).parent(new ModelFile.UncheckedModelFile(type.getModel())).texture("2", type.getTexture()), 0, (int) direction.getOpposite().getHorizontalAngle(), false));
+        //                .addModels(new ConfiguredModel(new BlockModelBuilder(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_" + type.getName().toLowerCase(Locale.ROOT) + "_" + direction.getName().toLowerCase(Locale.ROOT)), helper).parent(new ModelFile.UncheckedModelFile(type.getModel())).texture("2", type.getTexture()), 0, (int) direction.getOpposite().getHorizontalAngle(), false));
         //    }
         //}
+        return generated;
     }
 
-    public void generateForBlock(RotatableBlock<?> rotatableBlock) {
-        VariantBlockStateBuilder builder = getVariantBuilder(rotatableBlock);
-        if (rotatableBlock.getRotationType().getProperties().length > 0) {
-            for (DirectionProperty property : rotatableBlock.getRotationType().getProperties()) {
-                for (Direction allowedValue : property.getPossibleValues()) {
-                    builder.partialState().with(property, allowedValue)
-                            .addModels(new ConfiguredModel(new ModelFile.UncheckedModelFile(getModel(rotatableBlock)), allowedValue.get2DDataValue() == -1 ? allowedValue.getOpposite().getAxisDirection().getStep() * 90 : 0, (int) allowedValue.getOpposite().toYRot(), false));
-                }
+    private static void simpleBlock(BlockModelGenerators generators, Block block, Set<Block> generated) {
+        if (!generated.add(block)) return;
+        generators.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(getModel(block))));
+    }
+
+    public static void generateForBlock(BlockModelGenerators generators, RotatableBlock<?> rotatableBlock, Set<Block> generated) {
+        if (!generated.add(rotatableBlock)) return;
+        Identifier model = getModel(rotatableBlock);
+        EnumProperty<Direction>[] properties = rotatableBlock.getRotationType().getProperties();
+        if (properties.length > 0) {
+            // TODO(26.1 port): the 1.21 builder added one partial state per rotation property; IF only uses the
+            //  single-property FOUR_WAY / SIX_WAY rotation types, so only the first property is dispatched here.
+            EnumProperty<Direction> property = properties[0];
+            var dispatch = PropertyDispatch.initial(property);
+            for (Direction allowedValue : property.getPossibleValues()) {
+                int x = allowedValue.get2DDataValue() == -1 ? allowedValue.getOpposite().getAxisDirection().getStep() * 90 : 0;
+                int y = (int) allowedValue.getOpposite().toYRot();
+                Variant variant = BlockModelGenerators.plainModel(model)
+                        .withXRot(quadrant(x))
+                        .withYRot(quadrant(y));
+                dispatch.select(allowedValue, BlockModelGenerators.variant(variant));
             }
+            generators.blockStateOutput.accept(MultiVariantGenerator.dispatch(rotatableBlock).with(dispatch));
         } else {
-            builder.partialState().addModels(new ConfiguredModel(new ModelFile.UncheckedModelFile(getModel(rotatableBlock))));
+            generators.blockStateOutput.accept(MultiVariantGenerator.dispatch(rotatableBlock, BlockModelGenerators.plainVariant(model)));
         }
+    }
+
+    private static Quadrant quadrant(int degrees) {
+        return Quadrant.parseJson(Math.floorMod(degrees, 360));
     }
 }

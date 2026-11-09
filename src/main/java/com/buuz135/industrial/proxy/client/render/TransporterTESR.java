@@ -25,46 +25,60 @@ import com.buuz135.industrial.api.transporter.TransporterType;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
 import com.buuz135.industrial.block.transportstorage.tile.TransporterTile;
 import com.buuz135.industrial.block.transportstorage.transporter.TransporterItemType;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.Map;
 
-public class TransporterTESR implements BlockEntityRenderer<TransporterTile> {
+public class TransporterTESR implements BlockEntityRenderer<TransporterTile, TransporterTESR.TransporterRenderState> {
 
-    public static ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("industrialforegoing", "textures/block/transporters/particle.png");
+    public static Identifier TEXTURE = Identifier.fromNamespaceAndPath("industrialforegoing", "textures/block/transporters/particle.png");
 
-    public static RenderType TYPE = createRenderType();
+    // TODO(26.1 port): was a custom POSITION_TEX_COLOR type with ONE/ONE additive blending; vanilla "eyes" (additive, full bright,
+    //  no depth write) is the closest built-in equivalent. Vertices written to it go through DeferredBufferSource, which fills the
+    //  missing entity vertex elements.
+    public static RenderType TYPE = RenderTypes.eyes(TEXTURE);
+
+    private static Quaternionf currentCameraOrientation = new Quaternionf();
 
     public TransporterTESR(BlockEntityRendererProvider.Context context) {
     }
 
-    public static RenderType createRenderType() {
-        RenderType.CompositeState state = RenderType.CompositeState.builder()
-                .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionTexColorShader))
-                .setTextureState(new RenderStateShard.TextureStateShard(TEXTURE, false, false))
-                .setTransparencyState(new RenderStateShard.TransparencyStateShard("translucent_transparency", () -> {
-                    RenderSystem.enableBlend();
-                    RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-                }, () -> {
-                    RenderSystem.disableBlend();
-                    RenderSystem.defaultBlendFunc();
-                })).createCompositeState(true);
-        return RenderType.create("transporter_render", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 256, false, false, state);
+    /**
+     * Replacement for EntityRenderDispatcher#cameraOrientation() (removed) for use inside TransporterType#renderTransfer.
+     */
+    public static Quaternionf cameraOrientation() {
+        return currentCameraOrientation;
+    }
+
+    /**
+     * Replacement for ItemRenderer#renderStatic (removed) for use inside TransporterType#renderTransfer: the buffer passed to
+     * renderTransfer is a {@link DeferredBufferSource}, which gives access to the frame's SubmitNodeCollector.
+     */
+    public static void renderItem(ItemStack stack, ItemDisplayContext displayContext, int light, int overlay, PoseStack poseStack, MultiBufferSource buffer, Level level) {
+        if (!(buffer instanceof DeferredBufferSource deferred)) return;
+        ItemStackRenderState state = new ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, stack, displayContext, level, null, 0);
+        state.submit(poseStack, deferred.getCollector(), light, overlay, 0);
     }
 
     public static Vector3f getPath(Direction from, Direction to, double step, float partialTicks) {
@@ -117,7 +131,27 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile> {
     }
 
     @Override
-    public void render(TransporterTile tile, float partialTicks, PoseStack stack, MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
+    public TransporterRenderState createRenderState() {
+        return new TransporterRenderState();
+    }
+
+    @Override
+    public void extractRenderState(TransporterTile tile, TransporterRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderState.extractBase(tile, state, breakProgress);
+        // TODO(26.1 port): the transfer animation reads the live transporter queues at submit time instead of copying them into the
+        //  render state (TransporterType#renderTransfer still takes the tile data directly).
+        state.tile = tile;
+        state.partialTicks = partialTicks;
+    }
+
+    @Override
+    public void submit(TransporterRenderState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
+        TransporterTile tile = state.tile;
+        if (tile == null || tile.getLevel() == null) return;
+        if (camera.orientation != null) currentCameraOrientation = camera.orientation;
+        float partialTicks = state.partialTicks;
+        int combinedOverlayIn = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        DeferredBufferSource buffer = new DeferredBufferSource(collector);
         Map<Direction, TransporterType> transporters = tile.getTransporterTypeMap();
         for (Direction direction : transporters.keySet()) {
             if (transporters.get(direction).getAction() == TransporterTypeFactory.TransporterAction.EXTRACT) {
@@ -134,5 +168,11 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile> {
                 }
             }
         }
+        buffer.flush();
+    }
+
+    public static class TransporterRenderState extends BlockEntityRenderState {
+        public TransporterTile tile;
+        public float partialTicks;
     }
 }

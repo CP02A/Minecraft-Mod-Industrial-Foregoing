@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.block.misc.tile;
 
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.item.infinity.InfinityEnergyStorage;
 import com.buuz135.industrial.module.ModuleMisc;
@@ -43,14 +44,14 @@ public class InfinityChargerTile extends IndustrialMachineTile<InfinityChargerTi
         addInventory(chargingSlot = (SidedInventoryComponent<InfinityChargerTile>) new SidedInventoryComponent<InfinityChargerTile>("charging", 80, 40, 1, 0)
                 .setColor(DyeColor.BLUE)
                 .setSlotLimit(1)
-                .setInputFilter((stack, integer) -> stack.getCapability(Capabilities.EnergyStorage.ITEM) != null)
+                .setInputFilter((stack, integer) -> TransferCompat.energyItem(stack) != null)
         );
     }
 
     @Override
     public void serverTick(Level level, BlockPos pos, BlockState state, InfinityChargerTile blockEntity) {
         if (!chargingSlot.getStackInSlot(0).isEmpty() && this.shouldWork()) {
-            var iEnergyStorage = chargingSlot.getStackInSlot(0).getCapability(Capabilities.EnergyStorage.ITEM);
+            var iEnergyStorage = TransferCompat.energyItem(chargingSlot.getStackInSlot(0));
             if (iEnergyStorage != null && this.getEnergyStorage() instanceof InfinityEnergyStorage) {
                 if (iEnergyStorage instanceof InfinityEnergyStorage) {
                     long added = Math.min(Long.MAX_VALUE - ((InfinityEnergyStorage) iEnergyStorage).getLongEnergyStored(), Math.min(((InfinityEnergyStorage<InfinityChargerTile>) this.getEnergyStorage()).getLongCapacity(), ((InfinityEnergyStorage<InfinityChargerTile>) this.getEnergyStorage()).getLongEnergyStored()));

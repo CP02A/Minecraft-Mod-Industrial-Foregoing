@@ -27,7 +27,7 @@ import com.buuz135.industrial.block.misc.tile.EnchantmentFactoryTile;
 import com.buuz135.industrial.module.ModuleMisc;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.block.RotatableBlock;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -52,7 +52,7 @@ public class EnchantmentFactoryBlock extends IndustrialBlock<EnchantmentFactoryT
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("PBP").pattern("DMD").pattern("OOO")
                 .define('P', IndustrialTags.Items.PLASTIC)
                 .define('D', Items.DIAMOND)

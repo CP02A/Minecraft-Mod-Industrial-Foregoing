@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.recipe;
 
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
@@ -30,20 +31,25 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
+import net.neoforged.neoforge.common.conditions.RegisteredCondition;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,7 +60,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
 
     public static final MapCodec<DissolutionChamberRecipe> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
             Ingredient.CODEC.listOf(0, 8).fieldOf("input").forGetter(o -> o.input),
-            SizedFluidIngredient.FLAT_CODEC.fieldOf("inputFluid").forGetter(o -> o.inputFluid),
+            SizedFluidIngredient.CODEC.fieldOf("inputFluid").forGetter(o -> o.inputFluid),
             Codec.INT.fieldOf("processingTime").forGetter(o -> o.processingTime),
             ItemStack.CODEC.optionalFieldOf("output").forGetter(o -> o.output),
             FluidStack.CODEC.optionalFieldOf("outputFluid").forGetter(o -> o.outputFluid)
@@ -76,7 +82,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
 
     public DissolutionChamberRecipe(List<Ingredient> input, FluidStack inputFluid, int processingTime, Optional<ItemStack> output, Optional<FluidStack> outputFluid) {
         this.input = input;
-        this.inputFluid = SizedFluidIngredient.of(inputFluid);
+        this.inputFluid = IFRecipeHelper.sizedFluid(inputFluid);
         this.processingTime = processingTime;
         this.output = output;
         this.outputFluid = outputFluid;
@@ -88,18 +94,23 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
 
     public static void createRecipe(RecipeOutput recipeOutput, String name, DissolutionChamberRecipe recipe) {
         var rl = generateRL(name);
+        var key = IFRecipeHelper.key(rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(rl))
-                .rewards(AdvancementRewards.Builder.recipe(rl))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         List<ICondition> conditions = new ArrayList<>();
         if (recipe.output.isPresent())
-            conditions.add(new ItemExistsCondition(BuiltInRegistries.ITEM.getKey(recipe.output.get().getItem())));
-        recipeOutput.accept(rl, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
+            conditions.add(new RegisteredCondition<>(ResourceKey.create(Registries.ITEM, BuiltInRegistries.ITEM.getKey(recipe.output.get().getItem()))));
+        recipeOutput.accept(key, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
     }
 
-    public static ResourceLocation generateRL(String key) {
-        return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "dissolution_chamber/" + key);
+    public static Identifier generateRL(String key) {
+        return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "dissolution_chamber/" + key);
+    }
+
+    public boolean matches(ResourceHandler<ItemResource> handler, FluidTankComponent<?> tank) {
+        return matches(IItemHandler.of(handler), tank);
     }
 
     public boolean matches(IItemHandler handler, FluidTankComponent tank) {
@@ -110,10 +121,10 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
         }
         for (Ingredient ingredient : input) {
             boolean found = false;
-            for (ItemStack stack : ingredient.getItems()) {
+            for (Holder<Item> stack : ingredient.items().toList()) {
                 int i = 0;
                 for (; i < handlerItems.size(); i++) {
-                    if (ItemStack.isSameItem(handlerItems.get(i), stack)) {
+                    if (handlerItems.get(i).is(stack)) {
                         found = true;
                         break;
                     }
@@ -128,7 +139,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
         // check the tank fluid is in ingredient
         boolean flag = inputFluid.test(tank.getFluid());
 
-        return handlerItems.isEmpty() && flag && tank.drainForced(tank.getFluid().copyWithAmount(inputFluid.amount()), IFluidHandler.FluidAction.SIMULATE).getAmount() == inputFluid.amount();
+        return handlerItems.isEmpty() && flag && TransferCompat.drainForced(tank, tank.getFluid().copyWithAmount(inputFluid.amount()), IFluidHandler.FluidAction.SIMULATE).getAmount() == inputFluid.amount();
     }
 
     @Override
@@ -137,32 +148,39 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        return null;
+    public ItemStack assemble(CraftingInput craftingInput) {
+        return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
+    public boolean showNotification() {
         return false;
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return this.output.orElse(ItemStack.EMPTY).copy();
+    public String group() {
+        return "";
     }
 
     @Override
-    public ItemStack getToastSymbol() {
-        return new ItemStack(ModuleCore.DISSOLUTION_CHAMBER.getBlock());
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
-        return ModuleCore.DISSOLUTION_SERIALIZER.get();
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
     }
 
     @Override
-    public RecipeType<?> getType() {
-        return ModuleCore.DISSOLUTION_TYPE.get();
+    @SuppressWarnings("unchecked")
+    public RecipeSerializer<? extends Recipe<CraftingInput>> getSerializer() {
+        return (RecipeSerializer<? extends Recipe<CraftingInput>>) ModuleCore.DISSOLUTION_SERIALIZER.get();
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public RecipeType<? extends Recipe<CraftingInput>> getType() {
+        return (RecipeType<? extends Recipe<CraftingInput>>) ModuleCore.DISSOLUTION_TYPE.get();
     }
 }

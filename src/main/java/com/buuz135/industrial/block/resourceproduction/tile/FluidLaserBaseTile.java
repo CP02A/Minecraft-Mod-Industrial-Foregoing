@@ -22,6 +22,11 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
+import com.buuz135.industrial.utils.IFIngredients;
+
+import com.buuz135.industrial.utils.IFCompat;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.config.machine.resourceproduction.FluidLaserBaseConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -92,8 +97,7 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
         this.miningDepth = this.getBlockPos().getY();
         this.addProgressBar(work = new ProgressBarComponent<FluidLaserBaseTile>(74, 24 + 18, 0, FluidLaserBaseConfig.maxProgress) {
                     @Override
-                    @OnlyIn(Dist.CLIENT)
-                    public List<IFactory<? extends IScreenAddon>> getScreenAddons() {
+                    public List<IFactory<?>> getScreenAddons() {
                         return Collections.singletonList(() -> new ProgressBarScreenAddon<FluidLaserBaseTile>(work.getPosX(), work.getPosY(), this) {
                             @Override
                             public List<Component> getTooltipLines() {
@@ -128,7 +132,6 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void initClient() {
         super.initClient();
         this.addGuiAddonFactory(() -> new TextScreenAddon("", 70, 84 + 3, false) {
@@ -169,7 +172,7 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound) {
         super.handleButtonMessage(id, playerEntity, compound);
         if (id == 5487) {
-            this.miningDepth = compound.getInt("MiningLevel");
+            this.miningDepth = compound.getIntOr("MiningLevel", 0);
             syncObject(this.miningDepth);
         }
     }
@@ -190,7 +193,7 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
 
         Holder<Biome> biome = this.level.getBiome(this.worldPosition);
 
-        for (LaserDrillFluidRecipe recipe : RecipeUtil.getRecipes(this.level, (RecipeType<LaserDrillFluidRecipe>) ModuleCore.LASER_DRILL_FLUID_TYPE.get())) {
+        for (LaserDrillFluidRecipe recipe : com.buuz135.industrial.utils.IFRecipes.getRecipes(this.level, (RecipeType<LaserDrillFluidRecipe>) ModuleCore.LASER_DRILL_FLUID_TYPE.get())) {
             if (!recipe.catalyst.test(catalystStack)) {
                 continue;
             }
@@ -206,19 +209,18 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
 
                 for (var candidate : entities) {
                     if (!entityData.getData().isEmpty()) {
-                        CompoundTag data = new CompoundTag();
-                        candidate.saveWithoutId(data);
+                        CompoundTag data = IFCompat.saveEntity(candidate);
                         if (!NbtUtils.compareNbt(recipe.entityData.get().getData(), data, true)) {
                             continue;
                         }
                     }
 
                     candidate.hurt(candidate.damageSources().generic(), 5);
-                    output.fillForced(recipe.output.getFluids()[0].copy(), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(output, IFIngredients.getFluids(recipe.output)[0].copy(), IFluidHandler.FluidAction.EXECUTE);
                     return;
                 }
             } else {
-                output.fillForced(recipe.output.getFluids()[0].copy(), IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.fillForced(output, IFIngredients.getFluids(recipe.output)[0].copy(), IFluidHandler.FluidAction.EXECUTE);
                 return;
             }
         }
@@ -256,7 +258,7 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         if (tag.contains("FL_miningDepth")) {
-            this.miningDepth = tag.getInt("FL_miningDepth");
+            this.miningDepth = tag.getIntOr("FL_miningDepth", 0);
         }
         super.loadSettings(player, tag);
     }

@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.item.addon;
 
+import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.recipe.DissolutionChamberRecipe;
 import com.buuz135.industrial.utils.IndustrialTags;
@@ -44,7 +45,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-public class SpeedAddonItem extends AddonItem implements ISpecialCreativeTabItem {
+public class SpeedAddonItem extends AddonItem implements ISpecialCreativeTabItem , com.buuz135.industrial.item.IFDefaultComponents {
 
     private int tier;
 
@@ -54,31 +55,29 @@ public class SpeedAddonItem extends AddonItem implements ISpecialCreativeTabItem
     }
 
     @Override
-    public void verifyComponentsAfterLoad(ItemStack stack) {
-        super.verifyComponentsAfterLoad(stack);
-        AugmentWrapper.setType(stack, AugmentTypes.SPEED, 1 + tier);
-
+    public void addDefaultComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        builder.set(com.hrznstudio.titanium.item.AugmentWrapper.ATTACHMENT.get(), java.util.Map.of(AugmentTypes.SPEED.getType(), (float) (1 + tier)));
     }
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         TagKey<Item> tierMaterial = tier == 1 ? IndustrialTags.Items.GEAR_GOLD : IndustrialTags.Items.GEAR_DIAMOND;
         DissolutionChamberRecipe.createRecipe(consumer, "speed_addon_tier_" + tier, new DissolutionChamberRecipe(List.of(
-                Ingredient.of(new ItemStack(Items.REDSTONE)),
-                Ingredient.of(new ItemStack(Items.REDSTONE)),
-                Ingredient.of(new ItemStack(Items.GLASS_PANE)),
-                Ingredient.of(new ItemStack(Items.GLASS_PANE)),
-                Ingredient.of(tierMaterial),
-                Ingredient.of(tierMaterial),
-                Ingredient.of(new ItemStack(Items.SUGAR)),
-                Ingredient.of(new ItemStack(Items.SUGAR))
+                IFIngredients.of(new ItemStack(Items.REDSTONE)),
+                IFIngredients.of(new ItemStack(Items.REDSTONE)),
+                IFIngredients.of(new ItemStack(Items.GLASS_PANE)),
+                IFIngredients.of(new ItemStack(Items.GLASS_PANE)),
+                IFIngredients.of(tierMaterial),
+                IFIngredients.of(tierMaterial),
+                IFIngredients.of(new ItemStack(Items.SUGAR)),
+                IFIngredients.of(new ItemStack(Items.SUGAR))
         ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new ItemStack(this)), Optional.empty()));
 
     }
 
     @Override
-    public String getDescriptionId() {
-        return Component.translatable("item.industrialforegoing.addon").getString() + Component.translatable("item.industrialforegoing.speed").getString() + Component.translatable("item.industrialforegoing.tier").getString() + tier + " ";
+    public Component getName(ItemStack stack) {
+        return Component.literal(Component.translatable("item.industrialforegoing.addon").getString() + Component.translatable("item.industrialforegoing.speed").getString() + Component.translatable("item.industrialforegoing.tier").getString() + tier + " ");
     }
 
     @Override

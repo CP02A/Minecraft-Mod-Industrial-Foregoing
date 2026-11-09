@@ -22,33 +22,58 @@
 
 package com.buuz135.industrial.utils;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.level.material.Fluid;
 
 public class FluidUtils {
     // TODO
     // should item colors from ItemStackUtils also be cached?
     // invalidate cache on resource reload
-    public static ConcurrentHashMap<ResourceLocation, Integer> colorCache = new ConcurrentHashMap<>();
+    public static ConcurrentHashMap<Identifier, Integer> colorCache = new ConcurrentHashMap<>();
+
+    /**
+     * 26.1: fluid textures/tints live in client fluid models (RegisterFluidModelsEvent), not IClientFluidTypeExtensions.
+     */
+    public static FluidModel getFluidModel(Fluid fluid) {
+        return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
+    }
+
+    public static TextureAtlasSprite getStillSprite(Fluid fluid) {
+        return getFluidModel(fluid).stillMaterial().sprite();
+    }
+
+    public static TextureAtlasSprite getFlowingSprite(Fluid fluid) {
+        return getFluidModel(fluid).flowingMaterial().sprite();
+    }
+
+    public static int getTint(FluidStack stack) {
+        FluidModel model = getFluidModel(stack.getFluid());
+        return model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(stack);
+    }
+
+    public static int getTint(Fluid fluid) {
+        FluidModel model = getFluidModel(fluid);
+        return model.fluidTintSource() == null ? -1 : model.fluidTintSource().color(fluid.defaultFluidState());
+    }
 
     public static int getFluidColor(FluidStack stack) {
-        IClientFluidTypeExtensions renderProperties = IClientFluidTypeExtensions.of(stack.getFluid());
-        ResourceLocation location = renderProperties.getStillTexture(stack);
-        int tint = renderProperties.getTintColor(stack);
-        int textureColor = colorCache.computeIfAbsent(location, ColorUtils::getColorFrom);
-        return FastColor.ARGB32.multiply(textureColor, tint);
+        TextureAtlasSprite sprite = getStillSprite(stack.getFluid());
+        int textureColor = colorCache.computeIfAbsent(sprite.contents().name(), id -> ColorUtils.getColorFrom(sprite));
+        return ARGB.multiply(textureColor, getTint(stack));
     }
 
     public static int getFluidColor(Fluid fluid) {
-        IClientFluidTypeExtensions renderProperties = IClientFluidTypeExtensions.of(fluid);
-        ResourceLocation location = renderProperties.getStillTexture();
-        int tint = renderProperties.getTintColor();
-        int textureColor = colorCache.computeIfAbsent(location, ColorUtils::getColorFrom);
-        return FastColor.ARGB32.multiply(textureColor, tint);
+        TextureAtlasSprite sprite = getStillSprite(fluid);
+        int textureColor = colorCache.computeIfAbsent(sprite.contents().name(), id -> ColorUtils.getColorFrom(sprite));
+        return ARGB.multiply(textureColor, getTint(fluid));
     }
 }

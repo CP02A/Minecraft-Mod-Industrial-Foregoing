@@ -26,7 +26,7 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.generator.tile.PitifulGeneratorTile;
 import com.buuz135.industrial.module.ModuleGenerator;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -53,7 +53,7 @@ public class PitifulGeneratorBlock extends IndustrialBlock<PitifulGeneratorTile>
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this).pattern("pdp").pattern("gmg").pattern("pfp")
+        IFShapedRecipeBuilder.shapedRecipe(this).pattern("pdp").pattern("gmg").pattern("pfp")
                 .define('p', Blocks.COBBLESTONE)
                 .define('d', Tags.Items.INGOTS_GOLD)
                 .define('g', Blocks.IRON_BARS)

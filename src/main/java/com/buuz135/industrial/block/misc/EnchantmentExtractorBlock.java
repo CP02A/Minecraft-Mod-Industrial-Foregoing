@@ -26,10 +26,10 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.misc.tile.EnchantmentExtractorTile;
 import com.buuz135.industrial.module.ModuleMisc;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import com.hrznstudio.titanium.util.TagUtil;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -52,13 +52,13 @@ public class EnchantmentExtractorBlock extends IndustrialBlock<EnchantmentExtrac
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("PSP").pattern("BMB").pattern("DGD")
                 .define('P', IndustrialTags.Items.PLASTIC)
                 .define('S', Blocks.NETHER_BRICKS)
                 .define('B', Items.BOOK)
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_ADVANCED)
-                .define('G', TagUtil.getItemTag(ResourceLocation.fromNamespaceAndPath("c", "gears/gold")))
+                .define('G', TagUtil.getItemTag(Identifier.fromNamespaceAndPath("c", "gears/gold")))
                 .define('D', Items.DIAMOND)
                 .save(consumer);
     }

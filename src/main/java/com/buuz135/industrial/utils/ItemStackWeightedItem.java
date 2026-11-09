@@ -22,18 +22,16 @@
 
 package com.buuz135.industrial.utils;
 
-import net.minecraft.util.random.Weight;
-import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.world.item.ItemStack;
 
 
-public class ItemStackWeightedItem implements WeightedEntry {
+public class ItemStackWeightedItem {
 
     private ItemStack stack;
-    private Weight weight;
+    private int weight;
 
     public ItemStackWeightedItem(ItemStack stack, int itemWeightIn) {
-        this.weight = Weight.of(itemWeightIn);
+        this.weight = itemWeightIn;
         this.stack = stack;
     }
 
@@ -42,8 +40,7 @@ public class ItemStackWeightedItem implements WeightedEntry {
     }
 
 
-    @Override
-    public Weight getWeight() {
+    public int getWeight() {
         return weight;
     }
 }

@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.misc.tile;
 
+import net.neoforged.neoforge.items.IItemHandler;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentSorterConfig;
 import com.buuz135.industrial.module.ModuleMisc;
@@ -30,7 +31,6 @@ import com.hrznstudio.titanium.component.energy.EnergyStorageComponent;
 import com.hrznstudio.titanium.component.inventory.SidedInventoryComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -70,14 +70,14 @@ public class EnchantmentSorterTile extends IndustrialProcessingTile<EnchantmentS
 
     @Override
     public boolean canIncrease() {
-        return !input.getStackInSlot(0).isEmpty() && ((isEnchanted(input.getStackInSlot(0)) && ItemHandlerHelper.insertItem(enchantedItems, input.getStackInSlot(0).copy(), true).isEmpty()) || (!isEnchanted(input.getStackInSlot(0)) && ItemHandlerHelper.insertItem(noEnchanted, input.getStackInSlot(0).copy(), true).isEmpty()));
+        return !input.getStackInSlot(0).isEmpty() && ((isEnchanted(input.getStackInSlot(0)) && ItemHandlerHelper.insertItem(IItemHandler.of(enchantedItems), input.getStackInSlot(0).copy(), true).isEmpty()) || (!isEnchanted(input.getStackInSlot(0)) && ItemHandlerHelper.insertItem(IItemHandler.of(noEnchanted), input.getStackInSlot(0).copy(), true).isEmpty()));
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
             ItemStack stack = input.getStackInSlot(0).copy();
-            ItemHandlerHelper.insertItem(isEnchanted(stack) ? enchantedItems : noEnchanted, stack, false);
+            ItemHandlerHelper.insertItem(IItemHandler.of(isEnchanted(stack) ? enchantedItems : noEnchanted), stack, false);
             input.setStackInSlot(0, ItemStack.EMPTY);
         };
     }
@@ -98,6 +98,6 @@ public class EnchantmentSorterTile extends IndustrialProcessingTile<EnchantmentS
     }
 
     private boolean isEnchanted(ItemStack stack) {
-        return stack.isEnchanted() || stack.getItem() instanceof EnchantedBookItem;
+        return stack.isEnchanted() || stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK);
     }
 }

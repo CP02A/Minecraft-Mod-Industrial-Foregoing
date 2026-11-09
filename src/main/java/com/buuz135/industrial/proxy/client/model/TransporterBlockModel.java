@@ -24,69 +24,80 @@ package com.buuz135.industrial.proxy.client.model;
 
 import com.buuz135.industrial.api.transporter.TransporterType;
 import com.buuz135.industrial.api.transporter.TransporterTypeFactory;
-import com.buuz135.industrial.module.ModuleTransportStorage;
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
+import com.buuz135.industrial.block.transportstorage.TransporterBlock;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import org.apache.commons.lang3.tuple.Pair;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.model.data.ModelData;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class TransporterBlockModel extends BakedModelWrapper<BakedModel> {
+/**
+ * 26.1 port: the transporter block model is now a {@link DelegateBlockStateModel} that appends the upgrade model parts
+ * (baked as NeoForge standalone models) based on the tile's {@link ModelData}.
+ */
+public class TransporterBlockModel extends DelegateBlockStateModel {
 
-    public static Cache<Pair<Pair<String, Pair<Direction, TransporterTypeFactory.TransporterAction>>, Direction>, List<BakedQuad>> CACHE = CacheBuilder.newBuilder().build();
+    public static final Map<Identifier, StandaloneModelKey<BlockStateModelPart>> UPGRADE_MODELS = new HashMap<>();
 
-    private Map<Direction, List<BakedQuad>> prevQuads = new HashMap<>();
-
-    public TransporterBlockModel(BakedModel previousConveyor) {
+    public TransporterBlockModel(BlockStateModel previousConveyor) {
         super(previousConveyor);
     }
 
-    @Nonnull
-    @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @Nonnull RandomSource rand, @Nonnull ModelData extraData, RenderType renderType) {
-        CACHE.invalidateAll();
-        if (state == null) {
-            if (!prevQuads.containsKey(side))
-                prevQuads.put(side, originalModel.getQuads(state, side, rand));
-            return prevQuads.get(side);
-        }
-        if (!prevQuads.containsKey(side))
-            prevQuads.put(side, originalModel.getQuads(state, side, rand));
-        List<BakedQuad> quads = new ArrayList<>(prevQuads.get(side));
-        if (extraData.has(TransporterModelData.UPGRADE_PROPERTY)) {
-            for (TransporterType upgrade : extraData.get(TransporterModelData.UPGRADE_PROPERTY).getUpgrades().values()) {
-                if (upgrade == null)
-                    continue;
-                List<BakedQuad> upgradeQuads = CACHE.getIfPresent(Pair.of(Pair.of(upgrade.getFactory().getName(), Pair.of(upgrade.getSide(), upgrade.getAction())), side));
-                if (upgradeQuads == null) {
-                    try {
-                        BakedModel model = ModuleTransportStorage.TRANSPORTER_CACHE.get(upgrade.getFactory().getModel(upgrade.getSide(), upgrade.getAction()));
-                        upgradeQuads = model.getQuads(state, side, rand, extraData, renderType);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        continue;
-                    }
-                    CACHE.put(Pair.of(Pair.of(upgrade.getFactory().getName(), Pair.of(upgrade.getSide(), upgrade.getAction())), side), upgradeQuads);
-                }
-                if (!upgradeQuads.isEmpty()) {
-                    quads.addAll(upgradeQuads);
+    /**
+     * Registers every transporter type model as a standalone model (replaces the old BakingCompleted manual baking).
+     */
+    public static void registerStandalone(ModelEvent.RegisterStandalone event) {
+        for (TransporterTypeFactory transporterTypeFactory : TransporterTypeFactory.FACTORIES) {
+            for (Direction upgradeFacing : transporterTypeFactory.getValidFacings()) {
+                for (TransporterTypeFactory.TransporterAction action : TransporterTypeFactory.TransporterAction.values()) {
+                    Identifier model = transporterTypeFactory.getModel(upgradeFacing, action);
+                    if (UPGRADE_MODELS.containsKey(model)) continue;
+                    StandaloneModelKey<BlockStateModelPart> key = new StandaloneModelKey<>(model::toString);
+                    UPGRADE_MODELS.put(model, key);
+                    event.register(key, SimpleUnbakedStandaloneModel.simpleModelWrapper(model));
                 }
             }
         }
-        return quads;
+    }
+
+    /**
+     * Wraps every transporter block state model (replaces the old ModifyBakingResult model swap).
+     */
+    public static void modifyBakingResult(ModelEvent.ModifyBakingResult event) {
+        event.getBakingResult().blockStateModels().replaceAll((state, model) -> state.getBlock() instanceof TransporterBlock ? new TransporterBlockModel(model) : model);
+    }
+
+    @Override
+    public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
+        super.collectParts(level, pos, state, random, parts);
+        ModelData extraData = level.getModelData(pos);
+        if (extraData != null && extraData.has(TransporterModelData.UPGRADE_PROPERTY)) {
+            for (TransporterType upgrade : extraData.get(TransporterModelData.UPGRADE_PROPERTY).getUpgrades().values()) {
+                if (upgrade == null)
+                    continue;
+                try {
+                    StandaloneModelKey<BlockStateModelPart> key = UPGRADE_MODELS.get(upgrade.getFactory().getModel(upgrade.getSide(), upgrade.getAction()));
+                    if (key == null) continue;
+                    BlockStateModelPart part = Minecraft.getInstance().getModelManager().getStandaloneModel(key);
+                    if (part != null) parts.add(part);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
     }
 
 }

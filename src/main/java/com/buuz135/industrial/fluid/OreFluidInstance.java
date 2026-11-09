@@ -43,6 +43,29 @@ import java.util.function.Consumer;
 
 public class OreFluidInstance {
 
+    private static final java.util.List<OreFluidInstance> INSTANCES = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private IClientFluidTypeExtensions renderProperties;
+
+    // 26.1: client fluid textures are fluid models; FluidType#initializeClient is gone.
+    public static void registerFluidModels(net.neoforged.neoforge.client.event.RegisterFluidModelsEvent event) {
+        for (OreFluidInstance instance : INSTANCES) {
+            if (instance.renderProperties instanceof com.hrznstudio.titanium.fluid.TitaniumFluidRenderProperties props) {
+                event.register(new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+                        new net.minecraft.client.resources.model.sprite.Material(props.getStillTexture()),
+                        new net.minecraft.client.resources.model.sprite.Material(props.getFlowingTexture()),
+                        props.getOverlayTexture() == null ? null : new net.minecraft.client.resources.model.sprite.Material(props.getOverlayTexture()),
+                        props.getTintSource()), instance::getSourceFluid, instance::getFlowingFluid);
+            }
+        }
+    }
+
+    public static void registerClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        for (OreFluidInstance instance : INSTANCES) {
+            event.registerFluidType(instance.renderProperties, instance.fluidType.get());
+        }
+    }
+
+
     private DeferredHolder<FluidType, FluidType> fluidType;
     private DeferredHolder<Fluid, Fluid> flowingFluid;
     private DeferredHolder<Fluid, Fluid> sourceFluid;
@@ -55,19 +78,14 @@ public class OreFluidInstance {
         this.sourceFluid = helper.registerGeneric(Registries.FLUID, fluid, () -> new OreFluid.Source(this));
         this.flowingFluid = helper.registerGeneric(Registries.FLUID, fluid + "_flowing", () -> new OreFluid.Flowing(this));
         this.bucketFluid = helper.registerGeneric(Registries.ITEM, fluid + "_bucket", () -> {
-            var item = new BucketItem(this.sourceFluid.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            var item = new BucketItem(this.sourceFluid.get(), com.hrznstudio.titanium.module.DeferredRegistryHelper.applyItemRegistrationId(new Item.Properties()).craftRemainder(Items.BUCKET).stacksTo(1));
             if (group != null) group.getTabList().add(item);
             return item;
         });
-        this.blockFluid = helper.registerGeneric(Registries.BLOCK, fluid, () -> new LiquidBlock((FlowingFluid) sourceFluid.get(), Block.Properties.ofFullCopy(Blocks.WATER).noCollission().strength(100.0F)));
-        this.fluidType = helper.registerGeneric(NeoForgeRegistries.FLUID_TYPES.key(), fluid, () -> new OreTitaniumFluidType(properties) {
-            @Override
-            public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-                consumer.accept(renderProperties);
-            }
-
-
-        });
+        this.blockFluid = helper.registerGeneric(Registries.BLOCK, fluid, () -> new LiquidBlock((FlowingFluid) sourceFluid.get(), com.hrznstudio.titanium.module.DeferredRegistryHelper.applyBlockRegistrationId(Block.Properties.ofFullCopy(Blocks.WATER)).noCollision().strength(100.0F)));
+        this.fluidType = helper.registerGeneric(NeoForgeRegistries.FLUID_TYPES.key(), fluid, () -> new OreTitaniumFluidType(properties));
+        this.renderProperties = renderProperties;
+        INSTANCES.add(this);
     }
 
     public Fluid getFlowingFluid() {

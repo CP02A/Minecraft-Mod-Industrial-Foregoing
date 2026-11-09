@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.block.transportstorage.conveyor;
 
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
@@ -34,13 +35,13 @@ import com.buuz135.industrial.proxy.block.filter.IFilter;
 import com.buuz135.industrial.proxy.block.filter.ItemStackFilter;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.Reference;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -76,7 +77,7 @@ public class ConveyorDroppingUpgrade extends ConveyorUpgrade {
         if (entity instanceof Player) return;
         if (whitelist != filter.matches(entity)) return;
         if (entity instanceof ItemEntity) {
-            var handler = getWorld().getCapability(Capabilities.ItemHandler.BLOCK, getPos().relative(Direction.DOWN), Direction.UP);
+            var handler = TransferCompat.itemBlock(getWorld(), getPos().relative(Direction.DOWN), Direction.UP);
             if (handler != null) {
                 if (getBoundingBox().bounds().move(getPos()).inflate(0.01).intersects(entity.getBoundingBox())) {
                     ItemStack stack = ((ItemEntity) entity).getItem();
@@ -120,8 +121,8 @@ public class ConveyorDroppingUpgrade extends ConveyorUpgrade {
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         super.deserializeNBT(provider, nbt);
-        if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompound("Filter"));
-        whitelist = nbt.getBoolean("Whitelist");
+        if (nbt.contains("Filter")) filter.deserializeNBT(provider, nbt.getCompoundOrEmpty("Filter"));
+        whitelist = nbt.getBooleanOr("Whitelist", false);
     }
 
     @Override
@@ -143,7 +144,7 @@ public class ConveyorDroppingUpgrade extends ConveyorUpgrade {
     public void handleButtonInteraction(int buttonId, CompoundTag compound) {
         super.handleButtonInteraction(buttonId, compound);
         if (buttonId >= 0 && buttonId < filter.getFilter().length) {
-            this.filter.setFilter(buttonId, ItemStack.parseOptional(IFAttachments.registryAccess(), compound));
+            this.filter.setFilter(buttonId, com.hrznstudio.titanium.util.ItemStackSerialization.load(IFAttachments.registryAccess(), compound));
             this.getContainer().requestSync();
         }
         if (buttonId == 16) {
@@ -161,7 +162,7 @@ public class ConveyorDroppingUpgrade extends ConveyorUpgrade {
                 return ConveyorDroppingUpgrade.this.filter;
             }
         });
-        ResourceLocation res = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+        Identifier res = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
         componentList.add(new TexturedStateButtonGuiComponent(16, 133, 20, 18, 18,
                 new StateButtonInfo(0, res, 1, 214, new String[]{"whitelist"}),
                 new StateButtonInfo(1, res, 20, 214, new String[]{"blacklist"})) {
@@ -184,8 +185,8 @@ public class ConveyorDroppingUpgrade extends ConveyorUpgrade {
         }
 
         @Override
-        public Set<ResourceLocation> getTextures() {
-            return Collections.singleton(ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_dropping_upgrade"));
+        public Set<Identifier> getTextures() {
+            return Collections.singleton(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_dropping_upgrade"));
         }
 
         @Nonnull
@@ -201,19 +202,19 @@ public class ConveyorDroppingUpgrade extends ConveyorUpgrade {
 
         @Override
         @Nonnull
-        public ResourceLocation getModel(Direction upgradeSide, Direction conveyorFacing) {
-            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_upgrade_dropping");
+        public Identifier getModel(Direction upgradeSide, Direction conveyorFacing) {
+            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/conveyor_upgrade_dropping");
         }
 
         @Nonnull
         @Override
-        public ResourceLocation getItemModel() {
-            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "conveyor_dropping_upgrade");
+        public Identifier getItemModel() {
+            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "conveyor_dropping_upgrade");
         }
 
         @Override
         public void registerRecipe(RecipeOutput consumer) {
-            TitaniumShapedRecipeBuilder.shapedRecipe(getUpgradeItem())
+            IFShapedRecipeBuilder.shapedRecipe(getUpgradeItem())
                     .pattern("IPI").pattern("IDI").pattern("ICI")
                     .define('I', Tags.Items.INGOTS_IRON)
                     .define('P', Blocks.IRON_BARS)

@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.plugin.jei.machineproduce;
 
+import com.buuz135.industrial.utils.IFIngredients;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,13 +38,13 @@ public class MachineProduceWrapper {
 
     public MachineProduceWrapper(Block block, ItemStack... output) {
         this.block = block;
-        this.outputItem = Ingredient.of(output);
+        this.outputItem = IFIngredients.of(output);
         this.outputFluid = FluidStack.EMPTY;
     }
 
     public MachineProduceWrapper(Block block, TagKey<Item> output) {
         this.block = block;
-        this.outputItem = Ingredient.of(output);
+        this.outputItem = IFIngredients.of(output);
         this.outputFluid = FluidStack.EMPTY;
     }
 

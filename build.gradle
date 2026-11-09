@@ -3,9 +3,9 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.75'
-    id "com.modrinth.minotaur" version "2.+"
-    id 'net.darkhax.curseforgegradle' version '1.1.15'
+    id 'net.neoforged.moddev' version '2.0.141'
+    id "com.modrinth.minotaur" version "2.9.0"
+    id 'net.darkhax.curseforgegradle' version '1.1.26'
 }
 
 version = minecraft_version + "-" + mod_version
@@ -47,7 +47,8 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+// Minecraft 26.1.2 ships with Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 //minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
 //minecraft.accessTransformers.entry public net.minecraft.client.Minecraft textureManager # textureManager
@@ -57,10 +58,6 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
     version = "${neo_version}"
     //accessTransformers.add(file('src/main/resources/META-INF/accesstransformer.cfg'))
-    parchment {
-        minecraftVersion = '1.21'
-        mappingsVersion = '2024.06.23'
-    }
 
     runs {
         configureEach {
@@ -74,7 +71,8 @@ neoForge {
             server()
         }
         data {
-            data()
+            // 26.1: IF's model/item-definition providers are client-side, so generate with the client data run.
+            clientData()
             programArguments.addAll '--mod', 'industrialforegoing', '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
     }
@@ -92,35 +90,27 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
 dependencies {
-    compileOnly("mezz.jei:jei-1.21.1-neoforge-api:${jei_version}")
-    if (project.use_emi != "true") {
-        runtimeOnly("mezz.jei:jei-1.21.1-neoforge:${jei_version}")
-    }
-    implementation project.dependencies.create('com.hrznstudio:titanium:1.21-4.0.34')
-    implementation "curse.maven:jade-324717:5444008"
-    compileOnly "curse.maven:crafttweaker-239197:5606075"
-    implementation "vazkii.patchouli:Patchouli:${patchouli_version}"
-    //runtimeOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
-    compileOnly "curse.maven:pneumaticcraft-repressurized-281849:5698172"
-    implementation "curse.maven:curios-continuation-1037991:5690713"
-    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
-    if (project.use_emi == "true") {
-        runtimeOnly "dev.emi:emi-neoforge:${emi_version}"
-    }
-    runtimeOnly "curse.maven:mekanism-268560:5680395"
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    implementation "com.hrznstudio:titanium:${titanium_version}"
+    // TODO(26.1.2): EMI, Patchouli, Curios, FTB Chunks, PneumaticCraft, Jade, CraftTweaker
+    // have no 26.1.2 builds yet. Their integration sources are excluded below until they do.
+}
 
-    runtimeOnly "curse.maven:architectury-api-419699:5786327"
-    runtimeOnly "curse.maven:ftb-teams-forge-404468:6119437"
-    implementation "curse.maven:ftb-library-forge-404465:6161173"
-    implementation "curse.maven:ftb-chunks-forge-314906:6121389"
-    //runtimeOnly "com.enderio:enderio-base:${ender_io_version}"
-    //runtimeOnly "com.enderio:enderio-conduits:${ender_io_version}"
-    //runtimeOnly "com.enderio:enderio-machines:${ender_io_version}"
-    // Requires Additional mods like AE2 and RS
-//    runtimeOnly "com.enderio:enderio-conduits-modded:${ender_io_version}"
-    //runtimeOnly "curse.maven:allthecompressed-514045:6121584"
-    //runtimeOnly "curse.maven:cucumber-272335:6228644"
-    //runtimeOnly "curse.maven:mystical-agriculture-246640:6228700"
+// Integrations whose target mods have no 26.1.2 release yet.
+sourceSets.main.java {
+    exclude 'com/buuz135/industrial/plugin/emi/**'
+    exclude 'com/buuz135/industrial/plugin/curios/**'
+    exclude 'com/buuz135/industrial/plugin/CuriosPlugin.java'
+    exclude 'com/buuz135/industrial/plugin/patchouli/**'
+    exclude 'com/buuz135/industrial/plugin/PatchouliPlugin.java'
+    exclude 'com/buuz135/industrial/plugin/FTBChunksPlugin.java'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '10000', '-Xmaxwarns', '10'])
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -156,10 +146,6 @@ idea {
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
-}
-
 publishing {
     publications {
         mavenJava(MavenPublication) {
@@ -177,7 +163,7 @@ publishing {
 
 //tasks.publishCurseForge.enabled = System.env["CURSE_API"] != null
 
-task publishCurseForge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
 
     apiToken = System.env["CURSE_API"]
 
@@ -185,11 +171,10 @@ task publishCurseForge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge)
     def mainFile = upload(266515, jar)
 
     mainFile.releaseType = 'beta'
-    mainFile.changelog = 'https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing/blob/1.21/CHANGELOG.md'
+    mainFile.changelog = 'https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing/blob/26.1.2/CHANGELOG.md'
     mainFile.changelogType = 'markdown'
     mainFile.addModLoader("NeoForge")
-    mainFile.addGameVersion("1.21")
-    mainFile.addGameVersion("1.21.1")
+    mainFile.addGameVersion("26.1.2")
     mainFile.addRequirement("titanium")
 }
 
@@ -201,10 +186,10 @@ modrinth {
     projectId = "lWxpUd04" // This can be the project ID or the slug. Either will work!
     versionType = "beta" // This is the default -- can also be `beta` or `alpha`
     uploadFile = jar // With Loom, this MUST be set to `remapJar` instead of `jar`!
-    gameVersions = ["1.21", "1.21.1"] // Must be an array, even with only one version
+    gameVersions = ["26.1.2"] // Must be an array, even with only one version
     loaders = ["neoforge"] // Must also be an array - no need to specify this if you're using Loom or ForgeGradle
     dependencies { // A special DSL for creating dependencies
         required.project "titanium"
     }
-    changelog = "https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing/blob/1.21/CHANGELOG.md"
+    changelog = "https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing/blob/26.1.2/CHANGELOG.md"
 }

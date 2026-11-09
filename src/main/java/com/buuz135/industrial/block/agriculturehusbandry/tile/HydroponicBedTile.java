@@ -1,5 +1,8 @@
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.api.plant.PlantRecollectable;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
@@ -58,13 +61,13 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
 
     public HydroponicBedTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleAgricultureHusbandry.HYDROPONIC_BED, HydroponicBedConfig.powerPerOperation, blockPos, blockState);
-        addTank(this.water = (SidedFluidTankComponent<HydroponicBedTile>) new SidedFluidTankComponent<HydroponicBedTile>("water", 1000, 43, 20, 0)
+        addTank(this.water = (SidedFluidTankComponent<HydroponicBedTile>) new IFSidedFluidTankComponent<HydroponicBedTile>("water", 1000, 43, 20, 0)
                 .setColor(DyeColor.BLUE)
                 .setTankType(FluidTankComponent.Type.SMALL)
                 .setTankAction(FluidTankComponent.Action.FILL)
                 .setValidator(fluidStack -> fluidStack.getFluid().isSame(Fluids.WATER) || fluidStack.getFluid().isSame(Fluids.LAVA))
         );
-        addTank(this.ether = (SidedFluidTankComponent<HydroponicBedTile>) new SidedFluidTankComponent<HydroponicBedTile>("ether", 10, 43, 57, 1)
+        addTank(this.ether = (SidedFluidTankComponent<HydroponicBedTile>) new IFSidedFluidTankComponent<HydroponicBedTile>("ether", 10, 43, 57, 1)
                 .setColor(DyeColor.CYAN)
                 .setTankType(FluidTankComponent.Type.SMALL)
                 .setTankAction(FluidTankComponent.Action.FILL)
@@ -147,7 +150,7 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
     @Override
     public WorkAction work() {
         if (this.etherBuffer.getProgress() <= 0 && this.ether.getFluidAmount() > 0) {
-            this.ether.drainForced(1, IFluidHandler.FluidAction.EXECUTE);
+            TransferCompat.drainForced(this.ether, 1, IFluidHandler.FluidAction.EXECUTE);
             this.etherBuffer.setProgress(this.etherBuffer.getMaxProgress());
         }
         if (hasEnergy(1000)) {
@@ -174,32 +177,32 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
                     BonemealableBlock growable = (BonemealableBlock) this.level.getBlockState(up).getBlock();
                     if (growable.isValidBonemealTarget(this.level, up, this.level.getBlockState(up)) || state.getBlock() instanceof StemBlock) {
                         if (this.etherBuffer.getProgress() > 0) {
-                            growable.performBonemeal((ServerLevel) this.level, this.level.random, up, this.level.getBlockState(up));
+                            growable.performBonemeal((ServerLevel) this.level, this.level.getRandom(), up, this.level.getBlockState(up));
                             this.etherBuffer.setProgress(this.etherBuffer.getProgress() - 1);
                         } else {
                             for (int i = 0; i < 4; i++) {
-                                this.level.getBlockState(up).randomTick((ServerLevel) this.level, up, this.level.random);
+                                this.level.getBlockState(up).randomTick((ServerLevel) this.level, up, this.level.getRandom());
                             }
                         }
-                        this.water.drainForced(10, IFluidHandler.FluidAction.EXECUTE);
+                        TransferCompat.drainForced(this.water, 10, IFluidHandler.FluidAction.EXECUTE);
                         return new WorkAction(1, HydroponicBedConfig.powerPerOperation);
                     } else if (this.etherBuffer.getProgress() > 0) {
-                        tryToHarvestAndReplant(this.level, up, state, this.output, this.etherBuffer, this, plantRecollectableSupplier, this.simulation_slot.getStackInSlot(0));
+                        tryToHarvestAndReplant(this.level, up, state, IItemHandler.of(this.output), this.etherBuffer, this, plantRecollectableSupplier, this.simulation_slot.getStackInSlot(0));
                         return new WorkAction(1, HydroponicBedConfig.powerPerOperation);
                     }
                 } else {
-                    if (!tryToHarvestAndReplant(this.level, up, state, this.output, this.etherBuffer, this, plantRecollectableSupplier, this.simulation_slot.getStackInSlot(0))) {
+                    if (!tryToHarvestAndReplant(this.level, up, state, IItemHandler.of(this.output), this.etherBuffer, this, plantRecollectableSupplier, this.simulation_slot.getStackInSlot(0))) {
                         if (this.etherBuffer.getProgress() > 0) {
                             for (int i = 0; i < 10; i++) {
-                                this.level.getBlockState(up).randomTick((ServerLevel) this.level, up, this.level.random);
+                                this.level.getBlockState(up).randomTick((ServerLevel) this.level, up, this.level.getRandom());
                             }
                             this.etherBuffer.setProgress(this.etherBuffer.getProgress() - 1);
                         } else {
                             for (int i = 0; i < 4; i++) {
-                                this.level.getBlockState(up).randomTick((ServerLevel) this.level, up, this.level.random);
+                                this.level.getBlockState(up).randomTick((ServerLevel) this.level, up, this.level.getRandom());
                             }
                         }
-                        this.water.drainForced(10, IFluidHandler.FluidAction.EXECUTE);
+                        TransferCompat.drainForced(this.water, 10, IFluidHandler.FluidAction.EXECUTE);
                     }
                     return new WorkAction(1, HydroponicBedConfig.powerPerOperation);
                 }
@@ -224,18 +227,18 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
                 BlockEntity tile = level.getBlockEntity(worldPosition.relative(direction));
                 if (tile instanceof HydroponicBedTile) {
                     int difference = water.getFluidAmount() - ((HydroponicBedTile) tile).getWater().getFluidAmount();
-                    if (difference > 0 && (water.getFluid().is(((HydroponicBedTile) tile).getWater().getFluid().getFluid()) || ((HydroponicBedTile) tile).getWater().isEmpty())) {
+                    if (difference > 0 && (water.getFluid().is(((HydroponicBedTile) tile).getWater().getFluid().getFluid()) || ((HydroponicBedTile) tile).getWater().getFluid().isEmpty())) {
                         if (difference <= 25) difference = difference / 2;
                         else difference = 25;
                         if (water.getFluidAmount() >= difference) {
-                            water.drainForced(((HydroponicBedTile) tile).getWater().fill(new FluidStack(Fluids.WATER, water.drainForced(difference, IFluidHandler.FluidAction.SIMULATE).getAmount()), IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+                            TransferCompat.drainForced(water, TransferCompat.fill(((HydroponicBedTile) tile).getWater(), new FluidStack(Fluids.WATER, TransferCompat.drainForced(water, difference, IFluidHandler.FluidAction.SIMULATE).getAmount()), IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
                         }
                     }
                     difference = ether.getFluidAmount() - ((HydroponicBedTile) tile).getEther().getFluidAmount();
                     if (difference > 0) {
                         difference = 1;
                         if (ether.getFluidAmount() >= difference) {
-                            ether.drainForced(((HydroponicBedTile) tile).getEther().fill(new FluidStack(ModuleCore.ETHER.getSourceFluid().get(), ether.drainForced(difference, IFluidHandler.FluidAction.SIMULATE).getAmount()), IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+                            TransferCompat.drainForced(ether, TransferCompat.fill(((HydroponicBedTile) tile).getEther(), new FluidStack(ModuleCore.ETHER.getSourceFluid().get(), TransferCompat.drainForced(ether, difference, IFluidHandler.FluidAction.SIMULATE).getAmount()), IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
                         }
                     }
                     difference = getEnergyStorage().getEnergyStored() - ((HydroponicBedTile) tile).getEnergyStorage().getEnergyStored();
@@ -243,7 +246,7 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
                         if (difference <= 1000 && difference > 1) difference = difference / 2;
                         if (difference > 1000) difference = 1000;
                         if (getEnergyStorage().getEnergyStored() >= difference) {
-                            getEnergyStorage().extractEnergy(((HydroponicBedTile) tile).getEnergyStorage().receiveEnergy(difference, false), false);
+                            TransferCompat.extractEnergy(getEnergyStorage(), TransferCompat.receiveEnergy(((HydroponicBedTile) tile).getEnergyStorage(), difference, false), false);
                         }
                     }
                 }

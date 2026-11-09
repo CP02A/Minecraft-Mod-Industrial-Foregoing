@@ -26,7 +26,7 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.resourceproduction.tile.LaserDrillTile;
 import com.buuz135.industrial.module.ModuleResourceProduction;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
@@ -57,13 +57,12 @@ public class LaserDrillBlock extends IndustrialBlock<LaserDrillTile> {
         return RotationType.SIX_WAY;
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void animateTick(BlockState stateIn, Level world, BlockPos pos, RandomSource rand) {
         if (world.getBlockEntity(pos) instanceof LaserDrillTile tile) {
             if (!tile.getTarget().equals(BlockPos.ZERO) && tile.isSpawnParticles()) {
                 BlockPos target = tile.getTarget();
-                Vec3i vector = tile.getFacingDirection().getOpposite().getNormal();
+                Vec3i vector = tile.getFacingDirection().getOpposite().getUnitVec3i();
                 Vec3 vec = new Vec3(pos.getX(), pos.getY(), pos.getZ());
                 vec = vec.add(0.5, 0.5, 0.5).add(vector.getX() / 2D, vector.getY() / 2D, vector.getZ() / 2D);
                 Vec3 velocity = vec.vectorTo(new Vec3(target.getX(), target.getY(), target.getZ()).add(0.5, 0.5, 0.5));
@@ -75,7 +74,7 @@ public class LaserDrillBlock extends IndustrialBlock<LaserDrillTile> {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this).pattern("pfp").pattern("bmb").pattern("grg")
+        IFShapedRecipeBuilder.shapedRecipe(this).pattern("pfp").pattern("bmb").pattern("grg")
                 .define('p', IndustrialTags.Items.PLASTIC)
                 .define('f', IndustrialTags.Items.GEAR_DIAMOND)
                 .define('b', Items.PISTON)

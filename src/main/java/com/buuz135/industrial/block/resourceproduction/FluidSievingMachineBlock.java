@@ -27,7 +27,7 @@ import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleResourceProduction;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.hrznstudio.titanium.block.RotatableBlock;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -55,7 +55,7 @@ public class FluidSievingMachineBlock extends IndustrialBlock<FluidSievingMachin
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this).pattern("pcp").pattern("ggg").pattern("aba")
+        IFShapedRecipeBuilder.shapedRecipe(this).pattern("pcp").pattern("ggg").pattern("aba")
                 .define('p', IndustrialTags.Items.PLASTIC)
                 .define('c', ModuleCore.PINK_SLIME_ITEM.get())
                 .define('g', Items.IRON_BARS)

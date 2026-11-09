@@ -25,7 +25,7 @@ import com.buuz135.industrial.block.IndustrialBlock;
 import com.buuz135.industrial.block.resourceproduction.tile.FermentationStationTile;
 import com.buuz135.industrial.module.ModuleResourceProduction;
 import com.buuz135.industrial.utils.IndustrialTags;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Blocks;
@@ -52,7 +52,7 @@ public class FermentationStationBlock extends IndustrialBlock<FermentationStatio
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this).pattern("pwp").pattern("wgw").pattern("pbp")
+        IFShapedRecipeBuilder.shapedRecipe(this).pattern("pwp").pattern("wgw").pattern("pbp")
                 .define('p', IndustrialTags.Items.PLASTIC)
                 .define('w', ItemTags.LOGS)
                 .define('g', IndustrialTags.Items.GEAR_GOLD)

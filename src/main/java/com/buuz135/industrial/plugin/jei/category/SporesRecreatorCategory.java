@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.plugin.jei.category;
 
+import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.config.machine.core.LatexProcessingUnitConfig;
 import com.buuz135.industrial.config.machine.resourceproduction.SporeRecreatorConfig;
 import com.buuz135.industrial.module.ModuleResourceProduction;
@@ -42,7 +43,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -76,9 +77,26 @@ public class SporesRecreatorCategory implements IRecipeCategory<SporesRecreatorC
         return Component.translatable(ModuleResourceProduction.SPORES_RECREATOR.getBlock().getDescriptionId());
     }
 
-    @Override
+    // JEI 29 removed IRecipeCategory#getBackground: the background is cached here, sized via getWidth/getHeight and drawn in draw()
+    private IDrawable cachedBackground;
+
     public IDrawable getBackground() {
+        if (cachedBackground == null) cachedBackground = createBackground();
+        return cachedBackground;
+    }
+
+    private IDrawable createBackground() {
         return helper.createBlankDrawable(120, 60);
+    }
+
+    @Override
+    public int getWidth() {
+        return getBackground().getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return getBackground().getHeight();
     }
 
     @Override
@@ -91,11 +109,12 @@ public class SporesRecreatorCategory implements IRecipeCategory<SporesRecreatorC
         builder.addSlot(RecipeIngredientRole.INPUT, 24 + 3, 3 + 3).setFluidRenderer(SporeRecreatorConfig.maxWaterTankSize, false, 12, 50).setOverlay(bigTank, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, new FluidStack(Fluids.WATER, 100));
         builder.addSlot(RecipeIngredientRole.INPUT, 48, 23).addIngredients(recipe.ingredient);
 
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 100, 5).addIngredients(Ingredient.of(Arrays.stream(recipe.ingredient.getItems()).map(i -> i.copyWithCount(2))));
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 100, 5).addItemStacks(Arrays.stream(IFIngredients.getItems(recipe.ingredient)).map(i -> i.copyWithCount(2)).toList());
     }
 
     @Override
-    public void draw(Recipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(Recipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
+        getBackground().draw(guiGraphics);
         IRecipeCategory.super.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY);
 
         AssetUtil.drawAsset(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.ENERGY_BACKGROUND), 0, 3);

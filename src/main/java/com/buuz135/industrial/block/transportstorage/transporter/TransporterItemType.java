@@ -21,6 +21,7 @@
  */
 package com.buuz135.industrial.block.transportstorage.transporter;
 
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.transporter.FilteredTransporterType;
 import com.buuz135.industrial.api.transporter.TransporterType;
@@ -32,7 +33,7 @@ import com.buuz135.industrial.proxy.client.render.TransporterTESR;
 import com.buuz135.industrial.utils.IndustrialTags;
 import com.buuz135.industrial.utils.Reference;
 import com.google.common.collect.Sets;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -42,7 +43,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -91,7 +92,7 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
     public void update() {
         super.update();
         float speed = getSpeed();
-        if (getLevel().isClientSide || getLevel().getGameTime() % (Math.max(1, 4 - speed)) != 0) return;
+        if (getLevel().isClientSide() || getLevel().getGameTime() % (Math.max(1, 4 - speed)) != 0) return;
 
         IBlockContainer<?> container = getContainer();
         if (getAction() != TransporterTypeFactory.TransporterAction.EXTRACT || !(container instanceof TransporterTile transporterTile)) return;
@@ -99,10 +100,10 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
         for (Direction direction : transporterTile.getTransporterTypeMap().keySet()) {
             TransporterType transporterType = transporterTile.getTransporterTypeMap().get(direction);
             if (transporterType instanceof TransporterItemType itemTransporter && transporterType.getAction() == TransporterTypeFactory.TransporterAction.INSERT) {
-                var origin = getLevel().getCapability(Capabilities.ItemHandler.BLOCK, getPos().relative(this.getSide()), getSide().getOpposite());
+                var origin = TransferCompat.itemBlock(getLevel(), getPos().relative(this.getSide()), getSide().getOpposite());
                 if (origin == null) continue;
 
-                var destination = getLevel().getCapability(Capabilities.ItemHandler.BLOCK, getPos().relative(direction), direction.getOpposite());
+                var destination = TransferCompat.itemBlock(getLevel(), getPos().relative(direction), direction.getOpposite());
                 if (destination == null) continue;
 
                 if (extractSlot >= origin.getSlots()
@@ -180,15 +181,14 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
     }
 
     public void addTransferedStack(Direction direction, @NotNull ItemStack stack) {
-        syncRender(direction, (CompoundTag) stack.saveOptional(getLevel().registryAccess()));
+        syncRender(direction, (CompoundTag) com.hrznstudio.titanium.util.ItemStackSerialization.save(getLevel().registryAccess(), stack));
     }
 
     @Override
     public void handleRenderSync(Direction origin, CompoundTag compoundNBT) {
-        this.queue.computeIfAbsent(origin, direction -> new ArrayList<>()).addFirst(ItemStack.parseOptional(getLevel().registryAccess(), compoundNBT));
+        this.queue.computeIfAbsent(origin, direction -> new ArrayList<>()).addFirst(com.hrznstudio.titanium.util.ItemStackSerialization.load(getLevel().registryAccess(), compoundNBT));
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, MultiBufferSource buffer, float frame, Level level) {
         super.renderTransfer(pos, direction, step, stack, combinedOverlayIn, buffer, frame, level);
@@ -197,10 +197,10 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
             stack.scale(scale, scale, scale);
             ItemStack itemStack = queue.get(direction).get(step);
             if (!itemStack.isEmpty()) {
-                Minecraft.getInstance().getItemRenderer().renderStatic(itemStack, ItemDisplayContext.NONE, 0xF000F0, combinedOverlayIn, stack, buffer, level,0);
+                TransporterTESR.renderItem(itemStack, ItemDisplayContext.NONE, 0xF000F0, combinedOverlayIn, stack, buffer, level);
             } else {
                 stack.pushPose();
-                stack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+                stack.mulPose(TransporterTESR.cameraOrientation());
                 //stack.mulPose(Axis.ZP.rotationDegrees(90f));
                 stack.mulPose(Axis.XP.rotationDegrees(-90f));
 
@@ -244,29 +244,29 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
 
         @Override
         @Nonnull
-        public ResourceLocation getModel(Direction upgradeSide, TransporterAction action) {
-            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/transporters/item_transporter_" + action.name().toLowerCase(Locale.ROOT) + "_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
+        public Identifier getModel(Direction upgradeSide, TransporterAction action) {
+            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/transporters/item_transporter_" + action.name().toLowerCase(Locale.ROOT) + "_" + upgradeSide.getSerializedName().toLowerCase(Locale.ROOT));
         }
 
         @Override
-        public Set<ResourceLocation> getTextures() {
-            return Sets.newHashSet(ResourceLocation.parse("industrialforegoing:block/transporters/item"), ResourceLocation.parse("industrialforegoing:block/base/bottom"));
+        public Set<Identifier> getTextures() {
+            return Sets.newHashSet(Identifier.parse("industrialforegoing:block/transporters/item"), Identifier.parse("industrialforegoing:block/base/bottom"));
         }
 
         @Override
         public boolean canBeAttachedAgainst(Level world, BlockPos pos, Direction face) {
-            return world.getCapability(Capabilities.ItemHandler.BLOCK, pos, face) != null;
+            return TransferCompat.itemBlock(world, pos, face) != null;
         }
 
         @Nonnull
         @Override
-        public ResourceLocation getItemModel() {
-            return ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "block/transporters/item_transporter_" + TransporterAction.EXTRACT.name().toLowerCase(Locale.ROOT) + "_" + Direction.NORTH.getSerializedName().toLowerCase(Locale.ROOT));
+        public Identifier getItemModel() {
+            return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/transporters/item_transporter_" + TransporterAction.EXTRACT.name().toLowerCase(Locale.ROOT) + "_" + Direction.NORTH.getSerializedName().toLowerCase(Locale.ROOT));
         }
 
         @Override
         public void registerRecipe(RecipeOutput consumer) {
-            TitaniumShapedRecipeBuilder.shapedRecipe(getUpgradeItem(), 2)
+            IFShapedRecipeBuilder.shapedRecipe(getUpgradeItem(), 2)
                     .pattern("IPI").pattern("GMG").pattern("ICI")
                     .define('I', Tags.Items.DUSTS_REDSTONE)
                     .define('P', Items.ENDER_PEARL)

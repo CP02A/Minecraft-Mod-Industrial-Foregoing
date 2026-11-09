@@ -22,6 +22,9 @@
 
 package com.buuz135.industrial.block.misc.tile;
 
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentFactoryConfig;
 import com.buuz135.industrial.gui.component.TextureScreenAddon;
@@ -45,10 +48,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -79,7 +81,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
     public EnchantmentFactoryTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleMisc.ENCHANTMENT_FACTORY, 100, 54, blockPos, blockState);
         this.selectedLevel = 30;
-        this.addTank(tank = (SidedFluidTankComponent<EnchantmentFactoryTile>) new SidedFluidTankComponent<EnchantmentFactoryTile>("essence", EnchantmentFactoryConfig.tankSize, 34, 20, 0).
+        this.addTank(tank = (SidedFluidTankComponent<EnchantmentFactoryTile>) new IFSidedFluidTankComponent<EnchantmentFactoryTile>("essence", EnchantmentFactoryConfig.tankSize, 34, 20, 0).
                 setColor(DyeColor.LIME).
                 setTankAction(FluidTankComponent.Action.FILL).
                 setOnContentChange(() -> syncObject(this.tank)).
@@ -100,7 +102,6 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
         );
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void initClient() {
         super.initClient();
@@ -137,7 +138,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
             });
             return new WidgetScreenAddon(120, 22, edit);
         });
-        ResourceLocation res = ResourceLocation.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
+        Identifier res = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
         this.addGuiAddonFactory(() -> new TextureScreenAddon(158, 4, 14, 14, res, 96, 233) {
 
             @Override
@@ -153,7 +154,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
     public void handleButtonMessage(int id, Player playerEntity, CompoundTag compound) {
         super.handleButtonMessage(id, playerEntity, compound);
         if (id == 5487) {
-            this.selectedLevel = compound.getInt("EnchantmentLevel");
+            this.selectedLevel = compound.getIntOr("EnchantmentLevel", 0);
             syncObject(this.selectedLevel);
         }
     }
@@ -161,7 +162,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
     @Override
     public boolean canIncrease() {
         long amount = this.tank.getFluidAmount();
-        var capability = this.level.getCapability(Capabilities.FluidHandler.BLOCK, this.worldPosition.above(), Direction.DOWN);
+        var capability = TransferCompat.fluidBlock(this.level, this.worldPosition.above(), Direction.DOWN);
         if (capability != null) {
             amount += EnchantmentApplicatorTile.getMatchingAmount(capability);
         }
@@ -171,15 +172,15 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
     @Override
     public Runnable onFinish() {
         return () -> {
-            ItemStack output = EnchantmentHelper.enchantItem(this.level.random, this.inputFirst.getStackInSlot(0).copy(), this.selectedLevel, this.level.registryAccess(), Optional.empty());
+            ItemStack output = EnchantmentHelper.enchantItem(this.level.getRandom(), this.inputFirst.getStackInSlot(0).copy(), this.selectedLevel, this.level.registryAccess(), Optional.empty());
             this.inputFirst.setStackInSlot(0, ItemStack.EMPTY);
             this.output.setStackInSlot(0, output);
             var amount = EnchantmentApplicatorTile.getEssenceConsumed(this.selectedLevel);
-            var capability = this.level.getCapability(Capabilities.FluidHandler.BLOCK, this.worldPosition.above(), Direction.DOWN);
+            var capability = TransferCompat.fluidBlock(this.level, this.worldPosition.above(), Direction.DOWN);
             if (capability != null) {
                 amount = EnchantmentApplicatorTile.drainAmount(amount, capability);
             }
-            if (amount > 0) this.tank.drainForced(amount, IFluidHandler.FluidAction.EXECUTE);
+            if (amount > 0) TransferCompat.drainForced(this.tank, amount, IFluidHandler.FluidAction.EXECUTE);
         };
     }
 
@@ -194,7 +195,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
     }
 
     private boolean isEnchanted(ItemStack stack) {
-        return stack.isEnchanted() || stack.getItem() instanceof EnchantedBookItem;
+        return stack.isEnchanted() || stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK);
     }
 
     @Override
@@ -210,7 +211,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
     @Override
     public void loadSettings(Player player, CompoundTag tag) {
         super.loadSettings(player, tag);
-        this.selectedLevel = tag.getInt("SelectedLevel");
+        this.selectedLevel = tag.getIntOr("SelectedLevel", 0);
     }
 
     @Override

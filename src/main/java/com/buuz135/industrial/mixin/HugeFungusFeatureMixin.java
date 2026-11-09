@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(HugeFungusFeature.class)
 public class HugeFungusFeatureMixin {
-    @WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z", ordinal = 0))
-    private boolean allowPlacementOnHydroponicBed(BlockState instance, Block block, Operation<Boolean> original) {
+    @WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z", ordinal = 0))
+    private boolean allowPlacementOnHydroponicBed(BlockState instance, Object block, Operation<Boolean> original) {
         return original.call(instance, block) || instance.is(ModuleAgricultureHusbandry.HYDROPONIC_BED.getBlock());
     }
 }

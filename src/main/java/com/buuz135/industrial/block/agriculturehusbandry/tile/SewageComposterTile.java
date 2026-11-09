@@ -22,6 +22,10 @@
 
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
+import net.neoforged.neoforge.items.IItemHandler;
+import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
+
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.SewageComposterConfig;
 import com.buuz135.industrial.module.ModuleAgricultureHusbandry;
@@ -52,7 +56,7 @@ public class SewageComposterTile extends IndustrialProcessingTile<SewageComposte
 
     public SewageComposterTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleAgricultureHusbandry.SEWAGE_COMPOSTER, 57, 40, blockPos, blockState);
-        this.addTank(sewage = (SidedFluidTankComponent<SewageComposterTile>) new SidedFluidTankComponent<SewageComposterTile>("sewage", SewageComposterConfig.maxTankSize, 30, 20, 0).
+        this.addTank(sewage = (SidedFluidTankComponent<SewageComposterTile>) new IFSidedFluidTankComponent<SewageComposterTile>("sewage", SewageComposterConfig.maxTankSize, 30, 20, 0).
                 setColor(DyeColor.BROWN).
                 setTankAction(FluidTankComponent.Action.FILL).
                 setComponentHarness(this).
@@ -68,14 +72,14 @@ public class SewageComposterTile extends IndustrialProcessingTile<SewageComposte
 
     @Override
     public boolean canIncrease() {
-        return sewage.getFluidAmount() >= 1000 && ItemHandlerHelper.insertItem(fertilizerOutput, new ItemStack(ModuleCore.FERTILIZER.get()), true).isEmpty();
+        return sewage.getFluidAmount() >= 1000 && ItemHandlerHelper.insertItem(IItemHandler.of(fertilizerOutput), new ItemStack(ModuleCore.FERTILIZER.get()), true).isEmpty();
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
-            sewage.drainForced(1000, IFluidHandler.FluidAction.EXECUTE);
-            ItemHandlerHelper.insertItem(fertilizerOutput, new ItemStack(ModuleCore.FERTILIZER.get()), false);
+            TransferCompat.drainForced(sewage, 1000, IFluidHandler.FluidAction.EXECUTE);
+            ItemHandlerHelper.insertItem(IItemHandler.of(fertilizerOutput), new ItemStack(ModuleCore.FERTILIZER.get()), false);
         };
     }
 

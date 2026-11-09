@@ -51,4 +51,8 @@ public abstract class IndustrialBlock<T extends BasicTile<T>> extends RotatableB
             }
         }
     }
+
+    /** Extra item tooltip lines for this block's {@link IndustrialBlockItem} (replaces Block#appendHoverText). */
+    public void appendBlockTooltip(net.minecraft.world.item.ItemStack stack, java.util.function.Consumer<net.minecraft.network.chat.Component> tooltip) {
+    }
 }

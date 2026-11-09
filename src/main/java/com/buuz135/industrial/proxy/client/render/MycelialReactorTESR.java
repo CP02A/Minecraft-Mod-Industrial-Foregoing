@@ -23,97 +23,97 @@
 package com.buuz135.industrial.proxy.client.render;
 
 import com.buuz135.industrial.block.generator.tile.MycelialReactorTile;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 import java.awt.*;
 
-public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorTile> {
+public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorTile, MycelialReactorTESR.MycelialReactorRenderState> {
 
-    public static RenderType TYPE = createRenderType();
-
-    public static RenderType createRenderType() {
-        RenderType.CompositeState state = RenderType.CompositeState.builder()
-                .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionTexColorShader))
-                .setTextureState(new RenderStateShard.TextureStateShard(ResourceLocation.fromNamespaceAndPath("industrialforegoing", "textures/block/mycelial.png"), false, false))
-                .setTransparencyState(new RenderStateShard.TransparencyStateShard("translucent_transparency", () -> {
-                    RenderSystem.enableBlend();
-                    RenderSystem.depthMask(false);
-                    RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.SRC_ALPHA);
-                }, () -> {
-                    RenderSystem.disableBlend();
-                    RenderSystem.depthMask(true);
-                })).createCompositeState(true);
-        return RenderType.create("mycelial_render", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 262144, false, true, state);
-    }
+    // TODO(26.1 port): was a custom POSITION_TEX_COLOR type with SRC_ALPHA/SRC_ALPHA blending and no depth writes;
+    //  vanilla "eyes" (additive, full bright) is the closest built-in equivalent.
+    public static RenderType TYPE = RenderTypes.eyes(Identifier.fromNamespaceAndPath("industrialforegoing", "textures/block/mycelial.png"));
 
     public MycelialReactorTESR(BlockEntityRendererProvider.Context p_173540_) {
 
     }
 
+    @Override
+    public MycelialReactorRenderState createRenderState() {
+        return new MycelialReactorRenderState();
+    }
 
     @Override
-    public void render(MycelialReactorTile te, float partialTicks, PoseStack stack, MultiBufferSource buffer, int combinedLightIn, int combinedOverlayIn) {
-        if (te.getBar().getProgress() == 0) return;
+    public void extractRenderState(MycelialReactorTile te, MycelialReactorRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        BlockEntityRenderState.extractBase(te, state, breakProgress);
+        state.active = te.getBar().getProgress() != 0;
+        state.gameTime = te.getLevel() == null ? 0 : te.getLevel().getGameTime();
+    }
+
+    @Override
+    public void submit(MycelialReactorRenderState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (!state.active) return;
         stack.pushPose();
         stack.scale(1.5F, 1.5F, 1.5F);
         stack.translate(0.30, 1.75, 0.3D);
-        stack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
-        stack.mulPose(Axis.ZP.rotationDegrees((Minecraft.getInstance().level.getGameTime() / 20F) % 360));
+        stack.mulPose(camera.orientation);
+        stack.mulPose(Axis.ZP.rotationDegrees((state.gameTime / 20F) % 360));
         stack.mulPose(Axis.XP.rotationDegrees(-90f));
-
-        double speed = 20;
-        //if (true) speed = 20;
-        float sin = ((float) Math.sin(te.getLevel().getGameTime() / speed)) * 0.05f;
-        VertexConsumer buffer1 = buffer.getBuffer(TYPE);
-        Matrix4f matrix = stack.last().pose();
-        float pX1 = 1;
-        float u = 1;
-        float pX2 = 0;
-        float u2 = 0;
-        int color = Color.CYAN.getRGB();
-        int red = FastColor.ARGB32.red(color);
-        int green = FastColor.ARGB32.green(color);
-        int blue = FastColor.ARGB32.blue(color);
-        float xOffset = -0.75f;
-        float yOffset = -0f;
-        float zOffset = -0.75f;
-        int alpha = 255;
-        buffer1.addVertex(matrix, pX2 + xOffset + sin, yOffset, 0 + zOffset + sin).setUv(u2, 0).setColor(red, green, blue, alpha);
-        buffer1.addVertex(matrix, pX1 + xOffset - sin + 0.5f, yOffset, 0 + zOffset + sin).setUv(u, 0).setColor(red, green, blue, alpha);
-        buffer1.addVertex(matrix, pX1 + xOffset - sin + 0.5f, yOffset, 1.5f + zOffset - sin).setUv(u, 1).setColor(red, green, blue, alpha);
-        buffer1.addVertex(matrix, pX2 + xOffset + sin, yOffset, 1.5f + zOffset - sin).setUv(u2, 1).setColor(red, green, blue, alpha);
-        yOffset = 0.01f;
-        sin = ((float) Math.cos(te.getLevel().getGameTime() / speed)) * 0.05f;
-        color = new Color(0xB578FF).getRGB();
-        red = FastColor.ARGB32.red(color);
-        green = FastColor.ARGB32.green(color);
-        blue = FastColor.ARGB32.blue(color);
-        buffer1.addVertex(matrix, pX2 + xOffset + sin, yOffset, 0 + zOffset + sin).setUv(u2, 0).setColor(red, green, blue, alpha);
-        buffer1.addVertex(matrix, pX1 + xOffset - sin + 0.5f, yOffset, 0 + zOffset - sin).setUv(u, 0).setColor(red, green, blue, alpha);
-        buffer1.addVertex(matrix, pX1 + xOffset + sin + 0.5f, yOffset, 1.5f + zOffset + sin).setUv(u, 1).setColor(red, green, blue, alpha);
-        buffer1.addVertex(matrix, pX2 + xOffset - sin, yOffset, 1.5f + zOffset + sin).setUv(u2, 1).setColor(red, green, blue, alpha);
+        long gameTime = state.gameTime;
+        collector.submitCustomGeometry(stack, TYPE, (pose, buffer1) -> {
+            double speed = 20;
+            float sin = ((float) Math.sin(gameTime / speed)) * 0.05f;
+            Matrix4f matrix = pose.pose();
+            float pX1 = 1;
+            float u = 1;
+            float pX2 = 0;
+            float u2 = 0;
+            int color = ARGB.opaque(Color.CYAN.getRGB());
+            float xOffset = -0.75f;
+            float yOffset = -0f;
+            float zOffset = -0.75f;
+            vertex(buffer1, matrix, pX2 + xOffset + sin, yOffset, 0 + zOffset + sin, u2, 0, color);
+            vertex(buffer1, matrix, pX1 + xOffset - sin + 0.5f, yOffset, 0 + zOffset + sin, u, 0, color);
+            vertex(buffer1, matrix, pX1 + xOffset - sin + 0.5f, yOffset, 1.5f + zOffset - sin, u, 1, color);
+            vertex(buffer1, matrix, pX2 + xOffset + sin, yOffset, 1.5f + zOffset - sin, u2, 1, color);
+            yOffset = 0.01f;
+            sin = ((float) Math.cos(gameTime / speed)) * 0.05f;
+            color = ARGB.opaque(0xB578FF);
+            vertex(buffer1, matrix, pX2 + xOffset + sin, yOffset, 0 + zOffset + sin, u2, 0, color);
+            vertex(buffer1, matrix, pX1 + xOffset - sin + 0.5f, yOffset, 0 + zOffset - sin, u, 0, color);
+            vertex(buffer1, matrix, pX1 + xOffset + sin + 0.5f, yOffset, 1.5f + zOffset + sin, u, 1, color);
+            vertex(buffer1, matrix, pX2 + xOffset - sin, yOffset, 1.5f + zOffset + sin, u2, 1, color);
+        });
         stack.popPose();
+    }
+
+    private static void vertex(VertexConsumer buffer, Matrix4f matrix, float x, float y, float z, float u, float v, int color) {
+        buffer.addVertex(matrix, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
     }
 
     @Override
     public AABB getRenderBoundingBox(MycelialReactorTile blockEntity) {
         return BlockEntityRenderer.super.getRenderBoundingBox(blockEntity).inflate(4);
+    }
+
+    public static class MycelialReactorRenderState extends BlockEntityRenderState {
+        public boolean active;
+        public long gameTime;
     }
 }

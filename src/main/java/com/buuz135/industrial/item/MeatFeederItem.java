@@ -22,9 +22,10 @@
 
 package com.buuz135.industrial.item;
 
+import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleTool;
-import com.hrznstudio.titanium.recipe.generator.TitaniumShapedRecipeBuilder;
+import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -63,27 +64,27 @@ public class MeatFeederItem extends IFCustomItem {
     @Override
     public void addTooltipDetails(@Nullable Key key, ItemStack stack, List<Component> tooltip, boolean advanced) {
         super.addTooltipDetails(key, stack, tooltip, advanced);
-        var handlerItemStack = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        var handlerItemStack = TransferCompat.fluidItem(stack);
         if (handlerItemStack != null && key == null) {
             tooltip.add(Component.literal(NumberFormat.getNumberInstance(Locale.ROOT).format(handlerItemStack.getFluidInTank(0).getAmount()) + ChatFormatting.GOLD + "/" + ChatFormatting.WHITE + NumberFormat.getNumberInstance(Locale.ROOT).format(512000) + ChatFormatting.GOLD + Component.translatable("text.industrialforegoing.display.mb_of_meat").getString()));
         }
     }
 
     public int getFilledAmount(ItemStack stack) {
-        var handlerItemStack = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        var handlerItemStack = TransferCompat.fluidItem(stack);
         return (handlerItemStack == null || handlerItemStack.getFluidInTank(0).isEmpty() ? 0 : handlerItemStack.getFluidInTank(0).getAmount());
     }
 
     public void drain(ItemStack stack, int amount) {
-        var handlerItemStack = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        var handlerItemStack = TransferCompat.fluidItem(stack);
         if (handlerItemStack != null)
             handlerItemStack.drain(new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), amount), IFluidHandler.FluidAction.EXECUTE);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
-        super.inventoryTick(stack, worldIn, entityIn, itemSlot, isSelected);
-        if (!worldIn.isClientSide && entityIn instanceof Player) {
+    public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel worldIn, Entity entityIn, @Nullable net.minecraft.world.entity.EquipmentSlot slot) {
+        super.inventoryTick(stack, worldIn, entityIn, slot);
+        if (!worldIn.isClientSide() && entityIn instanceof Player) {
             Player player = (Player) entityIn;
             if (player.getFoodData().needsFood() || player.getFoodData().getSaturationLevel() < 10) {
                 if (stack.getItem().equals(ModuleTool.MEAT_FEEDER.get())) {
@@ -105,7 +106,7 @@ public class MeatFeederItem extends IFCustomItem {
 
     @Override
     public void registerRecipe(RecipeOutput consumer) {
-        TitaniumShapedRecipeBuilder.shapedRecipe(this)
+        IFShapedRecipeBuilder.shapedRecipe(this)
                 .pattern("pip").pattern("gig").pattern(" i ")
                 .define('p', ModuleCore.PLASTIC.get())
                 .define('i', Tags.Items.INGOTS_IRON)
