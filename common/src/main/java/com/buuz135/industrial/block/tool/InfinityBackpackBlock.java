@@ -137,7 +137,7 @@ public class InfinityBackpackBlock extends RotatableBlock<InfinityBackpackTile> 
         return ModuleTool.INFINITY_BACKPACK.get();
     }
 
-    @Override
+    // NeoForge extension method
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
         var tile = level.getBlockEntity(pos);
         if (tile instanceof InfinityBackpackTile infinityBackpackTile) {

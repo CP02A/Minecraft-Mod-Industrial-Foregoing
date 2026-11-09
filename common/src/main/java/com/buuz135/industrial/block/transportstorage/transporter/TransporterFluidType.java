@@ -47,7 +47,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import com.buuz135.industrial.utils.Tags;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;

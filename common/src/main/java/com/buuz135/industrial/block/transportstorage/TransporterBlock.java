@@ -89,10 +89,10 @@ public class TransporterBlock extends BasicTileBlock<TransporterTile> implements
 
     @Override
     public BlockEntityType.BlockEntitySupplier<TransporterTile> getTileEntityFactory() {
-        return TransporterTile::new;
+        return com.buuz135.industrial.platform.IFServices.PLATFORM.transporterTileFactory();
     }
 
-    @Override
+    // NeoForge extension method
     public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData, Player player) {
         BlockEntity tileEntity = world.getBlockEntity(pos);
         if (tileEntity instanceof TransporterTile) {

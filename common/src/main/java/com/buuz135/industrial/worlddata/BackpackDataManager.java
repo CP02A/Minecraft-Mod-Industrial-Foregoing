@@ -44,8 +44,11 @@ public class BackpackDataManager extends SavedData {
 
     public static final net.minecraft.world.level.saveddata.SavedDataType<BackpackDataManager> TYPE = new net.minecraft.world.level.saveddata.SavedDataType<>(
             net.minecraft.resources.Identifier.fromNamespaceAndPath(com.buuz135.industrial.utils.Reference.MOD_ID, BackpackDataManager.NAME.toLowerCase(java.util.Locale.ROOT)),
-            level -> new BackpackDataManager(),
-            level -> CompoundTag.CODEC.xmap(tag -> BackpackDataManager.load(level.registryAccess(), tag), data -> data.save(new CompoundTag(), level.registryAccess())));
+            BackpackDataManager::new,
+            // The vanilla codec has no access to the level, saved data is only used on the server so its registries are used.
+            CompoundTag.CODEC.xmap(tag -> BackpackDataManager.load(com.buuz135.industrial.utils.IFAttachments.registryAccess(), tag), data -> data.save(new CompoundTag(), com.buuz135.industrial.utils.IFAttachments.registryAccess())),
+            // Only fixes data from older Minecraft versions; IF data has nothing to fix.
+            net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
     public static final String NAME = "IFBackpack";
     public static final int SLOT_AMOUNT = 4 * 8;
     public HashMap<String, BackpackItemHandler> itemHandlers;

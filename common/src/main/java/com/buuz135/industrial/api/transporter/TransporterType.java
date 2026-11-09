@@ -198,7 +198,7 @@ public class TransporterType implements INBTSerializable<CompoundTag> {
         }
         this.getContainer().requestSync();
         if (this.getLevel().isClientSide() && getContainer() instanceof BlockEntity)
-            this.getLevel().getModelDataManager().requestRefresh((BlockEntity) getContainer());
+            com.buuz135.industrial.platform.IFServices.PLATFORM.requestModelDataRefresh((BlockEntity) getContainer());
     }
 
     @Override

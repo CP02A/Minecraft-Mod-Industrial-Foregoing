@@ -1,6 +1,5 @@
 package com.buuz135.industrial.recipe;
 
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
@@ -51,7 +50,7 @@ public abstract class DrillRecipe<I> implements Recipe<CraftingInput> {
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
-        recipeOutput.accept(key, recipe, advancementHolder, new ModLoadedCondition(modIdCondition));
+        com.buuz135.industrial.platform.IFServices.PLATFORM.withConditions(recipeOutput, RecipeCondition.modLoaded(modIdCondition)).accept(key, recipe, advancementHolder);
     }
 
     public static Identifier generateRL(String key) {

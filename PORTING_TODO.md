@@ -7,125 +7,60 @@ Branch: `26.3`. Goal (from the user): update the mod to Minecraft 26.3, then mak
 - **Step 1 (26.3 on NeoForge) — done**, commit `22c10eab`. Verified at that commit: `compileJava`, `runData`,
   `runGameTestServer` (all data loads, no IF warnings), `runClient` (resources load, no IF errors).
   Gameplay in a world is **not** tested yet.
-- **Step 2 (split into common/neoforge) — in progress.** Commit `ddff7122` is a WIP checkpoint that **does not
-  compile**.
-- **Step 3 (Fabric) — not started.**
+- **Step 2 (split into common/neoforge) — done.** `:common:compileJava` and `:neoforge:compileJava` pass;
+  `:neoforge:runData` regenerates `common/src/generated` byte-identical to step 1 (733 files, 0 written);
+  `:neoforge:runGameTestServer` passes with no IF warnings; `:neoforge:runClient` loads all resources with no new IF
+  warnings (only the old `block/catears` missing texture reference).
+  Gameplay in a world is still **not** tested.
+- **Step 3 (Fabric) — not started.** This is next.
 
 Titanium 26.3 comes from `../Minecraft-Mod-Titanium` (branch `26.3`, multiloader) via `./gradlew publishToMavenLocal`
 there → `com.hrznstudio:titanium-{common,neoforge,fabric}:26.3-4.0`. Re-publish after Titanium changes.
 
-## Architecture decided in steps 1/2 (keep following it)
+## Architecture (keep following it)
 
+- Modules: `common` (NeoForm/vanilla only, plus titanium-common, mixin, Forge Config API Port, JEI common API) and
+  `neoforge` (compiles the common sources too). `build-logic/` is copied from Titanium. The NeoForge data run writes to
+  `common/src/generated/resources`, which both loaders ship.
 - Common code uses only Titanium's storages: `IItemStorage`, `IFluidStorage`, `IEnergyStorage`, `TitaniumFluidStack`.
   `TitaniumFluidStack` is immutable: `grow`, `shrink` and `copyWithAmount` return new stacks. Fluid actions are a
   `boolean simulate`.
-- `platform/IFServices` (ServiceLoader, `META-INF/services` in each loader module) provides two services:
+- Titanium services used from common: `Services.PLATFORM` (`isModLoaded`, `isPhysicalClient`, `onCommonSetup`),
+  `Services.REGISTRY` (`register`, `createMenuType`, `openMenu`).
+- `platform/IFServices` (ServiceLoader, `META-INF/services` in each loader module) provides two IF services:
   - `IFTransferHelper`: storages of other blocks, entities and items. `utils/TransferCompat` is the short-hand facade.
-  - `IFPlatformHelper`:
-    - current server, mod names by author, `createRegistry`;
+  - `IFPlatformHelper` (NeoForge: `NeoForgeIFPlatformHelper`, complete):
+    - current server, mod names by author, `createRegistry` (NeoForge queues them for `NewRegistryEvent`);
     - fake players, `canBreakBlock`, `placeItemIntoWorld`;
     - `getRarity(IFRarity)`, `getPersistentData(Entity)`, `captureDrops`, `supportsEnchantment`;
     - special plantables, `tryShear`;
-    - conveyor/transporter tile factories (on NeoForge they return subclasses that implement `getModelData()`) and
-      `requestModelDataRefresh`;
+    - conveyor/transporter tile factories (NeoForge returns `neoforge/tile/NeoForge{Conveyor,Transporter}Tile`, which
+      implement `getModelData()`) and `requestModelDataRefresh`;
+    - `componentIngredient(ItemStack)` (NeoForge `DataComponentIngredient`), `getMilkFluid()`,
+      `getBlockExperience(...)` (NeoForge `getExpDrop`; must be called before the block is removed);
     - `withConditions(RecipeOutput, RecipeCondition...)` for datagen.
-
-    **The interface was just extended; `NeoForgeIFPlatformHelper` does not implement the new methods yet.**
-- Common replacements:
-  - `recipe/IFFluidIngredient`: same JSON as NeoForge's `SizedFluidIngredient`.
+- Entry points: common `IndustrialForegoing` (no loader code); NeoForge `neoforge/IndustrialForegoingNeoForge` and
+  `IndustrialForegoingNeoForgeClient` (`@Mod(dist = CLIENT)`), same layout as Titanium's.
+- Events: all game event logic is reached through common `IFEvents` (server/common) and `proxy/client/IFClientHooks`
+  (client tick incl. the backpack key, tooltip; owns the `OPEN_BACKPACK` key mapping and its category). The loader
+  entry points only register listeners and translate cancellation. Hooks returning `true` mean "cancel";
+  `onEntityInteract` returns an `InteractionResult` to cancel with, or null.
+- Common replacements for NeoForge types:
+  - `recipe/IFFluidIngredient` (same JSON as NeoForge's `SizedFluidIngredient`) and `recipe/IFSizedIngredient` (same
+    JSON as `SizedIngredient.NESTED_CODEC`, count always written).
   - `recipe/RecipeCondition`, `utils/FluidTank`, `utils/IFRarity`, `utils/IFFakePlayer`, `gui/FilteredEditBox`.
-  - `utils/Tags`: copy of the NeoForge `c:` tags IF uses.
+  - `utils/Tags`: copy of the NeoForge `c:` tags IF uses (`Tags.Items.dye(DyeColor)` for `c:dyes/<color>`).
+  - `utils/IFRecipes.simpleType(id)` replaces `RecipeType.simple`.
   - `plugin/jei/JEIFluids`: uses JEI's loader-independent fluid methods.
+  - Titanium `IValueIOSerializable` replaces NeoForge `ValueIOSerializable`.
 - NeoForge item/block extension overrides (`supportsEnchantment`, `onTreeGrow`, `canSustainPlant`,
-  `getCreatorModId`, …) can stay in common **without `@Override`**, as long as their signatures use only vanilla
+  `getCreatorModId`, player-sensitive `getCloneItemStack`, `getRenderBoundingBox`, `onEntitySwing`, …) stay in common
+  **without `@Override`** (marked with a `// NeoForge ...` comment), as long as their signatures use only vanilla
   types. NeoForge patches the extension interfaces into vanilla classes, so they still override there.
-- Event logic lives in common static hooks; the loaders only register listeners. Hooks done so far:
-  - `MycelialReactorTile.onLevelTickPost(Level)`, `ModuleCore.onLevelTickPost(Level)`
-  - `ModuleMisc.onEntityTickPre(Entity)`
-  - `OneThreeFiveHandler.onClientTick()`, `onPlayerTick(Player)`, `onEntityKill(LivingEntity, DamageSource)`
-  - `ItemInfinityBackpack.onItemPickup(Player, ItemEntity)` and `onXpPickup(Player, ExperienceOrb)` (true = cancel)
-  - `ItemInfinitySaw.onBreakBlock(...)` (true = cancel)
-
-## Step 2 — remaining work (in order)
-
-Already in place:
-- Build files:
-  - `settings.gradle` (common, neoforge) and the root `build.gradle`.
-  - `build-logic/`, copied from Titanium and adapted: version `mc-mod_version`, mavenLocal for `com.hrznstudio`,
-    `-Xmaxerrs 10000`.
-  - `common/build.gradle`: NeoForm plus titanium-common, mixin, mixinextras, Forge Config API Port and the JEI common
-    API. `src/generated/resources` belongs to common.
-  - `neoforge/build.gradle`: runs client, server, gameTestServer and data. The data run writes to
-    `common/src/generated/resources`.
-  - `gradle.properties` with Titanium-style names, Gradle wrapper 9.7.1, `gradle/gradle-daemon-jvm.properties`.
-- Moved to `neoforge/`:
-  - `neoforge.mods.toml`, `enumextensions.json`, the services files and the `neoforge/*` package.
-  - `ClientProxy`, `IFItemModelHooks`, the conveyor/transporter block models and model data, `IFClientEvents`,
-    `ContributorsCatEarsRender`.
-  - `utils/data/*`, `IndustrialTagsProvider`, `IndustrialRecipeProvider`, `utils/CustomRarity`.
-- Common `IndustrialForegoing` rewritten (no `@Mod`, no NeoForge code). `IFRegistries.init()` goes through the
-  platform, and `IFAttachments` registers through Titanium's `Services.REGISTRY` (call `IFAttachments.init()`).
-
-1. **Finish the common event hooks** and remove the NeoForge listener code from common:
-   - `proxy/CommonProxy` registers `FakePlayerRideEntityHandler`, `MobImprisonmentTamableEntitiesHandler` and
-     `ExplosionTickHandler.serverTick(ServerTickEvent.Pre)`. Turn these into hooks:
-     - `onEntityMount(Entity)`, returning whether to cancel
-     - `onEntityInteract(Player, ItemStack, Entity)`, returning an `InteractionResult` or null
-     - `ExplosionTickHandler.serverTick()`
-   - Add a common `IFEvents` class that collects all hooks. Also add:
-     - `onServerStarting` → `IFFakePlayer.clear()`
-     - client `onClientTickPost`: OneThreeFive particles, and the backpack key sends `BackpackOpenMessage`
-     - `onItemTooltip`: the April 1st line
-2. **Create the NeoForge entry point** `neoforge/.../IndustrialForegoingNeoForge` (`@Mod`). The old wiring is in
-   `IndustrialForegoing.java` at commit `22c10eab`. It needs to:
-   - call `new IndustrialForegoing()`;
-   - register `NeoForgeCapabilities::register`;
-   - handle `NewRegistryEvent` for the registries queued by `createRegistry`;
-   - handle `ModifyDefaultComponentsEvent` (`IFDefaultComponents`);
-   - send `IFRecipes.syncedTypes()` on `OnDatapackSyncEvent`, and on the client pass `RecipesReceivedEvent` to
-     `IFRecipes.setClientRecipes`;
-   - call `NeoForgeMod.enableMilkFluid()`;
-   - forward all game events to the common hooks;
-   - wire datagen: `GatherDataRegistryEntriesEvent` for recipes and loot, `GatherDataEvent.Client` for tags and
-     models;
-   - on the client: `Services.PLATFORM.onClientSetup`, the `ClientProxy` registrations, menu screens
-     (`ContainerTransporter`, `ContainerConveyor`), the key mapping and the client tick.
-3. **Implement the new `IFPlatformHelper` methods in `NeoForgeIFPlatformHelper`.** Create `NeoForgeConveyorTile` and
-   `NeoForgeTransporterTile`; their `getModelData()` overrides get the code removed from the tiles.
-4. **Fix the remaining common compile errors** with `./gradlew :common:compileJava` (about 1400 before the latest
-   batch of fixes).
-   - Switch these callers to the platform:
-     - `ConveyorTile`/`TransporterTile` (`getModelData`, `getModelDataManager`); `ConveyorBlock` (`new ConveyorTile`,
-       the tile factory); `TransporterBlock`.
-     - `MobCrusherTile`: `captureDrops`, `CommonHooks.onLivingDrops`, and `ObfuscationReflectionHelper` → plain
-       reflection on `dropCustomDeathLoot`.
-     - `EnchantmentApplicatorTile` (`supportsEnchantment`).
-     - `HydroponicBedTile`/`PlantSowerTile` (`SpecialPlantable`); `AnimalRancherTile` (`IShearable` → `tryShear`).
-     - `MechanicalDirtTile` (`EventHooks`), `BlockUtils`.
-     - `ModuleTransportStorage`: `IMenuTypeExtension.create` → `Services.REGISTRY.createMenuType`.
-     - `ModuleTool`: drop `setShouldReceiveVelocityUpdates`; remove the `BlockEvent` and
-       `RegisterCapabilitiesEvent` leftovers.
-     - `ItemInfinity` (`FMLEnvironment`).
-   - Recipe conditions:
-     - Recipe classes: replace `ICondition`s with `RecipeCondition`, wrap the output with
-       `IFServices.PLATFORM.withConditions(output, …)`, then use the 3-argument `accept`.
-     - `IFShapedRecipeBuilder` and `IFShapelessRecipeBuilder`: same change.
-   - `IFRecipeHelper`, `IFIngredients` and `LaserDrillOreRecipe` use NeoForge's `SizedIngredient` and
-     `DataComponentIngredient`. They need a common replacement, or a vanilla `Ingredient` plus a count.
-   - NeoForge milk (`NeoForgeMod`): `SlimeyGeneratorType`, `MilkStrawHandler`, `JEICustomPlugin`. `PotionGeneratorType`
-     also has NeoForge references.
-   - `FluidType` in `FluidCollectorTile`, `FluidPlacerTile`, `ModuleCore`; `ValueIOSerializable` in
-     `MycelialGeneratorTile`; `TriPredicate` in `LaserDrillOreCategory`.
-   - Small vanilla replacements:
-     - `ResourcefulFurnaceTile`: `onLoad` → `setLevel`.
-     - `Gui*`: `getMinecraft()` → `Minecraft.getInstance()`.
-     - `LaserLensItem`: `color.getTag()` → `c:dyes/<color>`.
-     - `holderOrThrow(key)` → `lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key)`.
-   - Also: `INBTSerializable`, `Lazy`, `ModList`, the FarmersDelight and ImmersiveEngineering plugins, and an unused
-     `IShearable` import in `TreeCache`.
-   - Remove `@Override` from NeoForge extension methods (see Architecture).
-5. Get `:neoforge:compileJava`, `:neoforge:runData`, `:neoforge:runGameTestServer` and `:neoforge:runClient` working
-   again (same checks as step 1). Compare `common/src/generated` with the step 1 output, then commit.
+- Access: `common/src/main/resources/META-INF/accesstransformer.cfg` is used by both the common and NeoForge builds
+  (`CreativeModeTab$Output`, `EnchantmentHelper#getComponentType`, `RecipeManager#recipes`,
+  `SpriteContents#originalImage`). Fabric needs the same entries as an access widener.
+- Minecraft is unobfuscated, so plain reflection by Mojang name works on both loaders (see `MobCrusherTile`).
 
 ## Step 3 — Fabric
 
@@ -144,11 +79,27 @@ Already in place:
     - drop capture: collect the spawned item entities
     - `tryShear`: vanilla `Shearable`
     - tile factories: return subclasses with `getRenderData()`
+- Fabric access widener with the entries of IF's `accesstransformer.cfg` (and Titanium's own widener is shipped by
+  Titanium).
+- Fabric implementations of the newer platform methods:
+  - `componentIngredient`: `DefaultCustomIngredients.components(...)`;
+  - `getMilkFluid`: no milk fluid on Fabric, return `Fluids.EMPTY`. Then skip registering `MilkStrawHandler` and the
+    Slimey generator milk recipe/JEI entry when the fluid is empty;
+  - `getBlockExperience`: vanilla drops ore XP in `spawnAfterBreak` (`DropExperienceBlock#xpRange`, needs widening);
+  - `createRegistry`: `FabricRegistryBuilder`.
+- Behaviour that only works through NeoForge extension methods (common keeps them without `@Override`):
+  - infinity tools' `supportsEnchantment`: on Fabric add the items to the vanilla `enchantable/*` item tags;
+  - `ItemInfinityHammer#getDefaultAttributeModifiers(ItemStack)` (damage grows with the tier): on Fabric, update the
+    `ATTRIBUTE_MODIFIERS` component when the power changes;
+  - player-sensitive `getCloneItemStack` (conveyor upgrade pick, transporter, backpack block keeping its data);
+  - `getRenderBoundingBox` of `MycelialReactorTESR` and `WorkingAreaTESR` (use `shouldRenderOffScreen` on Fabric);
+  - `HydroponicBedBlock#canSustainPlant`/`onTreeGrow`, `getCreatorModId`.
 - Register IF's own item storages for Fabric lookups (infinity tools energy/fluid, meat feeder, backpack items) and the
   backpack block storages (see `NeoForgeCapabilities`).
 - Events:
   - tick and lifecycle callbacks, `UseEntityCallback`, `PlayerBlockBreakEvents`, `DefaultItemComponentEvents.MODIFY`;
   - recipe sync to clients;
+  - all hooks are in `IFEvents`/`IFClientHooks`; see `IndustrialForegoingNeoForge(Client)` for what each one needs;
   - mixins where Fabric has no event: entity tick (pre), item/XP pickup, entity mount, living death.
 - Client: renderers, layers and layer definitions, tints, item model properties, conveyor/transporter models (Fabric
   block state model with render data), menu screens, key mapping, particles, the drill's block outline.
@@ -179,6 +130,15 @@ Already in place:
     `FluidUtils.getFluidName`.
   - `ItemFeatureRenderer.getFoilRenderType` was replaced by `RenderTypes.entitySolidGlint`.
   - The `OVERWORLD_CARVER_REPLACEABLES` tag removal was dropped (the tag no longer exists).
+- From the common/NeoForge split (step 2):
+  - The infinity drill removes blocks with `Level#removeBlock` instead of NeoForge's `onDestroyedByPlayer`.
+  - `TreeCache` shears leaves through the loot table with shears instead of NeoForge `IShearable` blocks.
+  - The Mechanical Dirt calls `Mob#finalizeSpawn` directly (no NeoForge `FinalizeSpawnEvent`).
+  - The Block Breaker checks `requiresCorrectToolForDrops`/`hasCorrectToolForDrops` instead of `canHarvestBlock`.
+  - Saved data (`BackpackDataManager`, `MycelialDataManager`) uses the vanilla `SavedDataType` constructor with
+    `DataFixTypes.SAVED_DATA_COMMAND_STORAGE` and the server's registries; check that old worlds still load.
+  - `ResourcefulFurnaceTile` looks up its recipes in `setLevel` instead of NeoForge's `onLoad`.
+  - The infinity tools' base attack attributes are a default `ATTRIBUTE_MODIFIERS` component now.
 - Integrations disabled because they have no 26.x builds: EMI, Patchouli, Curios, FTB Chunks (excluded in both build
   scripts).
 

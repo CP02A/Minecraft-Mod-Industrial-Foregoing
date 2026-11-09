@@ -53,12 +53,12 @@ public class HydroponicBedBlock extends IndustrialBlock<HydroponicBedTile> {
         return HydroponicBedTile::new;
     }
 
-    @Override
+    // NeoForge IBlockExtension (no @Override, see PORTING_TODO architecture notes)
     public TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos soilPosition, Direction facing, BlockState plant) {
         return TriState.TRUE;
     }
 
-    @Override
+    // NeoForge IBlockExtension
     public boolean onTreeGrow(BlockState state, net.minecraft.world.level.WorldGenLevel level, BiConsumer<BlockPos, BlockState> placeFunction, RandomSource randomSource, BlockPos pos, TreeFeature tree) {
         return true;
     }

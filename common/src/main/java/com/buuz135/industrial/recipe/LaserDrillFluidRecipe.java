@@ -42,8 +42,6 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,7 +81,7 @@ public class LaserDrillFluidRecipe extends DrillRecipe<IFFluidIngredient> {
                         new LaserDrillRarity.BiomeRarity(new ArrayList<>(), new ArrayList<>()),
                         new LaserDrillRarity.DimensionRarity(new ArrayList<>(), new ArrayList<>()),
                         -64, 256, 8)));
-        if (ModList.get().isLoaded("pneumaticcraft")) {
+        if (com.hrznstudio.titanium.platform.Services.PLATFORM.isModLoaded("pneumaticcraft")) {
             createRecipe(output, "oil", "pneumaticcraft",
                     new LaserDrillFluidRecipe(IFFluidIngredient.of(net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("pneumaticcraft", "oil")), 50), 15,
                             new LaserDrillRarity(
@@ -100,7 +98,7 @@ public class LaserDrillFluidRecipe extends DrillRecipe<IFFluidIngredient> {
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
-        recipeOutput.accept(key, recipe, advancementHolder, new ModLoadedCondition(modIdCondition));
+        com.buuz135.industrial.platform.IFServices.PLATFORM.withConditions(recipeOutput, RecipeCondition.modLoaded(modIdCondition)).accept(key, recipe, advancementHolder);
     }
 
     public static Identifier generateRL(String key) {

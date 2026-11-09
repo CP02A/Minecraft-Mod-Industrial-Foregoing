@@ -85,7 +85,7 @@ public class BackpackOpenMessage extends Message {
                     } else {
                         ItemInfinityBackpack.sync(entity.level(), id, serverPlayer);
                         IndustrialForegoing.NETWORK.sendTo(new BackpackOpenedMessage(target.getSlot(), target.getName()), serverPlayer);
-                        serverPlayer.openMenu(((ItemInfinityBackpack) ModuleTool.INFINITY_BACKPACK.get()), buffer ->
+                        com.hrznstudio.titanium.platform.Services.REGISTRY.openMenu(serverPlayer, ((ItemInfinityBackpack) ModuleTool.INFINITY_BACKPACK.get()), buffer ->
                                 LocatorFactory.writePacketBuffer(buffer, new InventoryStackLocatorInstance(target.getName(), target.getSlot())));
                         return;
                     }

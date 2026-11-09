@@ -132,7 +132,7 @@ public class WorkingAreaTESR implements BlockEntityRenderer<IndustrialAreaWorkin
 
     }
 
-    @Override
+    // NeoForge extension method
     public AABB getRenderBoundingBox(IndustrialAreaWorkingTile blockEntity) {
         return blockEntity.getWorkingArea().bounds();
     }

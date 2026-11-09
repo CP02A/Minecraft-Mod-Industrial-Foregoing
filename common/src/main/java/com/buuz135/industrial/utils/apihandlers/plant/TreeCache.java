@@ -32,7 +32,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.IShearable;
 
 import java.util.*;
 
@@ -55,8 +54,9 @@ public class TreeCache {
         NonNullList<ItemStack> stacks = NonNullList.create();
         BlockState s = world.getBlockState(p);
         if (BlockUtils.isBlockStateLeaves(s) || BlockUtils.isBlockStateLog(s)) {
-            if (s.getBlock() instanceof IShearable shearable && shear) {
-                stacks.addAll(shearable.onSheared(null, new ItemStack(Items.SHEARS), world, p));
+            if (shear) {
+                // Loot tables drop the block itself (leaves, vines, ...) when broken with shears.
+                stacks.addAll(net.minecraft.world.level.block.Block.getDrops(s, (net.minecraft.server.level.ServerLevel) world, p, world.getBlockEntity(p), null, new ItemStack(Items.SHEARS)));
             } else {
                 stacks.addAll(BlockUtils.getBlockDrops(world, p));
             }

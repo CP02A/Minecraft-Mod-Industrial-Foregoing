@@ -73,9 +73,9 @@ public class ItemInfinitySaw extends ItemInfinity {
         super("infinity_saw", group, new Properties().stacksTo(1), POWER_CONSUMPTION, FUEL_CONSUMPTION, false);
     }
 
-    @Override
+    // NeoForge IItemExtension; Fabric uses the enchantable item tags
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-        return Items.DIAMOND_AXE.supportsEnchantment(new ItemStack(Items.DIAMOND_AXE), enchantment);
+        return enchantment.value().isSupportedItem(new ItemStack(Items.DIAMOND_AXE));
     }
 
     @Override

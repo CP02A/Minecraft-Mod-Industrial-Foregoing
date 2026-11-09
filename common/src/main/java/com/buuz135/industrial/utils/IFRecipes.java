@@ -52,6 +52,18 @@ public final class IFRecipes {
         SYNCED_TYPES.add(type);
     }
 
+    /**
+     * Replacement for NeoForge's {@code RecipeType.simple}: a recipe type whose string form is its id.
+     */
+    public static <T extends Recipe<?>> RecipeType<T> simpleType(net.minecraft.resources.Identifier id) {
+        return new RecipeType<>() {
+            @Override
+            public String toString() {
+                return id.toString();
+            }
+        };
+    }
+
     public static List<RecipeType<?>> syncedTypes() {
         return SYNCED_TYPES.stream().<RecipeType<?>>map(Supplier::get).toList();
     }
@@ -61,7 +73,7 @@ public final class IFRecipes {
     }
 
     public static <T extends Recipe<?>> List<RecipeHolder<T>> getRecipeHolders(Level level, RecipeType<T> type) {
-        RecipeMap map = level != null && level.recipeAccess() instanceof RecipeManager manager ? manager.recipeMap() : clientRecipes;
+        RecipeMap map = level != null && level.recipeAccess() instanceof RecipeManager manager ? manager.recipes : clientRecipes;
         return new ArrayList<>(map.byType((RecipeType) type));
     }
 

@@ -23,14 +23,15 @@
 package com.buuz135.industrial.proxy.event;
 
 import com.buuz135.industrial.utils.IFFakePlayer;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.minecraft.world.entity.Entity;
 
 
 public class FakePlayerRideEntityHandler {
 
-    @SubscribeEvent
-    public void onFakePlayerRide(EntityMountEvent entityMountEvent) {
-        if (IFFakePlayer.isIFFakePlayer(entityMountEvent.getEntityMounting())) entityMountEvent.setCanceled(true);
+    /**
+     * @return true if the entity must not mount anything (IF fake players)
+     */
+    public static boolean onEntityMount(Entity mounting) {
+        return IFFakePlayer.isIFFakePlayer(mounting);
     }
 }

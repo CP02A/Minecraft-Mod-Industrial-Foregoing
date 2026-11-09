@@ -43,7 +43,7 @@ public class IFAttachments {
 
 
     private static <T> ComponentSupplier<T> register(String name, Supplier<T> defaultVal, UnaryOperator<DataComponentType.Builder<T>> op) {
-        var registered = DR.register(name, () -> op.apply(DataComponentType.builder()).build());
+        Supplier<DataComponentType<T>> registered = com.hrznstudio.titanium.platform.Services.REGISTRY.<DataComponentType<?>, DataComponentType<T>>register(Reference.MOD_ID, Registries.DATA_COMPONENT_TYPE, name, id -> op.apply(DataComponentType.builder()).build());
         return new ComponentSupplier<>(registered, defaultVal);
     }
 

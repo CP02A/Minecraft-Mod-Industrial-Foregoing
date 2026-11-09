@@ -140,6 +140,22 @@ public interface IFPlatformHelper {
     void requestModelDataRefresh(BlockEntity blockEntity);
 
     /**
+     * @return an ingredient matching the item of the stack only if it also has the components of the stack
+     */
+    net.minecraft.world.item.crafting.Ingredient componentIngredient(ItemStack stack);
+
+    /**
+     * @return the experience the block drops when broken with the tool, after the enchantments of the tool are applied.
+     * Must be called before the block is removed.
+     */
+    int getBlockExperience(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state, ItemStack tool, @Nullable Entity breaker);
+
+    /**
+     * @return the milk fluid of the platform, or {@link net.minecraft.world.level.material.Fluids#EMPTY} if it has none
+     */
+    net.minecraft.world.level.material.Fluid getMilkFluid();
+
+    /**
      * Data generation only: wraps the output so the recipes and advancements saved through it carry the conditions.
      */
     RecipeOutput withConditions(RecipeOutput output, RecipeCondition... conditions);

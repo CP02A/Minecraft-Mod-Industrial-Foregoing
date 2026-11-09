@@ -111,7 +111,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
     }
 
 
-    @Override
+    // NeoForge extension method
     public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean includeData, Player player) {
         // 26.1: pick-block no longer receives the client hit result; re-trace from the player instead.
         BlockEntity tileEntity = world.getBlockEntity(pos);
@@ -124,10 +124,10 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
             }
             return new ItemStack(this, 1);
         }
-        return super.getCloneItemStack(world, pos, state, includeData, player);
+        return super.getCloneItemStack(world, pos, state, includeData);
     }
 
-    @Override
+    // NeoForge extension method
     public BlockState getStateAtViewpoint(BlockState state, BlockGetter world, BlockPos pos, Vec3 viewpoint) {
         BlockEntity tileEntity = world.getBlockEntity(pos);
         if (tileEntity instanceof ConveyorTile) {
@@ -214,7 +214,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
 
     @Override
     public BlockEntityType.BlockEntitySupplier<ConveyorTile> getTileEntityFactory() {
-        return ConveyorTile::new;
+        return com.buuz135.industrial.platform.IFServices.PLATFORM.conveyorTileFactory();
     }
 
     @Override
@@ -344,7 +344,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos p_153215_, BlockState p_153216_) {
-        ConveyorTile tile = new ConveyorTile(p_153215_, p_153216_);
+        ConveyorTile tile = getTileEntityFactory().create(p_153215_, p_153216_);
         return tile;
     }
 
@@ -534,7 +534,7 @@ public class ConveyorBlock extends BasicTileBlock<ConveyorTile> implements Simpl
         }
 
         @Nullable
-        @Override
+        // NeoForge extension method
         public String getCreatorModId(net.minecraft.core.HolderLookup.Provider registries, ItemStack itemStack) {
             return Component.translatable("itemGroup.industrialforegoing_" + this.group.getIdentifier().getPath()).getString();
         }

@@ -39,7 +39,6 @@ import com.buuz135.industrial.item.addon.RangeAddonItem;
 import com.buuz135.industrial.item.addon.SpeedAddonItem;
 import com.buuz135.industrial.recipe.*;
 import com.buuz135.industrial.registry.IFRegistries;
-import com.buuz135.industrial.utils.CustomRarity;
 import com.buuz135.industrial.utils.Reference;
 import com.buuz135.industrial.utils.apihandlers.straw.*;
 import com.hrznstudio.titanium.fluid.ClientFluidTypeExtensions;
@@ -189,17 +188,17 @@ public class ModuleCore implements IModule {
                 .addPotion(MobEffects.SLOWNESS, 1000, 2));
 
         DISSOLUTION_SERIALIZER = helper.registerGeneric(Registries.RECIPE_SERIALIZER, "dissolution_chamber", () -> CodecRecipeSerializer.create(DissolutionChamberRecipe.class, () -> DISSOLUTION_TYPE.get(), DissolutionChamberRecipe.CODEC));
-        DISSOLUTION_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "dissolution_chamber", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "dissolution_chamber")));
+        DISSOLUTION_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "dissolution_chamber", () -> com.buuz135.industrial.utils.IFRecipes.simpleType(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "dissolution_chamber")));
         FLUID_EXTRACTOR_SERIALIZER = helper.registerGeneric(Registries.RECIPE_SERIALIZER, "fluid_extractor", () -> CodecRecipeSerializer.create(FluidExtractorRecipe.class, () -> FLUID_EXTRACTOR_TYPE.get(), FluidExtractorRecipe.CODEC));
-        FLUID_EXTRACTOR_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "fluid_extractor", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "fluid_extractor")));
+        FLUID_EXTRACTOR_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "fluid_extractor", () -> com.buuz135.industrial.utils.IFRecipes.simpleType(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "fluid_extractor")));
         LASER_DRILL_SERIALIZER = helper.registerGeneric(Registries.RECIPE_SERIALIZER, "laser_drill_ore", () -> CodecRecipeSerializer.create(LaserDrillOreRecipe.class, () -> LASER_DRILL_TYPE.get(), LaserDrillOreRecipe.CODEC));
-        LASER_DRILL_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "laser_drill_ore", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_ore")));
+        LASER_DRILL_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "laser_drill_ore", () -> com.buuz135.industrial.utils.IFRecipes.simpleType(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_ore")));
         LASER_DRILL_FLUID_SERIALIZER = helper.registerGeneric(Registries.RECIPE_SERIALIZER, "laser_drill_fluid", () -> CodecRecipeSerializer.create(LaserDrillFluidRecipe.class, () -> LASER_DRILL_FLUID_TYPE.get(), LaserDrillFluidRecipe.CODEC));
-        LASER_DRILL_FLUID_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "laser_drill_fluid", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_fluid")));
+        LASER_DRILL_FLUID_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "laser_drill_fluid", () -> com.buuz135.industrial.utils.IFRecipes.simpleType(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_drill_fluid")));
         STONEWORK_GENERATE_SERIALIZER = helper.registerGeneric(Registries.RECIPE_SERIALIZER, "stonework_generate", () -> CodecRecipeSerializer.create(StoneWorkGenerateRecipe.class, () -> STONEWORK_GENERATE_TYPE.get(), StoneWorkGenerateRecipe.CODEC));
-        STONEWORK_GENERATE_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "stonework_generate", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "stonework_generate")));
+        STONEWORK_GENERATE_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "stonework_generate", () -> com.buuz135.industrial.utils.IFRecipes.simpleType(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "stonework_generate")));
         CRUSHER_SERIALIZER = helper.registerGeneric(Registries.RECIPE_SERIALIZER, "crusher", () -> CodecRecipeSerializer.create(CrusherRecipe.class, () -> CRUSHER_TYPE.get(), CrusherRecipe.CODEC));
-        CRUSHER_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "crusher", () -> RecipeType.simple(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "crusher")));
+        CRUSHER_TYPE = helper.registerGeneric(Registries.RECIPE_TYPE, "crusher", () -> com.buuz135.industrial.utils.IFRecipes.simpleType(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "crusher")));
 
         for (var type : java.util.List.of(DISSOLUTION_TYPE, FLUID_EXTRACTOR_TYPE, LASER_DRILL_TYPE, LASER_DRILL_FLUID_TYPE, STONEWORK_GENERATE_TYPE, CRUSHER_TYPE)) {
             com.buuz135.industrial.utils.IFRecipes.registerSyncedType(type);

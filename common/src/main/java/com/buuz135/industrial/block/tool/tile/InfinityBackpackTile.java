@@ -36,7 +36,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
@@ -130,7 +129,7 @@ public class InfinityBackpackTile extends BasicTile<InfinityBackpackTile> implem
         if (!player.isShiftKeyDown() && player instanceof ServerPlayer serverPlayer && !backpack.isEmpty()) {
             ItemInfinityBackpack.sync(getLevel(), this.backpack.get(IFAttachments.INFINITY_BACKPACK_ID.get()), serverPlayer);
             syncObject(this.backpack);
-            serverPlayer.openMenu(this, buffer ->
+            com.hrznstudio.titanium.platform.Services.REGISTRY.openMenu(serverPlayer, this, buffer ->
                     LocatorFactory.writePacketBuffer(buffer, new TileEntityLocatorInstance(this.worldPosition)));
             return InteractionResult.SUCCESS;
         }

@@ -90,7 +90,7 @@ public class GuiTransporter extends AbstractContainerScreen<ContainerTransporter
         AssetUtil.blit(guiGraphics, BG_TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
         if (upgrade != null) {
             String localized = Component.translatable(upgrade.getFactory().getUpgradeItem().getDescriptionId()).getString();
-            guiGraphics.text(Minecraft.getInstance().font, localized, x + imageWidth / 2 - getMinecraft().font.width(localized) / 2, y + 6, 0xFF404040, false);
+            guiGraphics.text(Minecraft.getInstance().font, localized, x + imageWidth / 2 - Minecraft.getInstance().font.width(localized) / 2, y + 6, 0xFF404040, false);
         }
         for (IGuiComponent iGuiComponent : componentList) {
             iGuiComponent.drawGuiBackgroundLayer(guiGraphics, x, y, mouseX, mouseY);

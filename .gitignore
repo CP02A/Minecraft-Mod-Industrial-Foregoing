@@ -24,3 +24,6 @@ eclipse
 run
 classes
 
+
+# Loader run directories
+**/runs/

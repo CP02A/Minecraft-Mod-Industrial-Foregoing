@@ -27,14 +27,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 
-import net.neoforged.neoforge.common.NeoForgeMod;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 public class MilkStrawHandler extends StrawHandlerBase {
     public MilkStrawHandler() {
-        super(NeoForgeMod.MILK);
+        super(() -> com.buuz135.industrial.platform.IFServices.PLATFORM.getMilkFluid());
     }
 
     @Override

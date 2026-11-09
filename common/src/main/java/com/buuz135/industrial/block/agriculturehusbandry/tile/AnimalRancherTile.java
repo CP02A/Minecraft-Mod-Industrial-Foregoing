@@ -43,8 +43,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.IShearable;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
@@ -84,8 +82,8 @@ public class AnimalRancherTile extends IndustrialAreaWorkingTile<AnimalRancherTi
                     net.minecraft.server.level.ServerPlayer player = IndustrialForegoing.getFakePlayer(level, mob.blockPosition(), getUuid()); //getPosition
                     //SHEAR INTERACTION
                     ItemStack shears = new ItemStack(Items.SHEARS);
-                    if (mob instanceof IShearable shearable && shearable.isShearable(player, shears, this.level, mob.blockPosition())) { //getPosition
-                        List<ItemStack> items = shearable.onSheared(player, shears, this.level, mob.blockPosition()); //getPosition
+                    List<ItemStack> items = com.buuz135.industrial.platform.IFServices.PLATFORM.tryShear(mob, player, shears);
+                    if (items != null) {
                         items.forEach(stack -> output.insertItem(stack, false));
                         if (items.size() > 0) {
                             return new WorkAction(0.35f, powerPerOperation);

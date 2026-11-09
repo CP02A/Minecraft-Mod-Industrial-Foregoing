@@ -73,8 +73,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
-import net.neoforged.neoforge.common.CommonHooks;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
@@ -87,7 +85,18 @@ import java.util.stream.Collectors;
 
 public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
 
-    private final Method DROP_CUSTOM_DEATH_LOOT = ObfuscationReflectionHelper.findMethod(Mob.class, "dropCustomDeathLoot", ServerLevel.class, DamageSource.class, boolean.class);
+    private static final Method DROP_CUSTOM_DEATH_LOOT = findDropCustomDeathLoot();
+
+    // Minecraft is not obfuscated since 26.1, so the method can be looked up by its name.
+    private static Method findDropCustomDeathLoot() {
+        try {
+            Method method = net.minecraft.world.entity.LivingEntity.class.getDeclaredMethod("dropCustomDeathLoot", ServerLevel.class, DamageSource.class, boolean.class);
+            method.setAccessible(true);
+            return method;
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException("Couldn't find LivingEntity#dropCustomDeathLoot", e);
+        }
+    }
 
     @Save
     private SidedInventoryComponent<MobCrusherTile> output;
@@ -99,7 +108,6 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
 
     public MobCrusherTile(BlockPos blockPos, BlockState blockState) {
         super(ModuleAgricultureHusbandry.MOB_CRUSHER, RangeManager.RangeType.BEHIND, true, MobCrusherConfig.powerPerOperation, blockPos, blockState);
-        if (!DROP_CUSTOM_DEATH_LOOT.isAccessible()) DROP_CUSTOM_DEATH_LOOT.setAccessible(true);
         this.dropXP = true;
         this.addTank(tank = (SidedFluidTankComponent<MobCrusherTile>) new IFSidedFluidTankComponent<MobCrusherTile>("essence", MobCrusherConfig.tankSize, 43, 20, 0).
                 setColor(DyeColor.LIME).
@@ -156,7 +164,7 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
             looting = this.level.getRandom().nextInt(4);
             ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
             var enchants = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-            enchants.set(this.level.registryAccess().holderOrThrow(Enchantments.LOOTING), looting);
+            enchants.set(this.level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), looting);
             EnchantmentHelper.setEnchantments(sword, enchants.toImmutable());
             player.setItemInHand(InteractionHand.MAIN_HAND, sword);
         }
@@ -171,18 +179,14 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
                 .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player)
                 .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, player);
         table.getRandomItems(context.create(LootContextParamSets.ENTITY)).forEach(stack -> this.output.insertItem(stack, false));
-        List<ItemEntity> extra = new ArrayList<>();
         //Drop special items
-        try {
-            if (entity.captureDrops() == null) entity.captureDrops(new ArrayList<>());
-            DROP_CUSTOM_DEATH_LOOT.invoke(entity, (ServerLevel) this.level, source, true);
-            if (entity.captureDrops() != null) {
-                extra.addAll(entity.captureDrops());
+        List<ItemEntity> extra = com.buuz135.industrial.platform.IFServices.PLATFORM.captureDrops(entity, source, () -> {
+            try {
+                DROP_CUSTOM_DEATH_LOOT.invoke(entity, (ServerLevel) this.level, source, true);
+            } catch (IllegalAccessException | InvocationTargetException e) {
+                e.printStackTrace();
             }
-        } catch (IllegalAccessException | InvocationTargetException e) {
-            e.printStackTrace();
-        }
-        CommonHooks.onLivingDrops(entity, source, extra, true);
+        });
         extra.forEach(itemEntity -> {
             this.output.insertItem(itemEntity.getItem(), false);
             itemEntity.remove(Entity.RemovalReason.KILLED);

@@ -65,7 +65,7 @@ public final class IFIngredients {
         var nonEmpty = Arrays.stream(stacks).filter(stack -> !stack.isEmpty()).toList();
         if (nonEmpty.isEmpty()) throw new IllegalArgumentException("Ingredient needs at least one non-empty stack");
         if (nonEmpty.size() == 1 && !nonEmpty.getFirst().getComponentsPatch().isEmpty()) {
-            return net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, nonEmpty.getFirst());
+            return com.buuz135.industrial.platform.IFServices.PLATFORM.componentIngredient(nonEmpty.getFirst());
         }
         return Ingredient.of(nonEmpty.stream().map(ItemStack::getItem));
     }
@@ -81,8 +81,8 @@ public final class IFIngredients {
         return ingredient.items().map(ItemStack::new).toArray(ItemStack[]::new);
     }
 
-    /** Replacement for {@code SizedIngredient#getItems()}: stacks carry the sized count. */
-    public static ItemStack[] getItems(net.neoforged.neoforge.common.crafting.SizedIngredient ingredient) {
+    /** Replacement for {@code IFSizedIngredient#getItems()}: stacks carry the sized count. */
+    public static ItemStack[] getItems(com.buuz135.industrial.recipe.IFSizedIngredient ingredient) {
         return ingredient.ingredient().items().map(holder -> new ItemStack(holder, ingredient.count())).toArray(ItemStack[]::new);
     }
 

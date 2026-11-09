@@ -124,9 +124,9 @@ public class ItemInfinityHammer extends ItemInfinity {
         builder.set(IFAttachments.INFINITY_HAMMER_BEHEADING.get(), 0);
     }
 
-    @Override
+    // NeoForge IItemExtension; Fabric uses the enchantable item tags
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-        return Items.DIAMOND_SWORD.supportsEnchantment(new ItemStack(Items.DIAMOND_SWORD), enchantment);
+        return enchantment.value().isSupportedItem(new ItemStack(Items.DIAMOND_SWORD));
     }
 
     @Override
@@ -238,9 +238,18 @@ public class ItemInfinityHammer extends ItemInfinity {
     }
 
     @Override
+    protected ItemAttributeModifiers createDefaultAttributeModifiers() {
+        return createAttributeModifiers(InfinityTier.getTierBraquet(0).getLeft());
+    }
+
+    // NeoForge IItemExtension: the damage grows with the tier of the stack. Other platforms use the default component.
+    // TODO(fabric): update the ATTRIBUTE_MODIFIERS component when the power of the hammer changes.
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-        var attributes = super.getDefaultAttributeModifiers(stack);
-        InfinityTier infinityTier = InfinityTier.getTierBraquet(getPowerFromStack(stack)).getLeft();
+        return createAttributeModifiers(InfinityTier.getTierBraquet(getPowerFromStack(stack)).getLeft());
+    }
+
+    private ItemAttributeModifiers createAttributeModifiers(InfinityTier infinityTier) {
+        var attributes = ItemAttributeModifiers.EMPTY;
         attributes = attributes.withModifierAdded(Attributes.ATTACK_DAMAGE, new AttributeModifier(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_damage"), DAMAGE + Math.pow(2, infinityTier.getRadius()), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
         attributes = attributes.withModifierAdded(Attributes.ATTACK_SPEED, new AttributeModifier(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_speed"), ATTACK_SPEED, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
         return attributes;

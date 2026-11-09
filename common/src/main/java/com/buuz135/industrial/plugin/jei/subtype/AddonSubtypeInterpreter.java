@@ -13,7 +13,7 @@ public class AddonSubtypeInterpreter implements ISubtypeInterpreter<ItemStack> {
 
     @Override
     public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
-        return ingredient.get(AugmentWrapper.ATTACHMENT);
+        return ingredient.get(AugmentWrapper.ATTACHMENT.get());
     }
 
 }

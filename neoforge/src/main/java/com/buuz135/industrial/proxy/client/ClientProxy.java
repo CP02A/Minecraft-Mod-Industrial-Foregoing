@@ -40,8 +40,6 @@ import com.buuz135.industrial.proxy.client.render.*;
 import com.buuz135.industrial.utils.Reference;
 import com.hrznstudio.titanium.event.handler.EventManager;
 import com.hrznstudio.titanium.module.BlockWithTile;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -49,7 +47,6 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -65,9 +62,7 @@ import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-import java.util.Calendar;
 import java.util.List;
 
 public class ClientProxy extends CommonProxy {
@@ -75,8 +70,6 @@ public class ClientProxy extends CommonProxy {
     public static Identifier GUI = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "textures/gui/machines.png");
     public static final Identifier EARS_MODEL = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/catears");
     public static final StandaloneModelKey<BlockStateModelPart> EARS_KEY = new StandaloneModelKey<>(EARS_MODEL::toString);
-
-    public static KeyMapping OPEN_BACKPACK;
 
     /**
      * Called from IndustrialForegoing#initClient at mod construction (client dist only): registers every client mod-bus listener.
@@ -191,12 +184,6 @@ public class ClientProxy extends CommonProxy {
         // 26.1: chunk render layers (conveyor cutout, backpack cutout mipped, pink slime translucent) are derived from the
         // texture transparency / model json, so ItemBlockRenderTypes#setRenderLayer is gone.
         // Item colors and item properties are data driven now, see IFItemModelHooks.
-
-        EventManager.forge(ItemTooltipEvent.class).filter(event -> BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getNamespace().equals(Reference.MOD_ID)).process(event -> {
-            if (Calendar.getInstance().get(Calendar.DAY_OF_MONTH) == 1 && Calendar.getInstance().get(Calendar.MONTH) == Calendar.APRIL) {
-                event.getToolTip().add(Component.literal(Component.translatable("text.industrialforegoing.proxy.client.alt_f4").getString()).withStyle(ChatFormatting.DARK_AQUA));
-            }
-        }).subscribe();
     }
 
 }

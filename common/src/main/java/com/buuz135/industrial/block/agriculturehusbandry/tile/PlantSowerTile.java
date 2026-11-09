@@ -45,7 +45,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.SpecialPlantable;
 
 import javax.annotation.Nonnull;
 
@@ -81,7 +80,7 @@ public class PlantSowerTile extends IndustrialAreaWorkingTile<PlantSowerTile> {
         }
         addBundle(this.input = new LockableInventoryBundle<>(this, new SidedInventoryComponent<PlantSowerTile>("input", 54 + 18 * 3, 22, 9, 0).
                 setColor(DyeColor.CYAN).
-                setInputFilter((itemStack, integer) -> itemStack.getItem() instanceof SpecialPlantable || (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof BushBlock)).
+                setInputFilter((itemStack, integer) -> com.buuz135.industrial.platform.IFServices.PLATFORM.isSpecialPlantable(itemStack) || (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof BushBlock)).
                 setRange(3, 3).
                 setComponentHarness(this), 100, 84, false));
         this.maxProgress = PlantSowerConfig.maxProgress;
@@ -117,8 +116,7 @@ public class PlantSowerTile extends IndustrialAreaWorkingTile<PlantSowerTile> {
                 return new WorkAction(0.2f, powerPerOperation);
             }
             
-            if (!stack.isEmpty() && stack.getItem() instanceof SpecialPlantable specialPlantable && specialPlantable.canPlacePlantAtPosition(stack, level, pos.below(), Direction.UP)) {
-                specialPlantable.spawnPlantAtPosition(stack, level, pos.below(), Direction.UP);
+            if (!stack.isEmpty() && com.buuz135.industrial.platform.IFServices.PLATFORM.isSpecialPlantable(stack) && com.buuz135.industrial.platform.IFServices.PLATFORM.trySpecialPlant(stack, level, pos.below(), Direction.UP)) {
                 IFCompat.shrinkSlot(input.getInventory(), stackSlot, 1);
                 increasePointer();
                 return new WorkAction(0.2f, powerPerOperation);

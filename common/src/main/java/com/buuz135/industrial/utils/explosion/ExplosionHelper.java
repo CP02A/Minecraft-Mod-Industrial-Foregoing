@@ -207,7 +207,7 @@ public class ExplosionHelper {
                         if (state.getBlock() instanceof FallingBlock fallingBlock) {
                             helper.serverWorld.scheduleTick(blockPos, fallingBlock, 1);
                         }
-                        state.onNeighborChange(helper.serverWorld, blockPos, blockPos.above());
+                        state.handleNeighborChanged(helper.serverWorld, blockPos, helper.serverWorld.getBlockState(blockPos.above()).getBlock(), null, false);
                     } catch (Throwable e) {
                         IndustrialForegoing.LOGGER.error(e);
                     }

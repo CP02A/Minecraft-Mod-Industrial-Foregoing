@@ -29,7 +29,6 @@ import com.buuz135.industrial.block.transportstorage.ConveyorBlock;
 import com.buuz135.industrial.block.transportstorage.ConveyorBlock.EnumType;
 import com.buuz135.industrial.gui.conveyor.ContainerConveyor;
 import com.buuz135.industrial.module.ModuleTransportStorage;
-import com.buuz135.industrial.proxy.client.model.ConveyorModelData;
 import com.buuz135.industrial.utils.MovementUtils;
 import com.hrznstudio.titanium.block.BasicTileBlock;
 import com.hrznstudio.titanium.block.tile.ActiveTile;
@@ -50,7 +49,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.model.data.ModelData;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import com.buuz135.industrial.utils.FluidTank;
@@ -127,7 +125,7 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
         if (!hasUpgrade(facing)) {
             upgradeMap.put(facing, upgrade.create(this, facing));
             requestSync();
-            if (level.isClientSide()) this.getLevel().getModelDataManager().requestRefresh(this);
+            if (level.isClientSide()) com.buuz135.industrial.platform.IFServices.PLATFORM.requestModelDataRefresh(this);
         }
     }
 
@@ -145,7 +143,7 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
             upgradeMap.get(facing).onUpgradeRemoved();
             upgradeMap.remove(facing);
             requestSync();
-            if (level.isClientSide()) this.getLevel().getModelDataManager().requestRefresh(this);
+            if (level.isClientSide()) com.buuz135.industrial.platform.IFServices.PLATFORM.requestModelDataRefresh(this);
         }
     }
 
@@ -359,17 +357,12 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
 
     public void openGui(Player player, Direction facing) {
         if (player instanceof ServerPlayer) {
-            player.openMenu(this, packetBuffer -> {
+            com.hrznstudio.titanium.platform.Services.REGISTRY.openMenu((ServerPlayer) player, this, packetBuffer -> {
                 packetBuffer.writeBlockPos(worldPosition);
                 packetBuffer.writeEnum(facing);
             });
         }
     }
 
-    @Nonnull
-    @Override
-    public ModelData getModelData() {
-        return ModelData.builder().with(ConveyorModelData.UPGRADE_PROPERTY, new ConveyorModelData(new HashMap<>(upgradeMap))).build();
-    }
 
 }

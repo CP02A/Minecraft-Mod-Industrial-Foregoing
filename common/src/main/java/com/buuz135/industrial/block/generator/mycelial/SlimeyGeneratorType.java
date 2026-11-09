@@ -38,7 +38,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import com.buuz135.industrial.utils.Tags;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
@@ -71,7 +70,7 @@ public class SlimeyGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<Predicate<TitaniumFluidStack>> getTankInputPredicates() {
-        return Arrays.asList(fluidStack -> fluidStack.getFluid().isSame(NeoForgeMod.MILK.get()), null);
+        return Arrays.asList(fluidStack -> fluidStack.getFluid().isSame(com.buuz135.industrial.platform.IFServices.PLATFORM.getMilkFluid()), null);
     }
 
     @Override
@@ -108,7 +107,7 @@ public class SlimeyGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<MycelialGeneratorRecipe> getRecipes(RegistryAccess registryAccess) {
-        return Collections.singletonList(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), Collections.singletonList(com.buuz135.industrial.utils.IFIngredients.of(Tags.Items.SLIME_BALLS))), Arrays.asList(Arrays.asList(new TitaniumFluidStack(NeoForgeMod.MILK.get(), 250)), Arrays.asList()), 20 * 20, 200));
+        return Collections.singletonList(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), Collections.singletonList(com.buuz135.industrial.utils.IFIngredients.of(Tags.Items.SLIME_BALLS))), Arrays.asList(Arrays.asList(new TitaniumFluidStack(com.buuz135.industrial.platform.IFServices.PLATFORM.getMilkFluid(), 250)), Arrays.asList()), 20 * 20, 200));
     }
 
     @Override

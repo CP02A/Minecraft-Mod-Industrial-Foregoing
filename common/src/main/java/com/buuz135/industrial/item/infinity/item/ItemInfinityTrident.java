@@ -130,11 +130,11 @@ public class ItemInfinityTrident extends ItemInfinity {
         return super.use(worldIn, playerIn, handIn);
     }
 
-    @Override
+    // NeoForge IItemExtension; Fabric uses the enchantable item tags
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-        if (enchantment.equals(Enchantments.LOYALTY) || enchantment.equals(Enchantments.RIPTIDE) || enchantment.equals(Enchantments.CHANNELING))
+        if (enchantment.is(Enchantments.LOYALTY) || enchantment.is(Enchantments.RIPTIDE) || enchantment.is(Enchantments.CHANNELING))
             return false;
-        return Items.TRIDENT.supportsEnchantment(new ItemStack(Items.TRIDENT), enchantment);
+        return enchantment.value().isSupportedItem(new ItemStack(Items.TRIDENT));
     }
 
     @Override

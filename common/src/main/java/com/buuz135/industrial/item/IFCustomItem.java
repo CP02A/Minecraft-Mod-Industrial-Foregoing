@@ -46,7 +46,7 @@ public abstract class IFCustomItem extends BasicItem implements IRecipeProvider 
     }
 
     @Nullable
-    @Override
+    // NeoForge extension method
     public String getCreatorModId(net.minecraft.core.HolderLookup.Provider registries, ItemStack itemStack) {
         return Component.translatable("itemGroup.industrialforegoing_" + this.tab.getIdentifier().getPath()).getString();
     }

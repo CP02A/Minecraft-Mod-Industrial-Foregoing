@@ -48,7 +48,6 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.event.EventHooks;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
@@ -102,7 +101,7 @@ public class MechanicalDirtTile extends IndustrialWorkingTile<MechanicalDirtTile
             return null;
         Entity entity = spawnListEntry.type().create(level, EntitySpawnReason.TRIGGERED);
         if (entity instanceof Mob) {
-            EventHooks.finalizeMobSpawn((Mob) entity, (ServerLevelAccessor) level, ((ServerLevelAccessor) level).getCurrentDifficultyAt(worldPosition), EntitySpawnReason.NATURAL, null);
+            ((Mob) entity).finalizeSpawn((ServerLevelAccessor) level, ((ServerLevelAccessor) level).getCurrentDifficultyAt(worldPosition), EntitySpawnReason.NATURAL, null);
             entity.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 1.001, worldPosition.getZ() + 0.5);
             if (level.noCollision(entity) && level.isUnobstructed(entity, level.getBlockState(worldPosition.above()).getShape(level, worldPosition.above()))) { //doesNotCollide
                 return (Mob) entity;

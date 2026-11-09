@@ -79,8 +79,8 @@ public class ResourcefulFurnaceTile extends IndustrialProcessingTile<Resourceful
     }
 
     @Override
-    public void onLoad() {
-        super.onLoad();
+    public void setLevel(net.minecraft.world.level.Level level) {
+        super.setLevel(level);
         checkForRecipe(0);
         checkForRecipe(1);
         checkForRecipe(2);

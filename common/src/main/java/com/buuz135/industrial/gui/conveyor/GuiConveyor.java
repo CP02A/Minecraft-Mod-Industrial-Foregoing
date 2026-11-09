@@ -82,7 +82,7 @@ public class GuiConveyor extends AbstractContainerScreen<ContainerConveyor> impl
         AssetUtil.blit(guiGraphics, BG_TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
         if (upgrade != null) {
             String localized = Component.translatable(String.format("conveyor.upgrade.%s.%s", BuiltInRegistries.ITEM.getKey(upgrade.getFactory().getUpgradeItem()).getNamespace(), BuiltInRegistries.ITEM.getKey(upgrade.getFactory().getUpgradeItem()).getPath())).getString();
-            guiGraphics.text(Minecraft.getInstance().font, localized, x + imageWidth / 2 - getMinecraft().font.width(localized) / 2, y + 6, 0xFF404040, false);
+            guiGraphics.text(Minecraft.getInstance().font, localized, x + imageWidth / 2 - Minecraft.getInstance().font.width(localized) / 2, y + 6, 0xFF404040, false);
         }
         for (IGuiComponent iGuiComponent : componentList) {
             iGuiComponent.drawGuiBackgroundLayer(guiGraphics, x, y, mouseX, mouseY);

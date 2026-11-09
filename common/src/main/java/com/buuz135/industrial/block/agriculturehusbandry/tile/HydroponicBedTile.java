@@ -34,7 +34,6 @@ import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.SpecialPlantable;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import com.hrznstudio.titanium.api.transfer.IItemStorage;
@@ -112,9 +111,9 @@ public class HydroponicBedTile extends IndustrialWorkingTile<HydroponicBedTile> 
                         drop.shrink(1);
                         break;
                     }
-                    if (drop.getItem() instanceof SpecialPlantable specialPlantable && specialPlantable.canPlacePlantAtPosition(drop, level, up, null)) {
-                        planted = drop.copyWithCount(1);
-                        specialPlantable.spawnPlantAtPosition(drop, level, up, null);
+                    ItemStack plantedCopy = drop.copyWithCount(1);
+                    if (com.buuz135.industrial.platform.IFServices.PLATFORM.isSpecialPlantable(drop) && com.buuz135.industrial.platform.IFServices.PLATFORM.trySpecialPlant(drop, level, up, null)) {
+                        planted = plantedCopy;
                         drop.shrink(1);
                         break;
                     }

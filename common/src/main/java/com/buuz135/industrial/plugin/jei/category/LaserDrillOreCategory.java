@@ -55,7 +55,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.neoforged.neoforge.common.util.TriPredicate;
 import org.apache.commons.lang3.text.WordUtils;
 
 import java.util.Arrays;
@@ -182,7 +181,7 @@ public class LaserDrillOreCategory implements IRecipeCategory<LaserDrillOreRecip
             else {
                 for (TagKey<Biome> registryKey : recipe.rarity.get(recipe.pointer).biomeRarity().whitelist()) {
                     for (Holder<Biome> biomeHolder : Minecraft.getInstance().level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(registryKey)) {
-                        tooltip.add(Component.literal("- ").append(Component.translatable("biome." + biomeHolder.getKey().identifier().getNamespace() + "." + biomeHolder.getKey().identifier().getPath())));
+                        tooltip.add(Component.literal("- ").append(Component.translatable("biome." + biomeHolder.unwrapKey().orElseThrow().identifier().getNamespace() + "." + biomeHolder.unwrapKey().orElseThrow().identifier().getPath())));
                     }
                 }
             }
@@ -203,7 +202,7 @@ public class LaserDrillOreCategory implements IRecipeCategory<LaserDrillOreRecip
             else {
                 for (TagKey<Biome> registryKey : recipe.rarity.get(recipe.pointer).biomeRarity().blacklist()) {
                     for (Holder<Biome> biomeHolder : Minecraft.getInstance().level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(registryKey)) {
-                        tooltip.add(Component.literal("- ").append(Component.translatable("biome." + biomeHolder.getKey().identifier().getNamespace() + "." + biomeHolder.getKey().identifier().getPath())));
+                        tooltip.add(Component.literal("- ").append(Component.translatable("biome." + biomeHolder.unwrapKey().orElseThrow().identifier().getNamespace() + "." + biomeHolder.unwrapKey().orElseThrow().identifier().getPath())));
                     }
                 }
             }
@@ -232,7 +231,7 @@ public class LaserDrillOreCategory implements IRecipeCategory<LaserDrillOreRecip
     }
 
     public static record ClickHandler<T>(ScreenRectangle area, T recipe,
-                                         TriPredicate<Double, Double, IJeiUserInput> handleInput) implements IJeiInputHandler {
+                                         InputPredicate handleInput) implements IJeiInputHandler {
 
         public ScreenRectangle getArea() {
             return this.area;
@@ -252,4 +251,9 @@ public class LaserDrillOreCategory implements IRecipeCategory<LaserDrillOreRecip
 
     }
 
+
+    @FunctionalInterface
+    public interface InputPredicate {
+        boolean test(double mouseX, double mouseY, IJeiUserInput input);
+    }
 }

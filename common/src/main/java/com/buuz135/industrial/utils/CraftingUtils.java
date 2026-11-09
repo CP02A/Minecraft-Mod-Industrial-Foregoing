@@ -62,7 +62,7 @@ public class CraftingUtils {
         return recipesBySize.computeIfAbsent(size, k -> {
             if (!(world instanceof net.minecraft.server.level.ServerLevel serverLevel)) return List.of();
             RecipeManager recipeManager = serverLevel.recipeAccess();
-            return recipeManager.recipeMap().byType(RecipeType.CRAFTING)
+            return recipeManager.recipes.byType(RecipeType.CRAFTING)
                 .stream()
                 .map(RecipeHolder::value)
                 .filter(recipe -> canCraftInDimensions(recipe, size) && allIngredientsEqual(recipe))

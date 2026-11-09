@@ -69,7 +69,7 @@ public class FluidUtils {
 
     public static int getTint(Fluid fluid) {
         FluidModel model = getFluidModel(fluid);
-        return model.fluidTintSource() == null ? -1 : model.fluidTintSource().color(fluid.defaultFluidState());
+        return model.tintSource() == null ? -1 : model.tintSource().color(fluid.defaultFluidState().createLegacyBlock());
     }
 
     public static int getFluidColor(TitaniumFluidStack stack) {

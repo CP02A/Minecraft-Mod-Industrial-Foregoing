@@ -38,8 +38,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.RegisteredCondition;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.Holder;
@@ -47,8 +45,6 @@ import net.minecraft.world.item.Item;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import com.hrznstudio.titanium.api.transfer.IItemStorage;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -107,18 +103,14 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
-        List<ICondition> conditions = new ArrayList<>();
+        List<RecipeCondition> conditions = new ArrayList<>();
         if (recipe.output.isPresent())
-            conditions.add(new RegisteredCondition<>(ResourceKey.create(Registries.ITEM, BuiltInRegistries.ITEM.getKey(recipe.output.get().item().value()))));
-        recipeOutput.accept(key, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
+            conditions.add(RecipeCondition.registered(ResourceKey.create(Registries.ITEM, BuiltInRegistries.ITEM.getKey(recipe.output.get().item().value()))));
+        com.buuz135.industrial.platform.IFServices.PLATFORM.withConditions(recipeOutput, conditions.toArray(RecipeCondition[]::new)).accept(key, recipe, advancementHolder);
     }
 
     public static Identifier generateRL(String key) {
         return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "dissolution_chamber/" + key);
-    }
-
-    public boolean matches(ResourceHandler<ItemResource> handler, FluidTankComponent<?> tank) {
-        return matches(handler, tank);
     }
 
     public boolean matches(IItemStorage handler, FluidTankComponent tank) {

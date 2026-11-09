@@ -28,7 +28,6 @@ import com.buuz135.industrial.block.transportstorage.TransporterBlock;
 import com.buuz135.industrial.gui.transporter.ContainerTransporter;
 import com.buuz135.industrial.item.addon.ProcessingAddonItem;
 import com.buuz135.industrial.module.ModuleTransportStorage;
-import com.buuz135.industrial.proxy.client.model.TransporterModelData;
 import com.hrznstudio.titanium.annotation.Save;
 import com.hrznstudio.titanium.api.IFactory;
 import com.hrznstudio.titanium.api.augment.AugmentTypes;
@@ -59,7 +58,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.model.data.ModelData;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -143,7 +141,7 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
         if (!hasUpgrade(facing)) {
             transporterTypeMap.put(facing, factory.create(this, facing, TransporterTypeFactory.TransporterAction.EXTRACT));
             requestSync();
-            if (level.isClientSide()) this.getLevel().getModelDataManager().requestRefresh(this);
+            if (level.isClientSide()) com.buuz135.industrial.platform.IFServices.PLATFORM.requestModelDataRefresh(this);
         }
     }
 
@@ -161,7 +159,7 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
             transporterTypeMap.get(facing).onUpgradeRemoved();
             transporterTypeMap.remove(facing);
             requestSync();
-            if (level.isClientSide()) this.getLevel().getModelDataManager().requestRefresh(this);
+            if (level.isClientSide()) com.buuz135.industrial.platform.IFServices.PLATFORM.requestModelDataRefresh(this);
         }
         if (transporterTypeMap.isEmpty()) {
             this.level.setBlockAndUpdate(this.worldPosition, Blocks.AIR.defaultBlockState());
@@ -170,7 +168,7 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
 
     public void openGui(Player player, Direction facing) {
         if (player instanceof ServerPlayer) {
-            player.openMenu(this, packetBuffer -> {
+            com.hrznstudio.titanium.platform.Services.REGISTRY.openMenu((ServerPlayer) player, this, packetBuffer -> {
                 packetBuffer.writeBlockPos(worldPosition);
                 packetBuffer.writeEnum(facing);
             });
@@ -188,11 +186,6 @@ public class TransporterTile extends ActiveTile<TransporterTile> implements IBlo
         return Collections.emptyList();
     }
 
-    @Nonnull
-    @Override
-    public ModelData getModelData() {
-        return ModelData.builder().with(TransporterModelData.UPGRADE_PROPERTY, new TransporterModelData(new HashMap<>(transporterTypeMap))).build();
-    }
 
     public Map<Direction, TransporterType> getTransporterTypeMap() {
         return transporterTypeMap;

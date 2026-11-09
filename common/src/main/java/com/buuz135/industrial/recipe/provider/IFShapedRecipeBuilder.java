@@ -36,8 +36,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.RegisteredCondition;
+import com.buuz135.industrial.recipe.RecipeCondition;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,14 +48,14 @@ import java.util.List;
  */
 public class IFShapedRecipeBuilder {
     private final ShapedRecipeBuilder delegate;
-    private final List<ICondition> conditions = new ArrayList<>();
+    private final List<RecipeCondition> conditions = new ArrayList<>();
     private Identifier resourceLocation;
     private boolean criterion;
 
     public IFShapedRecipeBuilder(RecipeCategory category, ItemLike result, int count) {
         this.delegate = ShapedRecipeBuilder.shaped(IFIngredients.itemLookup(), category, result, count);
         this.resourceLocation = BuiltInRegistries.ITEM.getKey(result.asItem());
-        condition(new RegisteredCondition<>(ResourceKey.create(Registries.ITEM, resourceLocation)));
+        condition(RecipeCondition.registered(ResourceKey.create(Registries.ITEM, resourceLocation)));
     }
 
     public static IFShapedRecipeBuilder shapedRecipe(ItemLike result) {
@@ -100,12 +99,12 @@ public class IFShapedRecipeBuilder {
         return this;
     }
 
-    public IFShapedRecipeBuilder condition(ICondition condition) {
+    public IFShapedRecipeBuilder condition(RecipeCondition condition) {
         conditions.add(condition);
         return this;
     }
 
     public void save(RecipeOutput output) {
-        delegate.save(output.withConditions(conditions.toArray(ICondition[]::new)), ResourceKey.create(Registries.RECIPE, resourceLocation));
+        delegate.save(com.buuz135.industrial.platform.IFServices.PLATFORM.withConditions(output, conditions.toArray(RecipeCondition[]::new)), ResourceKey.create(Registries.RECIPE, resourceLocation));
     }
 }

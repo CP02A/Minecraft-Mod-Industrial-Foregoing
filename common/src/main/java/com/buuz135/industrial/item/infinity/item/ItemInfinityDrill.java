@@ -70,9 +70,9 @@ public class ItemInfinityDrill extends ItemInfinity {
         super("infinity_drill", group, new Properties().stacksTo(1), POWER_CONSUMPTION, FUEL_CONSUMPTION, false);
     }
 
-    @Override
+    // NeoForge IItemExtension; Fabric uses the enchantable item tags
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-        return Items.DIAMOND_PICKAXE.supportsEnchantment(new ItemStack(Items.DIAMOND_PICKAXE), enchantment) || Items.DIAMOND_SHOVEL.supportsEnchantment(new ItemStack(Items.DIAMOND_SHOVEL), enchantment);
+        return enchantment.value().isSupportedItem(new ItemStack(Items.DIAMOND_PICKAXE)) || enchantment.value().isSupportedItem(new ItemStack(Items.DIAMOND_SHOVEL));
     }
 
     @Override
@@ -96,8 +96,8 @@ public class ItemInfinityDrill extends ItemInfinity {
                         Block block = tempState.getBlock();
                         if (!tempState.is(BlockTags.MINEABLE_WITH_PICKAXE) && !tempState.is(BlockTags.MINEABLE_WITH_SHOVEL)) return;
                         if (tempState.getDestroySpeed(worldIn, blockPos) < 0) return;
-                        var xp = EnchantmentHelper.processBlockExperience(serverLevel, stack, block.getExpDrop(tempState, worldIn, blockPos, worldIn.getBlockEntity(blockPos), entityLiving, stack));
-                        if (block.onDestroyedByPlayer(tempState, worldIn, blockPos, (Player) entityLiving, stack, true, tempState.getFluidState())) {
+                        var xp = com.buuz135.industrial.platform.IFServices.PLATFORM.getBlockExperience(serverLevel, blockPos, tempState, stack, entityLiving);
+                        if (worldIn.removeBlock(blockPos, false)) {
 
                             block.destroy(worldIn, blockPos, tempState);
                             //block.harvestBlock(worldIn, (PlayerEntity) entityLiving, blockPos, tempState, null, stack);
@@ -115,7 +115,7 @@ public class ItemInfinityDrill extends ItemInfinity {
                                     totalDrops.add(itemStack);
                                 }
                             });
-                            block.popExperience((ServerLevel) worldIn, blockPos, xp);
+                            if (xp > 0) ExperienceOrb.award(serverLevel, net.minecraft.world.phys.Vec3.atCenterOf(blockPos), xp);
                             consumeFuel(stack);
                         }
                     }

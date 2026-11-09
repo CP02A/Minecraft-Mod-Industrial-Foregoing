@@ -42,7 +42,6 @@ import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import com.buuz135.industrial.utils.Reference;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 
 
 public class ModuleTransportStorage implements IModule {
@@ -67,9 +66,9 @@ public class ModuleTransportStorage implements IModule {
 
     @Override
     public void generateFeatures(DeferredRegistryHelper registryHelper) {
-        ContainerConveyor.TYPE = registryHelper.registerGeneric(Registries.MENU, "conveyor", () -> IMenuTypeExtension.create(ContainerConveyor::new));
+        ContainerConveyor.TYPE = registryHelper.registerGeneric(Registries.MENU, "conveyor", () -> com.hrznstudio.titanium.platform.Services.REGISTRY.createMenuType(ContainerConveyor::new));
         ConveyorUpgradeFactory.FACTORIES.forEach(conveyorUpgradeFactory -> registryHelper.registerGeneric(Registries.ITEM, "conveyor_" + conveyorUpgradeFactory.getName() + "_upgrade", () -> new ItemConveyorUpgrade(conveyorUpgradeFactory, TAB_TRANSPORT)));
-        ContainerTransporter.TYPE = registryHelper.registerGeneric(Registries.MENU, "transporter", () -> IMenuTypeExtension.create(ContainerTransporter::new));
+        ContainerTransporter.TYPE = registryHelper.registerGeneric(Registries.MENU, "transporter", () -> com.hrznstudio.titanium.platform.Services.REGISTRY.createMenuType(ContainerTransporter::new));
         TransporterTypeFactory.FACTORIES.forEach(transporterTypeFactory -> registryHelper.registerGeneric(Registries.ITEM, transporterTypeFactory.getName() + "_transporter_type", () -> new ItemTransporterType(transporterTypeFactory, TAB_TRANSPORT)));
         // 26.1: the conveyor/transporter upgrade models are registered as standalone models and the block models are wrapped
         // from ClientProxy#registerModBusEvents (see ConveyorBlockModel / TransporterBlockModel).

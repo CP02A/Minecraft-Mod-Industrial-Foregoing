@@ -44,7 +44,7 @@ public final class IFCompat {
     /** Replacement for {@code ItemStack#getCraftingRemainingItem()} (empty if none). */
     public static ItemStack craftingRemainder(ItemStack stack) {
         if (stack.isEmpty()) return ItemStack.EMPTY;
-        ItemStackTemplate template = stack.getItem().getCraftingRemainder(stack);
+        ItemStackTemplate template = stack.getItem().getCraftingRemainder();
         return template == null ? ItemStack.EMPTY : template.create();
     }
 

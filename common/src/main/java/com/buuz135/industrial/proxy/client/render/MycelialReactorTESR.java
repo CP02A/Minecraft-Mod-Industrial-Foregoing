@@ -107,9 +107,9 @@ public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorT
         buffer.addVertex(matrix, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(0, 1, 0);
     }
 
-    @Override
+    // NeoForge extension method
     public AABB getRenderBoundingBox(MycelialReactorTile blockEntity) {
-        return BlockEntityRenderer.super.getRenderBoundingBox(blockEntity).inflate(4);
+        return new AABB(blockEntity.getBlockPos()).inflate(4);
     }
 
     public static class MycelialReactorRenderState extends BlockEntityRenderState {

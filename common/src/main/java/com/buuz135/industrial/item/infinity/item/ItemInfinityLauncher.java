@@ -127,7 +127,7 @@ public class ItemInfinityLauncher extends ItemInfinity {
         return 72000 / 2;
     }
 
-    @Override
+    // NeoForge IItemExtension; Fabric uses the enchantable item tags
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.is(Enchantments.UNBREAKING);
     }
@@ -156,7 +156,7 @@ public class ItemInfinityLauncher extends ItemInfinity {
                     if (velo == 1.0F) {
                         abstractarrowentity.setCritArrow(true);
                     }
-                    if (EnchantmentHelper.getItemEnchantmentLevel(worldIn.registryAccess().holderOrThrow(Enchantments.FLAME), stack) > 0) {
+                    if (EnchantmentHelper.getItemEnchantmentLevel(worldIn.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.FLAME), stack) > 0) {
                         abstractarrowentity.setSharedFlagOnFire(true);
                     }
                     consumeFuel(stack);

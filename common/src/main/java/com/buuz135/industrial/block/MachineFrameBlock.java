@@ -61,7 +61,7 @@ public class MachineFrameBlock extends BasicBlock {
         }
 
         @Nullable
-        @Override
+        // NeoForge extension method
         public String getCreatorModId(net.minecraft.core.HolderLookup.Provider registries, ItemStack itemStack) {
             return Component.translatable("itemGroup.industrialforegoing_" + this.group.getIdentifier().getPath()).getString();
         }

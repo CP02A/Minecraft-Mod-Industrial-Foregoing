@@ -46,31 +46,28 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
-import net.neoforged.neoforge.common.conditions.NotCondition;
-import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import java.util.List;
 import java.util.Optional;
 
-public class LaserDrillOreRecipe extends DrillRecipe<SizedIngredient> {
+public class LaserDrillOreRecipe extends DrillRecipe<IFSizedIngredient> {
 
     public static final MapCodec<LaserDrillOreRecipe> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
-            SizedIngredient.NESTED_CODEC.fieldOf("output").forGetter(o -> o.output),
+            IFSizedIngredient.NESTED_CODEC.fieldOf("output").forGetter(o -> o.output),
             Ingredient.CODEC.fieldOf("catalyst").forGetter(o -> o.catalyst),
             EntityData.CODEC.optionalFieldOf("entity_data").forGetter(o -> o.entityData),
             LaserDrillRarity.CODEC.listOf().fieldOf("rarity").forGetter(o -> o.rarity)
     ).apply(in, LaserDrillOreRecipe::new));
 
-    public LaserDrillOreRecipe(SizedIngredient output, Ingredient catalyst, Optional<EntityData> entityData, List<LaserDrillRarity> rarity) {
+    public LaserDrillOreRecipe(IFSizedIngredient output, Ingredient catalyst, Optional<EntityData> entityData, List<LaserDrillRarity> rarity) {
         super(output, catalyst, entityData, rarity);
     }
 
-    public LaserDrillOreRecipe(SizedIngredient output, int color, Optional<EntityData> entityData, LaserDrillRarity... rarity) {
+    public LaserDrillOreRecipe(IFSizedIngredient output, int color, Optional<EntityData> entityData, LaserDrillRarity... rarity) {
         super(output, color, entityData, rarity);
     }
 
-    public LaserDrillOreRecipe(SizedIngredient output, int color, LaserDrillRarity... rarity) {
+    public LaserDrillOreRecipe(IFSizedIngredient output, int color, LaserDrillRarity... rarity) {
         super(output, color, Optional.empty(), rarity);
     }
 
@@ -209,7 +206,7 @@ public class LaserDrillOreRecipe extends DrillRecipe<SizedIngredient> {
     }
 
     public static void createItemRecipe(RecipeOutput recipeOutput, ItemLike itemLike, int color, LaserDrillRarity... rarity) {
-        var output = SizedIngredient.of(itemLike, 1);
+        var output = IFSizedIngredient.of(itemLike, 1);
         var recipe = new LaserDrillOreRecipe(output, color, rarity);
         var rl = generateRL(BuiltInRegistries.ITEM.getKey(itemLike.asItem()).getPath());
         var key = IFRecipeHelper.key(rl);
@@ -230,7 +227,7 @@ public class LaserDrillOreRecipe extends DrillRecipe<SizedIngredient> {
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
-        recipeOutput.accept(key, recipe, advancementHolder, new NotCondition(new TagEmptyCondition<>(tag)));
+        com.buuz135.industrial.platform.IFServices.PLATFORM.withConditions(recipeOutput, RecipeCondition.tagNotEmpty(tag)).accept(key, recipe, advancementHolder);
     }
 
     public static Identifier generateRL(String key) {

@@ -52,7 +52,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -245,7 +244,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
                             int enchantmentValue = map.getLevel(holder);
                             int j2 = enchantment1.getIntValue();
                             j2 = enchantmentValue == j2 ? j2 + 1 : Math.max(j2, enchantmentValue);
-                            boolean flag1 = inputFirst.supportsEnchantment(holder);
+                            boolean flag1 = com.buuz135.industrial.platform.IFServices.PLATFORM.supportsEnchantment(inputFirst, holder);
                             for (Holder<Enchantment> enchantment : map.keySet()) {
                                 if (!enchantment.equals(holder) && !Enchantment.areCompatible(holder, enchantment)) {
                                     flag1 = false;

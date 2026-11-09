@@ -45,7 +45,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import com.buuz135.industrial.utils.Tags;
 import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import org.jetbrains.annotations.NotNull;

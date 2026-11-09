@@ -96,7 +96,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import com.buuz135.industrial.utils.Tags;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
@@ -268,7 +267,7 @@ public class JEICustomPlugin implements IModPlugin {
                         new MachineProduceWrapper(ModuleAgricultureHusbandry.MOB_CRUSHER.getBlock(), new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), 1000)),
                         new MachineProduceWrapper(ModuleAgricultureHusbandry.SLAUGHTER_FACTORY.getBlock(), new TitaniumFluidStack(ModuleCore.MEAT.getSourceFluid().get(), 1000)),
                         new MachineProduceWrapper(ModuleAgricultureHusbandry.SLAUGHTER_FACTORY.getBlock(), new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 1000)),
-                        new MachineProduceWrapper(ModuleAgricultureHusbandry.ANIMAL_RANCHER.getBlock(), new TitaniumFluidStack(NeoForgeMod.MILK.get(), 1000)),
+                        new MachineProduceWrapper(ModuleAgricultureHusbandry.ANIMAL_RANCHER.getBlock(), new TitaniumFluidStack(com.buuz135.industrial.platform.IFServices.PLATFORM.getMilkFluid(), 1000)),
                         new MachineProduceWrapper(ModuleAgricultureHusbandry.SEWER.getBlock(), new TitaniumFluidStack(ModuleCore.SEWAGE.getSourceFluid().get(), 1000)),
                         new MachineProduceWrapper(ModuleAgricultureHusbandry.PLANT_GATHERER.getBlock(), new TitaniumFluidStack(ModuleCore.SLUDGE.getSourceFluid().get(), 1000)),
                         new MachineProduceWrapper(ModuleResourceProduction.WATER_CONDENSATOR.getBlock(), new TitaniumFluidStack(Fluids.WATER, 1000))

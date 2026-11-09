@@ -90,7 +90,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import com.buuz135.industrial.utils.Tags;
 import net.minecraft.util.TriState;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
@@ -261,7 +260,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
             String id = stack.get(IFAttachments.INFINITY_BACKPACK_ID.get());
             IndustrialForegoing.NETWORK.sendTo(new BackpackOpenedMessage(player.getInventory().getSelectedSlot(), PlayerInventoryFinder.MAIN), serverPlayer);
             sync(worldIn, id, serverPlayer);
-            serverPlayer.openMenu(this, buffer ->
+            com.hrznstudio.titanium.platform.Services.REGISTRY.openMenu(serverPlayer, this, buffer ->
                     LocatorFactory.writePacketBuffer(buffer, new HeldStackLocatorInstance(handIn == InteractionHand.MAIN_HAND)));
             return InteractionResult.SUCCESS.heldItemTransformedTo(player.getItemInHand(handIn));
         }
@@ -468,13 +467,13 @@ public class ItemInfinityBackpack extends ItemInfinity {
 
     @Override
     public boolean enoughFuel(ItemStack stack) {
-        int i = EnchantmentHelper.getItemEnchantmentLevel(IFAttachments.registryAccess().holderOrThrow(Enchantments.UNBREAKING), stack);
+        int i = EnchantmentHelper.getItemEnchantmentLevel(IFAttachments.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING), stack);
         return getFuelFromStack(stack) >= FUEL_CONSUMPTION * (1 / (i + 1));
     }
 
     @Override
     public void consumeFuel(ItemStack stack) {
-        int level = EnchantmentHelper.getItemEnchantmentLevel(IFAttachments.registryAccess().holderOrThrow(Enchantments.UNBREAKING), stack);
+        int level = EnchantmentHelper.getItemEnchantmentLevel(IFAttachments.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING), stack);
         if (getFuelFromStack(stack) >= FUEL_CONSUMPTION * (1 / (level + 1))) {
             var capability = TransferCompat.fluidItem(stack);
             if (capability != null) {
@@ -494,7 +493,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
     }
 
     @Override
-    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+    protected ItemAttributeModifiers createDefaultAttributeModifiers() {
         return ItemAttributeModifiers.EMPTY;
     }
 
@@ -640,7 +639,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
                         }
                     }
 
-                    SoundType soundtype = blockstate1.getSoundType(level, blockpos, context.getPlayer());
+                    SoundType soundtype = blockstate1.getSoundType();
                     level.playSound(player, blockpos, this.getPlaceSound(blockstate1, level, blockpos, context.getPlayer()), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F, soundtype.getPitch() * 0.8F);
                     level.gameEvent(GameEvent.BLOCK_PLACE, blockpos, GameEvent.Context.of(player, blockstate1));
                     itemstack.consume(1, player);
@@ -656,7 +655,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
     }
 
     protected SoundEvent getPlaceSound(BlockState p_state, Level world, BlockPos pos, Player entity) {
-        return p_state.getSoundType(world, pos, entity).getPlaceSound();
+        return p_state.getSoundType().getPlaceSound();
     }
 
     @Nullable

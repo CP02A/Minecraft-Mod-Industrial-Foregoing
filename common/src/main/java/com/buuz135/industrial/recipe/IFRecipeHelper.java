@@ -34,7 +34,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.List;
@@ -51,8 +50,8 @@ public final class IFRecipeHelper {
         return ResourceKey.create(Registries.RECIPE, id);
     }
 
-    public static SizedIngredient sized(TagKey<Item> tag, int count) {
-        return new SizedIngredient(IFIngredients.of(tag), count);
+    public static IFSizedIngredient sized(TagKey<Item> tag, int count) {
+        return new IFSizedIngredient(IFIngredients.of(tag), count);
     }
 
     /**
@@ -62,7 +61,7 @@ public final class IFRecipeHelper {
         return ingredient.items().map(ItemStack::new).toList();
     }
 
-    public static List<ItemStack> stacks(SizedIngredient ingredient) {
+    public static List<ItemStack> stacks(IFSizedIngredient ingredient) {
         return ingredient.ingredient().items().map(holder -> new ItemStack(holder, ingredient.count())).toList();
     }
 

@@ -114,7 +114,7 @@ public class PotionGeneratorType implements IMycelialGeneratorType {
                         PotionContents.createItemStack(Items.LINGERING_POTION, effect)
                 ))
                 .flatMap(Collection::stream)
-                .map(stack -> new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, stack))), new ArrayList<>(), calculate(stack).getLeft(), calculate(stack).getRight())).collect(Collectors.toList());
+                .map(stack -> new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(com.buuz135.industrial.platform.IFServices.PLATFORM.componentIngredient(stack))), new ArrayList<>(), calculate(stack).getLeft(), calculate(stack).getRight())).collect(Collectors.toList());
     }
 
     private Pair<Integer, Integer> calculate(ItemStack stack) {

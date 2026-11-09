@@ -75,8 +75,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import org.apache.commons.lang3.tuple.Pair;
@@ -139,6 +137,17 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
         builder.set(IFAttachments.INFINITY_ITEM_SPECIAL.get(), false);
         builder.set(IFAttachments.INFINITY_ITEM_SELECTED_TIER.get(), InfinityTier.getTierBraquet(0).getLeft());
         builder.set(IFAttachments.INFINITY_ITEM_CAN_CHARGE.get(), true);
+        builder.set(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, createDefaultAttributeModifiers());
+    }
+
+    /**
+     * Attribute modifiers of a new stack, stored as its default {@code ATTRIBUTE_MODIFIERS} component.
+     */
+    protected ItemAttributeModifiers createDefaultAttributeModifiers() {
+        return ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_damage"), 3, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.ANY)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_speed"), -2.5D, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.ANY)
+                .build();
     }
 
     @Override
@@ -160,12 +169,12 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
         return ItemUseAnimation.BOW;
     }
 
-    @Override
+    // NeoForge IItemExtension
     public boolean onEntitySwing(ItemStack stack, LivingEntity entity, net.minecraft.world.InteractionHand hand) {
         return true;
     }
 
-    @Override
+    // NeoForge IItemExtension
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return slotChanged && !oldStack.equals(newStack);
     }
@@ -183,7 +192,7 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
     @Override
     public int getBarWidth(ItemStack stack) {
         Supplier<Supplier<Boolean>> checker = () -> () -> false;
-        if (FMLEnvironment.getDist().isClient()) checker = () -> () -> net.minecraft.client.Minecraft.getInstance().hasShiftDown();
+        if (com.hrznstudio.titanium.platform.Services.PLATFORM.isPhysicalClient()) checker = () -> () -> net.minecraft.client.Minecraft.getInstance().hasShiftDown();
         if (!checker.get().get()) { //hasShiftDown
             int fuel = getFuelFromStack(stack);
             return (int) Math.round(fuel * 13D / 1_000_000D);
@@ -196,7 +205,7 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
     @Override
     public int getBarColor(ItemStack p_150901_) {
         Supplier<Supplier<Boolean>> checker = () -> () -> false;
-        if (FMLEnvironment.getDist().isClient()) checker = () -> () -> net.minecraft.client.Minecraft.getInstance().hasShiftDown();
+        if (com.hrznstudio.titanium.platform.Services.PLATFORM.isPhysicalClient()) checker = () -> () -> net.minecraft.client.Minecraft.getInstance().hasShiftDown();
         return !checker.get().get() ? 0xcb00ff /*Purple*/ : 0x00d0ff /*Cyan*/;
     }
 
@@ -231,12 +240,12 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
     }
 
     public boolean enoughFuel(ItemStack stack) {
-        int level = EnchantmentHelper.getItemEnchantmentLevel(IFAttachments.registryAccess().holderOrThrow(Enchantments.UNBREAKING), stack);
+        int level = EnchantmentHelper.getItemEnchantmentLevel(IFAttachments.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING), stack);
         return getFuelFromStack(stack) >= biofuelConsumption * (1D / (level + 1)) || getPowerFromStack(stack) >= powerConsumption * (1D / (level + 1));
     }
 
     public void consumeFuel(ItemStack stack) {
-        int level = EnchantmentHelper.getItemEnchantmentLevel(IFAttachments.registryAccess().holderOrThrow(Enchantments.UNBREAKING), stack);
+        int level = EnchantmentHelper.getItemEnchantmentLevel(IFAttachments.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING), stack);
         if (getFuelFromStack(stack) >= biofuelConsumption * (1D / (level + 1))) {
             var capability = TransferCompat.fluidItem(stack);
             if (capability != null) {
@@ -297,14 +306,6 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
     }
 
     @Override
-    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-        var attributes = super.getDefaultAttributeModifiers(stack);
-        attributes = attributes.withModifierAdded(Attributes.ATTACK_DAMAGE, new AttributeModifier(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_damage"), 3, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.ANY);
-        attributes = attributes.withModifierAdded(Attributes.ATTACK_SPEED, new AttributeModifier(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "base_attack_speed"), -2.5D, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.ANY);
-        return attributes;
-    }
-
-    @Override
     public Component getDisplayName() {
         return Component.translatable(getDescriptionId()).withStyle(ChatFormatting.DARK_GRAY);
     }
@@ -325,7 +326,7 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
         if (player.isCrouching()) {
             if (player instanceof ServerPlayer) {
                 IndustrialForegoing.NETWORK.sendTo(new BackpackOpenedMessage(player.getInventory().getSelectedSlot(), PlayerInventoryFinder.MAIN), ((ServerPlayer) player));
-                player.openMenu(this, buffer ->
+                com.hrznstudio.titanium.platform.Services.REGISTRY.openMenu((ServerPlayer) player, this, buffer ->
                         LocatorFactory.writePacketBuffer(buffer, new HeldStackLocatorInstance(handIn == InteractionHand.MAIN_HAND)));
             }
             return InteractionResult.SUCCESS.heldItemTransformedTo(player.getItemInHand(handIn));

@@ -149,7 +149,7 @@ public class MycelialGeneratorTile extends IndustrialGeneratorTile<MycelialGener
     protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
         super.saveAdditional(output);
         for (int i = 0; i < this.inputs.length; i++) {
-            if (this.inputs[i] instanceof net.neoforged.neoforge.common.util.ValueIOSerializable serializable) {
+            if (this.inputs[i] instanceof com.hrznstudio.titanium.util.IValueIOSerializable serializable) {
                 serializable.serialize(output.child("input_" + i));
             }
         }
@@ -158,7 +158,7 @@ public class MycelialGeneratorTile extends IndustrialGeneratorTile<MycelialGener
     @Override
     protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
         for (int i = 0; i < this.inputs.length; i++) {
-            if (this.inputs[i] instanceof net.neoforged.neoforge.common.util.ValueIOSerializable serializable) {
+            if (this.inputs[i] instanceof com.hrznstudio.titanium.util.IValueIOSerializable serializable) {
                 serializable.deserialize(input.childOrEmpty("input_" + i));
             }
         }

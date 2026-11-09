@@ -36,9 +36,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.NotCondition;
-import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,11 +78,11 @@ public class CrusherRecipe implements Recipe<CraftingInput> {
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
-        List<ICondition> conditions = new ArrayList<>();
+        List<RecipeCondition> conditions = new ArrayList<>();
         if (recipe.isTag != null) {
-            conditions.add(new NotCondition(new TagEmptyCondition<>(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, recipe.isTag))));
+            conditions.add(RecipeCondition.tagNotEmpty(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, recipe.isTag)));
         }
-        recipeOutput.accept(key, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
+        com.buuz135.industrial.platform.IFServices.PLATFORM.withConditions(recipeOutput, conditions.toArray(RecipeCondition[]::new)).accept(key, recipe, advancementHolder);
     }
 
     public static Identifier generateRL(String key) {

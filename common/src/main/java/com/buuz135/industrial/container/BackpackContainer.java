@@ -46,7 +46,7 @@ public class BackpackContainer extends BasicAddonContainer {
         this.instance = locatorInstance;
         if (this.instance instanceof InventoryStackLocatorInstance stackLocatorInstance) {
             for (Slot slot : this.slots) {
-                if (slot.getSlotIndex() == stackLocatorInstance.getInventorySlot() && slot instanceof DisableableSlot) {
+                if (slot.getContainerSlot() == stackLocatorInstance.getInventorySlot() && slot instanceof DisableableSlot) {
                     ItemStack dd = slot.getItem();
                     ((DisableableSlot) slot).setIsDisabled(() -> true);
                 }

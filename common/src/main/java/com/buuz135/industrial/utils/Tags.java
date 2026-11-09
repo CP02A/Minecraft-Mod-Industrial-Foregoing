@@ -67,6 +67,13 @@ public final class Tags {
         public static final TagKey<Item> STORAGE_BLOCKS_COAL = tag("storage_blocks/coal");
         public static final TagKey<Item> STORAGE_BLOCKS_REDSTONE = tag("storage_blocks/redstone");
 
+        /**
+         * @return the {@code c:dyes/<color>} tag of the dye color
+         */
+        public static TagKey<Item> dye(net.minecraft.world.item.DyeColor color) {
+            return tag("dyes/" + color.getSerializedName());
+        }
+
         private static TagKey<Item> tag(String path) {
             return TagKey.create(Registries.ITEM, c(path));
         }

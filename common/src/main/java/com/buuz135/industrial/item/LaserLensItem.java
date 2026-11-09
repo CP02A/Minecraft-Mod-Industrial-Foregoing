@@ -54,7 +54,7 @@ public class LaserLensItem extends IFCustomItem {
                 IFIngredients.of(Tags.Items.GLASS_PANES),
                 IFIngredients.of(Tags.Items.GLASS_PANES),
                 IFIngredients.of(Tags.Items.GLASS_PANES),
-                IFIngredients.of(color.getTag())
+                IFIngredients.of(Tags.Items.dye(color))
         ), new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 250), 100, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
     }
