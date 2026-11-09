@@ -43,7 +43,8 @@ import java.util.List;
 public final class IFClientHooks {
 
     public static final KeyMapping.Category KEY_CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "category"));
-    public static final KeyMapping OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", -1, KEY_CATEGORY);
+    // Unbound by default. 26.x uses InputConstants.UNKNOWN (key 0) for unbound keys; -1 crashes KeyMapping#setAll.
+    public static final KeyMapping OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue(), KEY_CATEGORY);
 
     private IFClientHooks() {
     }

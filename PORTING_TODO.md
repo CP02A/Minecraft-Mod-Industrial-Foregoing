@@ -11,7 +11,10 @@ Branch: `26.3`. Goal (from the user): update the mod to Minecraft 26.3, then mak
   `:neoforge:runData` regenerates `common/src/generated` byte-identical to step 1 (733 files, 0 written);
   `:neoforge:runGameTestServer` passes with no IF warnings; `:neoforge:runClient` loads all resources with no new IF
   warnings (only the old `block/catears` missing texture reference).
-  Gameplay in a world is still **not** tested.
+  A client also joined a world and ran for a few minutes without errors; that run found two crashes, both fixed: the
+  backpack key used `-1` as "unbound" (26.x uses `InputConstants.UNKNOWN`, key 0), and Titanium's
+  `PlayerInventoryFinder` used `Player#getSlot` (fixed in `../Minecraft-Mod-Titanium`, **not committed there yet**).
+  Machines and tools are still **not** tested in game.
 - **Step 3 (Fabric) — not started.** This is next.
 
 Titanium 26.3 comes from `../Minecraft-Mod-Titanium` (branch `26.3`, multiloader) via `./gradlew publishToMavenLocal`
