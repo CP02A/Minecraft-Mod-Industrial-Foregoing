@@ -206,15 +206,15 @@ public class ItemInfinityLauncher extends ItemInfinity {
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, "infinity_launcher", new DissolutionChamberRecipe(
                 List.of(
-                        IFIngredients.of(new ItemStack(Items.DIAMOND_BLOCK)),
-                        IFIngredients.of(new ItemStack(Items.BOW)),
-                        IFIngredients.of(new ItemStack(Items.DIAMOND_BLOCK)),
-                        IFIngredients.of(new ItemStack(ModuleTool.MOB_IMPRISONMENT_TOOL.get())),
-                        IFIngredients.of(new ItemStack(ModuleCore.RANGE_ADDONS[11].get())),
+                        IFIngredients.of(Items.DIAMOND_BLOCK),
+                        IFIngredients.of(Items.BOW),
+                        IFIngredients.of(Items.DIAMOND_BLOCK),
+                        IFIngredients.of(ModuleTool.MOB_IMPRISONMENT_TOOL.get()),
+                        IFIngredients.of(ModuleCore.RANGE_ADDONS[11].get()),
                         IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                         IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                         IFIngredients.of(IndustrialTags.Items.GEAR_GOLD)
-                ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new ItemStack(this)), Optional.empty()));
+                ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
     }
 
     public enum PlungerAction implements StringRepresentable {

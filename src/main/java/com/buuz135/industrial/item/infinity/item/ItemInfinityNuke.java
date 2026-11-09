@@ -76,14 +76,14 @@ public class ItemInfinityNuke extends ItemInfinity {
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, "infinity_nuke", new DissolutionChamberRecipe(List.of(
-                IFIngredients.of(new ItemStack(Items.TNT)),
-                IFIngredients.of(new ItemStack(Items.TNT)),
-                IFIngredients.of(new ItemStack(Items.TNT)),
-                IFIngredients.of(new ItemStack(Items.TNT)),
-                IFIngredients.of(new ItemStack(ModuleCore.RANGE_ADDONS[11].get())),
-                IFIngredients.of(new ItemStack(Items.DIAMOND_BLOCK)),
-                IFIngredients.of(new ItemStack(Items.NETHER_STAR)),
-                IFIngredients.of(new ItemStack(Items.NETHER_STAR))
-        ), new FluidStack(ModuleCore.ETHER.getSourceFluid().get(), 2000), 400, Optional.of(new ItemStack(this)), Optional.empty()));
+                IFIngredients.of(Items.TNT),
+                IFIngredients.of(Items.TNT),
+                IFIngredients.of(Items.TNT),
+                IFIngredients.of(Items.TNT),
+                IFIngredients.of(ModuleCore.RANGE_ADDONS[11].get()),
+                IFIngredients.of(Items.DIAMOND_BLOCK),
+                IFIngredients.of(Items.NETHER_STAR),
+                IFIngredients.of(Items.NETHER_STAR)
+        ), new FluidStack(ModuleCore.ETHER.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
     }
 }

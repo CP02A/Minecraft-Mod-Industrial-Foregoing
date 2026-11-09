@@ -121,7 +121,7 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
 
     @Override
     public boolean canIncrease() {
-        return currentRecipe != null && ItemHandlerHelper.insertItem(IItemHandler.of(output), currentRecipe.output.orElse(ItemStack.EMPTY).copy(), true).isEmpty() && (currentRecipe.outputFluid.isEmpty() || TransferCompat.fillForced(outputFluid, currentRecipe.outputFluid.orElse(FluidStack.EMPTY).copy(), IFluidHandler.FluidAction.SIMULATE) == currentRecipe.outputFluid.orElse(FluidStack.EMPTY).getAmount());
+        return currentRecipe != null && ItemHandlerHelper.insertItem(IItemHandler.of(output), currentRecipe.getOutputStack(), true).isEmpty() && (currentRecipe.getOutputFluid().isEmpty() || TransferCompat.fillForced(outputFluid, currentRecipe.getOutputFluid().orElse(FluidStack.EMPTY).copy(), IFluidHandler.FluidAction.SIMULATE) == currentRecipe.getOutputFluid().orElse(FluidStack.EMPTY).getAmount());
     }
 
     @Override
@@ -136,9 +136,9 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
                     for (int i = 0; i < input.getInventory().getSlots(); i++) {
                         IFCompat.shrinkSlot(input.getInventory(), i, 1);
                     }
-                    if (dissolutionChamberRecipe.outputFluid.isPresent() && !dissolutionChamberRecipe.outputFluid.get().isEmpty())
-                        TransferCompat.fillForced(outputFluid, dissolutionChamberRecipe.outputFluid.get().copy(), IFluidHandler.FluidAction.EXECUTE);
-                    ItemStack outputStack = dissolutionChamberRecipe.output.get().copy();
+                    if (dissolutionChamberRecipe.getOutputFluid().isPresent() && !dissolutionChamberRecipe.getOutputFluid().get().isEmpty())
+                        TransferCompat.fillForced(outputFluid, dissolutionChamberRecipe.getOutputFluid().get().copy(), IFluidHandler.FluidAction.EXECUTE);
+                    ItemStack outputStack = dissolutionChamberRecipe.getOutputStack();
                     // TODO(26.1 port): Item#onCraftedBy now requires a Player; machine crafting has none, so the hook is skipped.
                     ItemHandlerHelper.insertItem(IItemHandler.of(output), outputStack, false);
                     checkForRecipe();

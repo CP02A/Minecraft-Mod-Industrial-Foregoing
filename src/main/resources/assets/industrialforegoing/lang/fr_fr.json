@@ -6,6 +6,7 @@
   "itemGroup.industrialforegoing_ag_hus": "Industrial Foregoing : Agriculture et élevage",
   "itemGroup.industrialforegoing_resource_production": "Industrial Foregoing : Production de ressources",
   "itemGroup.industrialforegoing_misc": "Industrial Foregoing : Divers",
+  "key.category.industrialforegoing.category": "Industrial Foregoing",
   "key.industrialforegoing.category": "Industrial Foregoing",
   "key.industrialforegoing.backpack.desc": "Ouvrir le sac à dos Infinity",
   "text.industrialforegoing.display.burning": "Temps de combustion :",

@@ -72,15 +72,63 @@ public class IndustrialModelProvider extends ModelProvider {
         //    }
         //}
 
-        // TODO(26.1 port): items that used ItemColor handlers / ItemProperties / a BEWLR in 1.21 (mob imprisonment tool,
-        //  infinity tools tinted by tier, raw/fermented ore meat buckets tinted by fluid, infinity launcher "cooldown"
-        //  property, hydroponic simulation processor ISTER) need tint sources / select properties / special models in
-        //  their item definitions once the client side registers the matching ItemTintSource / property /
-        //  SpecialModelRenderer types. They get a plain definition here for now.
+        // Items whose 1.21 ItemColor handlers / ItemProperties overrides / BEWLR became data-driven in 26.1
+        // (tint sources, conditional properties and the item model type are registered in IFItemModelHooks).
+        java.util.Map<Item, net.minecraft.client.renderer.item.ItemModel.Unbaked> special = new java.util.HashMap<>();
+        var white = ItemModelUtils.constantTint(-1);
+        special.put(com.buuz135.industrial.module.ModuleTool.MOB_IMPRISONMENT_TOOL.get(), ItemModelUtils.tintedModel(itemModel("mob_imprisonment_tool"),
+                white,
+                new com.buuz135.industrial.proxy.client.IFItemModelHooks.MobImprisonmentTint(1),
+                new com.buuz135.industrial.proxy.client.IFItemModelHooks.MobImprisonmentTint(2),
+                new com.buuz135.industrial.proxy.client.IFItemModelHooks.MobImprisonmentTint(3)));
+        for (var infinity : List.of(com.buuz135.industrial.module.ModuleTool.INFINITY_BACKPACK, com.buuz135.industrial.module.ModuleTool.INFINITY_NUKE,
+                com.buuz135.industrial.module.ModuleTool.INFINITY_TRIDENT, com.buuz135.industrial.module.ModuleTool.INFINITY_HAMMER,
+                com.buuz135.industrial.module.ModuleTool.INFINITY_SAW, com.buuz135.industrial.module.ModuleTool.INFINITY_DRILL)) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(infinity.get());
+            special.put(infinity.get(), ItemModelUtils.tintedModel(itemModel(id.getPath()), new com.buuz135.industrial.proxy.client.IFItemModelHooks.InfinityTierTint()));
+        }
+        // Launcher: old "cooldown" override (1 = on cooldown -> empty, 2 = ready -> full), tier tinted.
+        var tier = new com.buuz135.industrial.proxy.client.IFItemModelHooks.InfinityTierTint();
+        special.put(com.buuz135.industrial.module.ModuleTool.INFINITY_LAUNCHER.get(), ItemModelUtils.conditional(
+                new com.buuz135.industrial.proxy.client.IFItemModelHooks.LauncherReady(),
+                ItemModelUtils.tintedModel(itemModel("infinity_launcher_full"), tier),
+                ItemModelUtils.tintedModel(itemModel("infinity_launcher_empty"), tier)));
+        // Settings copier: old "stored" override.
+        special.put(com.buuz135.industrial.module.ModuleCore.MACHINE_SETTINGS_COPIER.get(), ItemModelUtils.conditional(
+                new com.buuz135.industrial.proxy.client.IFItemModelHooks.SettingsStored(),
+                ItemModelUtils.plainModel(itemModel("machine_settings_copier_stored")),
+                ItemModelUtils.plainModel(itemModel("machine_settings_copier_empty"))));
+        // Buckets: NeoForge's fluid_container item model (replaces the removed neoforge:fluid_container block-model loader).
+        // TODO(26.1 port): ore meat buckets were tinted per stack (ore type); the dynamic model only uses the fluid's tint.
+        java.util.Map<Item, net.minecraft.world.level.material.Fluid> buckets = new java.util.LinkedHashMap<>();
+        for (var instance : com.hrznstudio.titanium.fluid.TitaniumFluidInstance.getInstances()) {
+            if (BuiltInRegistries.ITEM.getKey(instance.getBucketFluid().get()).getNamespace().equals(Reference.MOD_ID)) {
+                buckets.put(instance.getBucketFluid().get(), instance.getSourceFluid().get());
+            }
+        }
+        for (var ore : List.of(com.buuz135.industrial.module.ModuleCore.RAW_ORE_MEAT, com.buuz135.industrial.module.ModuleCore.FERMENTED_ORE_MEAT)) {
+            buckets.put(ore.getBucketFluid(), ore.getSourceFluid());
+        }
+        buckets.forEach((bucket, fluid) -> special.put(bucket, new net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel.Unbaked(
+                new net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel.Textures(
+                        java.util.Optional.empty(),
+                        java.util.Optional.of(new net.minecraft.client.resources.model.sprite.Material(Identifier.withDefaultNamespace("item/bucket"))),
+                        java.util.Optional.of(new net.minecraft.client.resources.model.sprite.Material(Identifier.fromNamespaceAndPath("neoforge", "item/mask/bucket_fluid"))),
+                        java.util.Optional.empty()),
+                fluid, false, true, true)));
+        // Hydroponic simulation processor: custom item model type (replaces the 1.21 BEWLR).
+        special.put(com.buuz135.industrial.module.ModuleAgricultureHusbandry.HYDROPONIC_SIMULATION_PROCESSOR.get(),
+                new com.buuz135.industrial.proxy.client.render.item.HydroponicSimProcessorISTER.Unbaked());
+
         knownItems().forEach(holder -> {
             Identifier id = holder.key().identifier();
-            itemModels.itemModelOutput.accept(holder.value(), ItemModelUtils.plainModel(Identifier.fromNamespaceAndPath(id.getNamespace(), "item/" + id.getPath())));
+            var model = special.get(holder.value());
+            itemModels.itemModelOutput.accept(holder.value(), model != null ? model : ItemModelUtils.plainModel(Identifier.fromNamespaceAndPath(id.getNamespace(), "item/" + id.getPath())));
         });
+    }
+
+    private static Identifier itemModel(String path) {
+        return Identifier.fromNamespaceAndPath(Reference.MOD_ID, "item/" + path);
     }
 
     private static Stream<Holder.Reference<Item>> knownItems() {

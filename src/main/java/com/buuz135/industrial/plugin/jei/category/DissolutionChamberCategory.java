@@ -115,11 +115,11 @@ public class DissolutionChamberCategory implements IRecipeCategory<DissolutionCh
                 .addIngredients(NeoForgeTypes.FLUID_STACK, com.buuz135.industrial.recipe.IFRecipeHelper.fluids(recipe.inputFluid));
         }
         if (!recipe.output.isEmpty()) {
-            ItemStack stack = recipe.output.get();
+            ItemStack stack = recipe.getOutputStack();
             builder.addSlot(RecipeIngredientRole.OUTPUT, 119, 16).addIngredient(VanillaTypes.ITEM_STACK, stack);
         }
-        if (recipe.outputFluid != null && !recipe.outputFluid.isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 139 + 3, 14 + 3).setFluidRenderer(1000, false, 12, 50).setOverlay(bigTank, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.outputFluid.get());
+        if (recipe.getOutputFluid() != null && !recipe.getOutputFluid().isEmpty()) {
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 139 + 3, 14 + 3).setFluidRenderer(1000, false, 12, 50).setOverlay(bigTank, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutputFluid().get());
         }
     }
 

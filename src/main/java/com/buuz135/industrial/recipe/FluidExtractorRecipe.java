@@ -48,35 +48,44 @@ public class FluidExtractorRecipe implements Recipe<CraftingInput> {
             Ingredient.CODEC.fieldOf("input").forGetter(o -> o.input),
             BlockState.CODEC.fieldOf("result").forGetter(o -> o.result),
             Codec.FLOAT.fieldOf("breakChance").forGetter(o -> o.breakChance),
-            FluidStack.CODEC.fieldOf("output").forGetter(o -> o.output),
+            net.neoforged.neoforge.fluids.FluidStackTemplate.CODEC.fieldOf("output").forGetter(o -> o.outputTemplate),
             Codec.BOOL.fieldOf("defaultRecipe").forGetter(o -> o.defaultRecipe)
     ).apply(in, FluidExtractorRecipe::new));
 
     public Ingredient input;
     public BlockState result;
     public float breakChance;
-    public FluidStack output;
+    /** 26.1: fluid stacks can't be built while recipes load (components unbound); stored as a template. */
+    private net.neoforged.neoforge.fluids.FluidStackTemplate outputTemplate;
     public boolean defaultRecipe;
 
-    public FluidExtractorRecipe(Ingredient input, BlockState result, float breakChance, FluidStack output, boolean defaultRecipe) {
+    public FluidExtractorRecipe(Ingredient input, BlockState result, float breakChance, net.neoforged.neoforge.fluids.FluidStackTemplate output, boolean defaultRecipe) {
         this.input = input;
         this.result = result;
         this.breakChance = breakChance;
-        this.output = output;
+        this.outputTemplate = output;
         this.defaultRecipe = defaultRecipe;
+    }
+
+    public FluidExtractorRecipe(Ingredient input, BlockState result, float breakChance, FluidStack output, boolean defaultRecipe) {
+        this(input, result, breakChance, net.neoforged.neoforge.fluids.FluidStackTemplate.fromNonEmptyStack(output), defaultRecipe);
+    }
+
+    public FluidStack getOutput() {
+        return outputTemplate.create();
     }
     public FluidExtractorRecipe() {
     }
 
     public static void init(RecipeOutput output) {
-        createRecipe(output, "acacia", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.ACACIA_LOG)), Blocks.STRIPPED_ACACIA_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
-        createRecipe(output, "mangrove", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.MANGROVE_LOG)), Blocks.STRIPPED_MANGROVE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
-        createRecipe(output, "dark_oak", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.DARK_OAK_LOG)), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
-        createRecipe(output, "cherry", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.CHERRY_LOG)), Blocks.STRIPPED_CHERRY_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
-        createRecipe(output, "oak", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.OAK_LOG)), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "spruce", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.SPRUCE_LOG)), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "birch", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.BIRCH_LOG)), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "jungle", new FluidExtractorRecipe(IFIngredients.of(new ItemStack(Blocks.JUNGLE_LOG)), Blocks.STRIPPED_JUNGLE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "acacia", new FluidExtractorRecipe(IFIngredients.of(Blocks.ACACIA_LOG), Blocks.STRIPPED_ACACIA_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
+        createRecipe(output, "mangrove", new FluidExtractorRecipe(IFIngredients.of(Blocks.MANGROVE_LOG), Blocks.STRIPPED_MANGROVE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
+        createRecipe(output, "dark_oak", new FluidExtractorRecipe(IFIngredients.of(Blocks.DARK_OAK_LOG), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
+        createRecipe(output, "cherry", new FluidExtractorRecipe(IFIngredients.of(Blocks.CHERRY_LOG), Blocks.STRIPPED_CHERRY_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
+        createRecipe(output, "oak", new FluidExtractorRecipe(IFIngredients.of(Blocks.OAK_LOG), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "spruce", new FluidExtractorRecipe(IFIngredients.of(Blocks.SPRUCE_LOG), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "birch", new FluidExtractorRecipe(IFIngredients.of(Blocks.BIRCH_LOG), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "jungle", new FluidExtractorRecipe(IFIngredients.of(Blocks.JUNGLE_LOG), Blocks.STRIPPED_JUNGLE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
         createRecipe(output, "default", new FluidExtractorRecipe(IFIngredients.of(ItemTags.LOGS), Blocks.AIR.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1), true));
     }
 
@@ -95,7 +104,7 @@ public class FluidExtractorRecipe implements Recipe<CraftingInput> {
     }
 
     public boolean outputsLatex() {
-        return output.getFluid().isSame(ModuleCore.LATEX.getSourceFluid().get());
+        return outputTemplate.typeHolder().value().isSame(ModuleCore.LATEX.getSourceFluid().get());
     }
 
     public boolean matches(Level world, BlockPos pos) {
@@ -125,6 +134,13 @@ public class FluidExtractorRecipe implements Recipe<CraftingInput> {
     @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public boolean isSpecial() {
+        // Machine recipe, never placed in the recipe book. Without this, 26.1's RecipeManager drops recipes whose
+        // placementInfo() is NOT_PLACEABLE ("can't be placed due to empty ingredients").
+        return true;
     }
 
     @Override

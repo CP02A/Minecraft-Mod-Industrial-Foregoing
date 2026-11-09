@@ -6,6 +6,7 @@
   "itemGroup.industrialforegoing_ag_hus": "Industrial Foregoing: Landwirtschaft",
   "itemGroup.industrialforegoing_resource_production": "Industrial Foregoing: Rohstoffproduktion",
   "itemGroup.industrialforegoing_misc": "Industrial Foregoing: Verschiedenes",
+  "key.category.industrialforegoing.category": "Industrial Foregoing",
   "key.industrialforegoing.category": "Industrial Foregoing",
   "key.industrialforegoing.backpack.desc": "Infinity Rucksack öffnen",
   "text.industrialforegoing.display.burning": "Brenndauer:",

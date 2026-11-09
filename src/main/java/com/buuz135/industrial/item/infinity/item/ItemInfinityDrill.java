@@ -132,15 +132,15 @@ public class ItemInfinityDrill extends ItemInfinity {
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, "infinity_drill", new DissolutionChamberRecipe(List.of(
-                IFIngredients.of(new ItemStack(Items.DIAMOND_BLOCK)),
-                IFIngredients.of(new ItemStack(Items.DIAMOND_SHOVEL)),
-                IFIngredients.of(new ItemStack(Items.DIAMOND_BLOCK)),
-                IFIngredients.of(new ItemStack(Items.DIAMOND_BLOCK)),
-                IFIngredients.of(new ItemStack(ModuleCore.RANGE_ADDONS[11].get())),
+                IFIngredients.of(Items.DIAMOND_BLOCK),
+                IFIngredients.of(Items.DIAMOND_SHOVEL),
+                IFIngredients.of(Items.DIAMOND_BLOCK),
+                IFIngredients.of(Items.DIAMOND_BLOCK),
+                IFIngredients.of(ModuleCore.RANGE_ADDONS[11].get()),
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD)
-        ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new ItemStack(this)), Optional.empty()));
+        ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
     }
 

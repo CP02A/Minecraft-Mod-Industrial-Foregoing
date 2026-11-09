@@ -86,15 +86,15 @@ public class RangeAddonItem extends AddonItem implements ISpecialCreativeTabItem
     @Override
     public void registerRecipe(RecipeOutput consumer) {
         DissolutionChamberRecipe.createRecipe(consumer, "range_addon_tier_" + tier, new DissolutionChamberRecipe(List.of(
-                IFIngredients.of(new ItemStack(Items.REDSTONE)),
-                IFIngredients.of(new ItemStack(Items.REDSTONE)),
-                IFIngredients.of(new ItemStack(Items.GLASS_PANE)),
-                IFIngredients.of(new ItemStack(Items.GLASS_PANE)),
-                IFIngredients.of(new ItemStack(MATERIALS[tier])),
-                IFIngredients.of(new ItemStack(MATERIALS[tier])),
-                IFIngredients.of(new ItemStack(MATERIALS[tier])),
-                IFIngredients.of(new ItemStack(MATERIALS[tier]))
-        ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new ItemStack(this)), Optional.empty()));
+                IFIngredients.of(Items.REDSTONE),
+                IFIngredients.of(Items.REDSTONE),
+                IFIngredients.of(Items.GLASS_PANE),
+                IFIngredients.of(Items.GLASS_PANE),
+                IFIngredients.of(MATERIALS[tier]),
+                IFIngredients.of(MATERIALS[tier]),
+                IFIngredients.of(MATERIALS[tier]),
+                IFIngredients.of(MATERIALS[tier])
+        ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
     }
 

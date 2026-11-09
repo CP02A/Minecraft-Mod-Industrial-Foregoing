@@ -91,12 +91,12 @@ public class IndustrialRecipeProvider extends RecipeProvider.Runner {
     @Override
     protected void buildRecipes() {
         IFIngredients.setItemLookup(this.items);
-        // 26.1: item default components are bound when server resources load, which never happens in datagen.
-        // IF's recipe definitions create ItemStacks, so bind them here from the datagen registries.
-        if (!net.minecraft.world.item.Items.STONE.builtInRegistryHolder().areComponentsBound()) {
-            net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(this.registries)
-                    .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
-        }
+        // 26.1: holder components are only bound when server resources load, which never happens during datagen.
+        // IF's recipe definitions create FluidStacks; fluids carry no default components, so bind an empty map here
+        // (datagen process only) so FluidStack construction works and serializes exactly as id + amount.
+        net.minecraft.core.registries.BuiltInRegistries.FLUID.listElements()
+                .filter(holder -> !holder.areComponentsBound())
+                .forEach(holder -> holder.bindComponents(net.minecraft.core.component.DataComponentMap.EMPTY));
         RecipeOutput consumer = this.output;
         this.blocks.get().stream().filter(block -> block instanceof BasicBlock).map(block -> (BasicBlock) block).forEach(blockBase -> blockBase.registerRecipe(consumer));
         IFShapedRecipeBuilder.shapedRecipe(ModuleCore.PINK_SLIME_BLOCK.get())

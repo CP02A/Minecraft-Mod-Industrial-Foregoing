@@ -49,34 +49,39 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
 
     public static final MapCodec<StoneWorkGenerateRecipe> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
-            ItemStack.CODEC.fieldOf("output").forGetter(o -> o.output),
+            net.minecraft.world.item.ItemStackTemplate.CODEC.fieldOf("output").forGetter(o -> o.output),
             Codec.INT.fieldOf("waterNeed").forGetter(o -> o.waterNeed),
             Codec.INT.fieldOf("lavaNeed").forGetter(o -> o.lavaNeed),
             Codec.INT.fieldOf("waterConsume").forGetter(o -> o.waterConsume),
             Codec.INT.fieldOf("lavaConsume").forGetter(o -> o.lavaConsume)
     ).apply(in, StoneWorkGenerateRecipe::new));
-    public ItemStack output;
+    /** 26.1: stored as a template (ItemStacks can't be created during datagen); use {@link #getOutputStack()}. */
+    public net.minecraft.world.item.ItemStackTemplate output;
     public int waterNeed;
     public int lavaNeed;
     public int waterConsume;
     public int lavaConsume;
-    public StoneWorkGenerateRecipe(ItemStack output, int waterNeed, int lavaNeed, int waterConsume, int lavaConsume) {
+    public StoneWorkGenerateRecipe(net.minecraft.world.item.ItemStackTemplate output, int waterNeed, int lavaNeed, int waterConsume, int lavaConsume) {
         this.output = output;
         this.waterNeed = waterNeed;
         this.lavaNeed = lavaNeed;
         this.waterConsume = waterConsume;
         this.lavaConsume = lavaConsume;
     }
+    public ItemStack getOutputStack() {
+        return output.create();
+    }
+
     public StoneWorkGenerateRecipe() {
     }
 
     public static void init(RecipeOutput output) {
-        createRecipe(output, "cobblestone", new StoneWorkGenerateRecipe(new ItemStack(Blocks.COBBLESTONE), 1000, 1000, 0, 0));
-        createRecipe(output, "netherrack", new StoneWorkGenerateRecipe(new ItemStack(Blocks.NETHERRACK), 250, 400, 250, 200));
-        createRecipe(output, "obsidian", new StoneWorkGenerateRecipe(new ItemStack(Blocks.OBSIDIAN), 1000, 1000, 0, 1000));
-        createRecipe(output, "granite", new StoneWorkGenerateRecipe(new ItemStack(Blocks.GRANITE), 200, 200, 200, 200));
-        createRecipe(output, "diorite", new StoneWorkGenerateRecipe(new ItemStack(Blocks.DIORITE), 200, 250, 200, 250));
-        createRecipe(output, "andesite", new StoneWorkGenerateRecipe(new ItemStack(Blocks.ANDESITE), 300, 300, 300, 300));
+        createRecipe(output, "cobblestone", new StoneWorkGenerateRecipe(new net.minecraft.world.item.ItemStackTemplate(Blocks.COBBLESTONE.asItem()), 1000, 1000, 0, 0));
+        createRecipe(output, "netherrack", new StoneWorkGenerateRecipe(new net.minecraft.world.item.ItemStackTemplate(Blocks.NETHERRACK.asItem()), 250, 400, 250, 200));
+        createRecipe(output, "obsidian", new StoneWorkGenerateRecipe(new net.minecraft.world.item.ItemStackTemplate(Blocks.OBSIDIAN.asItem()), 1000, 1000, 0, 1000));
+        createRecipe(output, "granite", new StoneWorkGenerateRecipe(new net.minecraft.world.item.ItemStackTemplate(Blocks.GRANITE.asItem()), 200, 200, 200, 200));
+        createRecipe(output, "diorite", new StoneWorkGenerateRecipe(new net.minecraft.world.item.ItemStackTemplate(Blocks.DIORITE.asItem()), 200, 250, 200, 250));
+        createRecipe(output, "andesite", new StoneWorkGenerateRecipe(new net.minecraft.world.item.ItemStackTemplate(Blocks.ANDESITE.asItem()), 300, 300, 300, 300));
     }
 
     public static void createRecipe(RecipeOutput recipeOutput, String name, StoneWorkGenerateRecipe recipe) {
@@ -116,6 +121,13 @@ public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
     @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public boolean isSpecial() {
+        // Machine recipe, never placed in the recipe book. Without this, 26.1's RecipeManager drops recipes whose
+        // placementInfo() is NOT_PLACEABLE ("can't be placed due to empty ingredients").
+        return true;
     }
 
     @Override

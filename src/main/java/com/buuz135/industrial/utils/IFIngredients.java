@@ -57,8 +57,17 @@ public final class IFIngredients {
         return Ingredient.of(BuiltInRegistries.ITEM.get(tag).orElseGet(() -> HolderSet.emptyNamed(BuiltInRegistries.ITEM, tag)));
     }
 
+    /**
+     * 26.1 ingredients cannot be empty and are item based. A single stack carrying non-default components (e.g. an
+     * enchanted book or potion) becomes a component-matching ingredient; empty stacks are ignored.
+     */
     public static Ingredient of(ItemStack... stacks) {
-        return Ingredient.of(Arrays.stream(stacks).map(ItemStack::getItem));
+        var nonEmpty = Arrays.stream(stacks).filter(stack -> !stack.isEmpty()).toList();
+        if (nonEmpty.isEmpty()) throw new IllegalArgumentException("Ingredient needs at least one non-empty stack");
+        if (nonEmpty.size() == 1 && !nonEmpty.getFirst().getComponentsPatch().isEmpty()) {
+            return net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, nonEmpty.getFirst());
+        }
+        return Ingredient.of(nonEmpty.stream().map(ItemStack::getItem));
     }
 
     public static Ingredient of(ItemLike... items) {

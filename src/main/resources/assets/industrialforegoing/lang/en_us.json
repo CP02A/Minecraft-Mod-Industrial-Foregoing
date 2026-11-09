@@ -6,6 +6,7 @@
   "itemGroup.industrialforegoing_ag_hus": "Industrial Foregoing: Agriculture & Husbandry",
   "itemGroup.industrialforegoing_resource_production": "Industrial Foregoing: Resource Production",
   "itemGroup.industrialforegoing_misc": "Industrial Foregoing: Misc",
+  "key.category.industrialforegoing.category": "Industrial Foregoing",
   "key.industrialforegoing.category": "Industrial Foregoing",
   "key.industrialforegoing.backpack.desc": "Open Infinity Backpack",
   "text.industrialforegoing.display.burning": "Burning time:",

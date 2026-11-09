@@ -2,7 +2,8 @@
   "credit": "Made by WBgroup with Blockbench",
   "textures": {
     "2": "industrialforegoing:item/drill",
-    "main": "industrialforegoing:item/drillhead1"
+    "main": "industrialforegoing:item/drillhead1",
+    "particle": "industrialforegoing:item/drillhead1"
   },
   "elements": [
     {

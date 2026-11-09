@@ -81,9 +81,9 @@ public class FluidExtractorTile extends IndustrialAreaWorkingTile<FluidExtractor
 
                 FluidExtractionProgress extractionProgress = EXTRACTION.computeIfAbsent(this.level.dimensionType(), dimensionType -> new HashMap<>()).computeIfAbsent(this.level.getChunkAt(pos).getPos(), chunkPos -> new HashMap<>()).computeIfAbsent(pos, pos1 -> new FluidExtractionProgress(this.level));
                 if (currentRecipe.outputsLatex()) {
-                    TransferCompat.fillForced(tank, new FluidStack(currentRecipe.output.getFluid(), currentRecipe.output.getAmount() * (powered ? 3 : 1)), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(tank, new FluidStack(currentRecipe.getOutput().getFluid(), currentRecipe.getOutput().getAmount() * (powered ? 3 : 1)), IFluidHandler.FluidAction.EXECUTE);
                 } else {
-                    TransferCompat.fillForced(tank, currentRecipe.output.copy(), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(tank, currentRecipe.getOutput().copy(), IFluidHandler.FluidAction.EXECUTE);
                 }
                 if (this.level.getRandom().nextDouble() <= currentRecipe.breakChance) {
                     extractionProgress.setProgress(extractionProgress.getProgress() + 1);
@@ -92,7 +92,7 @@ public class FluidExtractorTile extends IndustrialAreaWorkingTile<FluidExtractor
                     extractionProgress.setProgress(0);
                     this.level.setBlockAndUpdate(pos, currentRecipe.result);
                     if (currentRecipe.outputsLatex()) {
-                        TransferCompat.fillForced(tank, new FluidStack(currentRecipe.output.getFluid(), currentRecipe.output.getAmount() * (powered ? 200 : 1)), IFluidHandler.FluidAction.EXECUTE);
+                        TransferCompat.fillForced(tank, new FluidStack(currentRecipe.getOutput().getFluid(), currentRecipe.getOutput().getAmount() * (powered ? 200 : 1)), IFluidHandler.FluidAction.EXECUTE);
                     }
                 }
                 if (powered)

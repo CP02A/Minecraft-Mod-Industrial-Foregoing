@@ -62,30 +62,40 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
             Ingredient.CODEC.listOf(0, 8).fieldOf("input").forGetter(o -> o.input),
             SizedFluidIngredient.CODEC.fieldOf("inputFluid").forGetter(o -> o.inputFluid),
             Codec.INT.fieldOf("processingTime").forGetter(o -> o.processingTime),
-            ItemStack.CODEC.optionalFieldOf("output").forGetter(o -> o.output),
-            FluidStack.CODEC.optionalFieldOf("outputFluid").forGetter(o -> o.outputFluid)
+            net.minecraft.world.item.ItemStackTemplate.CODEC.optionalFieldOf("output").forGetter(o -> o.output),
+            net.neoforged.neoforge.fluids.FluidStackTemplate.CODEC.optionalFieldOf("outputFluid").forGetter(o -> o.outputFluidTemplate)
     ).apply(in, DissolutionChamberRecipe::new));
 
     public List<Ingredient> input;
     public SizedFluidIngredient inputFluid;
     public int processingTime;
-    public Optional<ItemStack> output;
-    public Optional<FluidStack> outputFluid;
+    /** 26.1: stored as a template (ItemStacks can't be created during datagen); use {@link #getOutputStack()}. */
+    public Optional<net.minecraft.world.item.ItemStackTemplate> output;
+    /** 26.1: fluid stacks can't be built while recipes load (components unbound); stored as a template. */
+    private Optional<net.neoforged.neoforge.fluids.FluidStackTemplate> outputFluidTemplate;
 
-    public DissolutionChamberRecipe(List<Ingredient> input, SizedFluidIngredient inputFluid, int processingTime, Optional<ItemStack> output, Optional<FluidStack> outputFluid) {
+    public DissolutionChamberRecipe(List<Ingredient> input, SizedFluidIngredient inputFluid, int processingTime, Optional<net.minecraft.world.item.ItemStackTemplate> output, Optional<net.neoforged.neoforge.fluids.FluidStackTemplate> outputFluid) {
         this.input = input;
         this.inputFluid = inputFluid;
         this.processingTime = processingTime;
         this.output = output;
-        this.outputFluid = outputFluid;
+        this.outputFluidTemplate = outputFluid;
     }
 
-    public DissolutionChamberRecipe(List<Ingredient> input, FluidStack inputFluid, int processingTime, Optional<ItemStack> output, Optional<FluidStack> outputFluid) {
+    public DissolutionChamberRecipe(List<Ingredient> input, FluidStack inputFluid, int processingTime, Optional<net.minecraft.world.item.ItemStackTemplate> output, Optional<FluidStack> outputFluid) {
         this.input = input;
         this.inputFluid = IFRecipeHelper.sizedFluid(inputFluid);
         this.processingTime = processingTime;
         this.output = output;
-        this.outputFluid = outputFluid;
+        this.outputFluidTemplate = outputFluid.filter(stack -> !stack.isEmpty()).map(net.neoforged.neoforge.fluids.FluidStackTemplate::fromNonEmptyStack);
+    }
+
+    public Optional<FluidStack> getOutputFluid() {
+        return outputFluidTemplate.map(net.neoforged.neoforge.fluids.FluidStackTemplate::create);
+    }
+
+    public ItemStack getOutputStack() {
+        return output.map(net.minecraft.world.item.ItemStackTemplate::create).orElse(ItemStack.EMPTY);
     }
 
     public DissolutionChamberRecipe() {
@@ -101,7 +111,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         List<ICondition> conditions = new ArrayList<>();
         if (recipe.output.isPresent())
-            conditions.add(new RegisteredCondition<>(ResourceKey.create(Registries.ITEM, BuiltInRegistries.ITEM.getKey(recipe.output.get().getItem()))));
+            conditions.add(new RegisteredCondition<>(ResourceKey.create(Registries.ITEM, BuiltInRegistries.ITEM.getKey(recipe.output.get().item().value()))));
         recipeOutput.accept(key, recipe, advancementHolder, conditions.toArray(new ICondition[conditions.size()]));
     }
 
@@ -165,6 +175,13 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
     @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public boolean isSpecial() {
+        // Machine recipe, never placed in the recipe book. Without this, 26.1's RecipeManager drops recipes whose
+        // placementInfo() is NOT_PLACEABLE ("can't be placed due to empty ingredients").
+        return true;
     }
 
     @Override

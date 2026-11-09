@@ -84,6 +84,13 @@ public abstract class DrillRecipe<I> implements Recipe<CraftingInput> {
     }
 
     @Override
+    public boolean isSpecial() {
+        // Machine recipe, never placed in the recipe book. Without this, 26.1's RecipeManager drops recipes whose
+        // placementInfo() is NOT_PLACEABLE ("can't be placed due to empty ingredients").
+        return true;
+    }
+
+    @Override
     public RecipeBookCategory recipeBookCategory() {
         return RecipeBookCategories.CRAFTING_MISC;
     }

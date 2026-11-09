@@ -66,15 +66,15 @@ public class ProcessingAddonItem extends AddonItem implements ISpecialCreativeTa
     public void registerRecipe(RecipeOutput consumer) {
         TagKey<Item> tierMaterial = tier == 1 ? IndustrialTags.Items.GEAR_GOLD : IndustrialTags.Items.GEAR_DIAMOND;
         DissolutionChamberRecipe.createRecipe(consumer, "processing_addon_tier_" + tier, new DissolutionChamberRecipe(List.of(
-                IFIngredients.of(new ItemStack(Items.REDSTONE)),
-                IFIngredients.of(new ItemStack(Items.REDSTONE)),
-                IFIngredients.of(new ItemStack(Items.GLASS_PANE)),
-                IFIngredients.of(new ItemStack(Items.GLASS_PANE)),
+                IFIngredients.of(Items.REDSTONE),
+                IFIngredients.of(Items.REDSTONE),
+                IFIngredients.of(Items.GLASS_PANE),
+                IFIngredients.of(Items.GLASS_PANE),
                 IFIngredients.of(tierMaterial),
                 IFIngredients.of(tierMaterial),
-                IFIngredients.of(new ItemStack(Items.FURNACE)),
-                IFIngredients.of(new ItemStack(Items.CRAFTING_TABLE))
-        ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new ItemStack(this)), Optional.empty()));
+                IFIngredients.of(Items.FURNACE),
+                IFIngredients.of(Items.CRAFTING_TABLE)
+        ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
     }
 

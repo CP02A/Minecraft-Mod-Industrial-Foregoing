@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "industrialforegoing:item/machine_settings_copier_empty"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "industrialforegoing:item/machine_settings_copier_stored"
+    },
+    "property": "industrialforegoing:settings_stored"
+  }
+}

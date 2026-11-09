@@ -115,7 +115,7 @@ public class DisenchantmentGeneratorType implements IMycelialGeneratorType {
                 ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
                 EnchantmentHelper.setEnchantments(book, enchantments.toImmutable());
                 Pair<Integer, Integer> power = calculate(book);
-                recipes.add(new MycelialGeneratorRecipe(Arrays.asList(Collections.singletonList(IFIngredients.of(book)), Collections.singletonList(IFIngredients.of(ItemStack.EMPTY))), new ArrayList<>(), power.getLeft(), power.getRight()));
+                recipes.add(new MycelialGeneratorRecipe(Arrays.asList(Collections.singletonList(IFIngredients.of(book)), new ArrayList<>()), new ArrayList<>(), power.getLeft(), power.getRight()));
             }
         }
         return recipes;
