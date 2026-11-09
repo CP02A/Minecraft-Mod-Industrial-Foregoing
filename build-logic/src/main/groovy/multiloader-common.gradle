@@ -1,0 +1,134 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+version = "${minecraft_version}-${mod_version}"
+if (System.getenv('BUILD_NUMBER') != null) {
+    version += "." + System.getenv('BUILD_NUMBER')
+}
+
+base {
+    archivesName = "${mod_id}-${project.name}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+    withSourcesJar()
+}
+
+repositories {
+    // Titanium 26.3 is consumed from the local checkout: `./gradlew publishToMavenLocal` in ../Minecraft-Mod-Titanium
+    mavenLocal {
+        content {
+            includeGroup 'com.hrznstudio'
+        }
+    }
+    maven {
+        name = 'BlameJared maven (JEI)'
+        url = 'https://maven.blamejared.com/'
+        content {
+            includeGroup 'mezz.jei'
+            includeGroupAndSubgroups 'net.mezzdev'
+        }
+    }
+    maven {
+        name = 'Fuzs Mod Resources (Forge Config API Port)'
+        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+        content {
+            includeGroup 'fuzs.forgeconfigapiport'
+        }
+    }
+    maven {
+        url = 'https://www.cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/'
+        content {
+            includeGroup 'dev.emi'
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '10000', '-Xmaxwarns', '1000'])
+}
+
+tasks.withType(Jar).configureEach {
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${mod_name}" }
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'     : mod_name,
+            'Specification-Vendor'    : mod_author,
+            'Specification-Version'   : mod_version,
+            'Implementation-Title'    : project.name,
+            'Implementation-Version'  : project.jar.archiveVersion,
+            'Implementation-Vendor'   : mod_author,
+            'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+            'Built-On-Minecraft'      : minecraft_version,
+            'Automatic-Module-Name'   : "com.buuz135.industrial.${project.name}"
+        ])
+    }
+}
+
+processResources {
+    var expandProps = [
+        'version'                      : version,
+        'group'                        : project.group,
+        'minecraft_version'            : minecraft_version,
+        'minecraft_version_range'      : minecraft_version_range,
+        'fabric_version'               : fabric_version,
+        'fabric_loader_version'        : fabric_loader_version,
+        'forgeconfigapiport_version'   : forgeconfigapiport_version,
+        'mod_name'                     : mod_name,
+        'mod_author'                   : mod_author,
+        'mod_id'                       : mod_id,
+        'license'                      : license,
+        'description'                  : project.description ?: description,
+        'neoforge_version'             : neoforge_version,
+        'neoforge_version_range'       : neoforge_version_range,
+        'neoforge_loader_version_range': neoforge_loader_version_range,
+        'java_version'                 : java_version,
+        'titanium_version'             : titanium_version
+    ]
+
+    var jsonExpandProps = expandProps.collectEntries {
+        key, value -> [(key): value instanceof String ? value.replace('\n', '\\n') : value]
+    }
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand expandProps
+    }
+
+    filesMatching(['fabric.mod.json', '*.mixins.json']) {
+        expand jsonExpandProps
+    }
+
+    inputs.properties(expandProps)
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            artifactId = base.archivesName.get()
+            from components.java
+        }
+    }
+    repositories {
+        if (System.getenv('local_maven') != null) {
+            maven {
+                url = 'file://' + System.getenv('local_maven')
+            }
+        }
+    }
+}

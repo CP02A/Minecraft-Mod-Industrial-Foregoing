@@ -1,0 +1,111 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+    id 'com.modrinth.minotaur'
+    id 'net.darkhax.curseforgegradle'
+}
+
+neoForge {
+    version = neoforge_version
+    def at = rootProject.file('common/src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    runs {
+        configureEach {
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})"
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+        client {
+            client()
+            gameDirectory = this.mkdir(this.file('runs/client'))
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = this.mkdir(this.file('runs/server'))
+        }
+        // Headless server that loads all data (recipes, tags, loot), runs the game tests and exits; a loading smoke test.
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            gameDirectory = this.mkdir(this.file('runs/gametest'))
+        }
+        // IF's model/item-definition providers are client side, so generate with the client data run. The output is
+        // shared by both loaders and lives in the common project.
+        data {
+            clientData()
+            gameDirectory = this.mkdir(this.file('runs/data'))
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', rootProject.file('common/src/generated/resources/').getAbsolutePath(), '--existing', rootProject.file('common/src/main/resources/').getAbsolutePath()
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// Same exclusions as the common project, whose sources are compiled here too.
+tasks.named('compileJava', JavaCompile) {
+    exclude 'com/buuz135/industrial/plugin/emi/**'
+    exclude 'com/buuz135/industrial/plugin/curios/**'
+    exclude 'com/buuz135/industrial/plugin/CuriosPlugin.java'
+    exclude 'com/buuz135/industrial/plugin/patchouli/**'
+    exclude 'com/buuz135/industrial/plugin/PatchouliPlugin.java'
+    exclude 'com/buuz135/industrial/plugin/FTBChunksPlugin.java'
+}
+
+dependencies {
+    implementation "com.hrznstudio:titanium-neoforge:${titanium_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+}
+
+tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+    apiToken = System.env['CURSE_API']
+
+    def mainFile = upload(266515, jar)
+    mainFile.releaseType = 'beta'
+    mainFile.changelog = 'https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing/blob/26.3/CHANGELOG.md'
+    mainFile.changelogType = 'markdown'
+    mainFile.addModLoader('NeoForge')
+    mainFile.addGameVersion(minecraft_version)
+    mainFile.addRequirement('titanium')
+}
+
+tasks.modrinth.enabled = System.env['MODRINTH_TOKEN'] != null
+
+modrinth {
+    token = System.getenv('MODRINTH_TOKEN')
+    projectId = 'lWxpUd04'
+    versionType = 'beta'
+    uploadFile = jar
+    gameVersions = [minecraft_version]
+    loaders = ['neoforge']
+    dependencies {
+        required.project 'titanium'
+    }
+    changelog = 'https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing/blob/26.3/CHANGELOG.md'
+}
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'neoforge')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName, it.getTaskName(null, 'jarJar')].each { variant ->
+        configurations.named(variant) {
+            attributes {
+                attribute(loaderAttribute, 'neoforge')
+            }
+        }
+    }
+}
