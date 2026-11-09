@@ -2,125 +2,208 @@
 
 Branch: `26.3`. Goal (from the user): update the mod to Minecraft 26.3, then make it multiloader so it runs on Fabric.
 
-## Current state (commit `3d46582d`)
+## Status
 
-The mod is ported to **Minecraft 26.1.2 / NeoForge 26.1.2.126** against the published
-**Titanium 26.1.2-4.0.16** (NeoForge-only), JEI 29.53, Java 25, Gradle 9.5, ModDevGradle 2.0.141.
+- **Step 1 (26.3 on NeoForge) — done**, commit `22c10eab`. Verified at that commit: `compileJava`, `runData`,
+  `runGameTestServer` (all data loads, no IF warnings), `runClient` (resources load, no IF errors).
+  Gameplay in a world is **not** tested yet.
+- **Step 2 (split into common/neoforge) — in progress.** Commit `ddff7122` is a WIP checkpoint that **does not
+  compile**.
+- **Step 3 (Fabric) — not started.**
 
-Verified:
-- `./gradlew compileJava` passes.
-- `./gradlew runData` succeeds (it's a *clientData* run now). It regenerates `src/generated/resources`
-  (recipes in the 26.1 format, client item definitions in `assets/industrialforegoing/items/`).
-- `./gradlew runGameTestServer` (headless, no EULA) loads all recipes with no IF warnings.
-- `./gradlew runClient` reaches the main menu and JEI starts without errors.
+Titanium 26.3 comes from `../Minecraft-Mod-Titanium` (branch `26.3`, multiloader) via `./gradlew publishToMavenLocal`
+there → `com.hrznstudio:titanium-{common,neoforge,fabric}:26.3-4.0`. Re-publish after Titanium changes.
 
-**Not verified:** actual gameplay in a world (machines, GUIs, conveyors/transporters, infinity tools, backpack,
-networking). Do a manual play test before building on top of this.
+## Architecture decided in steps 1/2 (keep following it)
 
-Disabled (no 26.x builds yet; excluded in `build.gradle` → `sourceSets.main.java.exclude`): EMI, Patchouli,
-Curios, FTB Chunks. PneumaticCraft oil is a data-only conditional recipe.
+- Common code uses only Titanium's storages: `IItemStorage`, `IFluidStorage`, `IEnergyStorage`, `TitaniumFluidStack`.
+  `TitaniumFluidStack` is immutable: `grow`, `shrink` and `copyWithAmount` return new stacks. Fluid actions are a
+  `boolean simulate`.
+- `platform/IFServices` (ServiceLoader, `META-INF/services` in each loader module) provides two services:
+  - `IFTransferHelper`: storages of other blocks, entities and items. `utils/TransferCompat` is the short-hand facade.
+  - `IFPlatformHelper`:
+    - current server, mod names by author, `createRegistry`;
+    - fake players, `canBreakBlock`, `placeItemIntoWorld`;
+    - `getRarity(IFRarity)`, `getPersistentData(Entity)`, `captureDrops`, `supportsEnchantment`;
+    - special plantables, `tryShear`;
+    - conveyor/transporter tile factories (on NeoForge they return subclasses that implement `getModelData()`) and
+      `requestModelDataRefresh`;
+    - `withConditions(RecipeOutput, RecipeCondition...)` for datagen.
 
-## Big change since the plan was made
+    **The interface was just extended; `NeoForgeIFPlatformHelper` does not implement the new methods yet.**
+- Common replacements:
+  - `recipe/IFFluidIngredient`: same JSON as NeoForge's `SizedFluidIngredient`.
+  - `recipe/RecipeCondition`, `utils/FluidTank`, `utils/IFRarity`, `utils/IFFakePlayer`, `gui/FilteredEditBox`.
+  - `utils/Tags`: copy of the NeoForge `c:` tags IF uses.
+  - `plugin/jei/JEIFluids`: uses JEI's loader-independent fluid methods.
+- NeoForge item/block extension overrides (`supportsEnchantment`, `onTreeGrow`, `canSustainPlant`,
+  `getCreatorModId`, …) can stay in common **without `@Override`**, as long as their signatures use only vanilla
+  types. NeoForge patches the extension interfaces into vanilla classes, so they still override there.
+- Event logic lives in common static hooks; the loaders only register listeners. Hooks done so far:
+  - `MycelialReactorTile.onLevelTickPost(Level)`, `ModuleCore.onLevelTickPost(Level)`
+  - `ModuleMisc.onEntityTickPre(Entity)`
+  - `OneThreeFiveHandler.onClientTick()`, `onPlayerTick(Player)`, `onEntityKill(LivingEntity, DamageSource)`
+  - `ItemInfinityBackpack.onItemPickup(Player, ItemEntity)` and `onXpPickup(Player, ExperienceOrb)` (true = cancel)
+  - `ItemInfinitySaw.onBreakBlock(...)` (true = cancel)
 
-The Titanium port at `../Minecraft-Mod-Titanium` (branch `26.3`) is finished and is now **multiloader**:
-`common/`, `neoforge/`, `fabric/` + `build-logic/` (convention plugins `multiloader-common` / `multiloader-loader`),
-MC 26.3, NeoForge 26.3.0.101, Fabric API 0.165.2+26.3, Forge Config API Port for configs on Fabric.
+## Step 2 — remaining work (in order)
 
-Its **common API differs from Titanium 26.1.2** (which IF currently uses):
-- `InventoryComponent` implements Titanium's `IItemStorage` (not NeoForge `ItemStacksResourceHandler`);
-  `getStackInSlot`/`setStackInSlot`/`getSlots`/`getSlot` exist.
-- `FluidTankComponent` implements Titanium's `IFluidTank`/`IFluidStorage` and uses `TitaniumFluidStack`;
-  `setValidator`, `fill/drain(…, boolean simulate)`, `fillForced/drainForced` are back.
-- `EnergyStorageComponent` implements Titanium's own `IEnergyStorage`.
-- Loader specifics go through `com.hrznstudio.titanium.platform.Services` (`IPlatformHelper`, `IRegistryHelper`,
-  `INetworkHelper`, `ITransferHelper`, `IFluidHelper`, `IConfigHelper`, `IClientHelper`).
-- Missing in common versus what IF imports: `EventManager`, `CapabilityItemStackHolder`, `BlockItemModelGeneratorProvider`,
-  `material.ResourceRegistry/ResourceType`.
-- Fabric energy lookups: `TitaniumApiLookups.ENERGY` / `ENERGY_ITEM`; items and fluids via `ItemStorage.SIDED` / `FluidStorage.SIDED`.
-- Before starting, read its last three commits (`git log -3` in the Titanium repo) and `common/.../platform/services/*`.
+Already in place:
+- Build files:
+  - `settings.gradle` (common, neoforge) and the root `build.gradle`.
+  - `build-logic/`, copied from Titanium and adapted: version `mc-mod_version`, mavenLocal for `com.hrznstudio`,
+    `-Xmaxerrs 10000`.
+  - `common/build.gradle`: NeoForm plus titanium-common, mixin, mixinextras, Forge Config API Port and the JEI common
+    API. `src/generated/resources` belongs to common.
+  - `neoforge/build.gradle`: runs client, server, gameTestServer and data. The data run writes to
+    `common/src/generated/resources`.
+  - `gradle.properties` with Titanium-style names, Gradle wrapper 9.7.1, `gradle/gradle-daemon-jvm.properties`.
+- Moved to `neoforge/`:
+  - `neoforge.mods.toml`, `enumextensions.json`, the services files and the `neoforge/*` package.
+  - `ClientProxy`, `IFItemModelHooks`, the conveyor/transporter block models and model data, `IFClientEvents`,
+    `ContributorsCatEarsRender`.
+  - `utils/data/*`, `IndustrialTagsProvider`, `IndustrialRecipeProvider`, `utils/CustomRarity`.
+- Common `IndustrialForegoing` rewritten (no `@Mod`, no NeoForge code). `IFRegistries.init()` goes through the
+  platform, and `IFAttachments` registers through Titanium's `Services.REGISTRY` (call `IFAttachments.init()`).
 
-## TODO
+1. **Finish the common event hooks** and remove the NeoForge listener code from common:
+   - `proxy/CommonProxy` registers `FakePlayerRideEntityHandler`, `MobImprisonmentTamableEntitiesHandler` and
+     `ExplosionTickHandler.serverTick(ServerTickEvent.Pre)`. Turn these into hooks:
+     - `onEntityMount(Entity)`, returning whether to cancel
+     - `onEntityInteract(Player, ItemStack, Entity)`, returning an `InteractionResult` or null
+     - `ExplosionTickHandler.serverTick()`
+   - Add a common `IFEvents` class that collects all hooks. Also add:
+     - `onServerStarting` → `IFFakePlayer.clear()`
+     - client `onClientTickPost`: OneThreeFive particles, and the backpack key sends `BackpackOpenMessage`
+     - `onItemTooltip`: the April 1st line
+2. **Create the NeoForge entry point** `neoforge/.../IndustrialForegoingNeoForge` (`@Mod`). The old wiring is in
+   `IndustrialForegoing.java` at commit `22c10eab`. It needs to:
+   - call `new IndustrialForegoing()`;
+   - register `NeoForgeCapabilities::register`;
+   - handle `NewRegistryEvent` for the registries queued by `createRegistry`;
+   - handle `ModifyDefaultComponentsEvent` (`IFDefaultComponents`);
+   - send `IFRecipes.syncedTypes()` on `OnDatapackSyncEvent`, and on the client pass `RecipesReceivedEvent` to
+     `IFRecipes.setClientRecipes`;
+   - call `NeoForgeMod.enableMilkFluid()`;
+   - forward all game events to the common hooks;
+   - wire datagen: `GatherDataRegistryEntriesEvent` for recipes and loot, `GatherDataEvent.Client` for tags and
+     models;
+   - on the client: `Services.PLATFORM.onClientSetup`, the `ClientProxy` registrations, menu screens
+     (`ContainerTransporter`, `ContainerConveyor`), the key mapping and the client tick.
+3. **Implement the new `IFPlatformHelper` methods in `NeoForgeIFPlatformHelper`.** Create `NeoForgeConveyorTile` and
+   `NeoForgeTransporterTile`; their `getModelData()` overrides get the code removed from the tiles.
+4. **Fix the remaining common compile errors** with `./gradlew :common:compileJava` (about 1400 before the latest
+   batch of fixes).
+   - Switch these callers to the platform:
+     - `ConveyorTile`/`TransporterTile` (`getModelData`, `getModelDataManager`); `ConveyorBlock` (`new ConveyorTile`,
+       the tile factory); `TransporterBlock`.
+     - `MobCrusherTile`: `captureDrops`, `CommonHooks.onLivingDrops`, and `ObfuscationReflectionHelper` → plain
+       reflection on `dropCustomDeathLoot`.
+     - `EnchantmentApplicatorTile` (`supportsEnchantment`).
+     - `HydroponicBedTile`/`PlantSowerTile` (`SpecialPlantable`); `AnimalRancherTile` (`IShearable` → `tryShear`).
+     - `MechanicalDirtTile` (`EventHooks`), `BlockUtils`.
+     - `ModuleTransportStorage`: `IMenuTypeExtension.create` → `Services.REGISTRY.createMenuType`.
+     - `ModuleTool`: drop `setShouldReceiveVelocityUpdates`; remove the `BlockEvent` and
+       `RegisterCapabilitiesEvent` leftovers.
+     - `ItemInfinity` (`FMLEnvironment`).
+   - Recipe conditions:
+     - Recipe classes: replace `ICondition`s with `RecipeCondition`, wrap the output with
+       `IFServices.PLATFORM.withConditions(output, …)`, then use the 3-argument `accept`.
+     - `IFShapedRecipeBuilder` and `IFShapelessRecipeBuilder`: same change.
+   - `IFRecipeHelper`, `IFIngredients` and `LaserDrillOreRecipe` use NeoForge's `SizedIngredient` and
+     `DataComponentIngredient`. They need a common replacement, or a vanilla `Ingredient` plus a count.
+   - NeoForge milk (`NeoForgeMod`): `SlimeyGeneratorType`, `MilkStrawHandler`, `JEICustomPlugin`. `PotionGeneratorType`
+     also has NeoForge references.
+   - `FluidType` in `FluidCollectorTile`, `FluidPlacerTile`, `ModuleCore`; `ValueIOSerializable` in
+     `MycelialGeneratorTile`; `TriPredicate` in `LaserDrillOreCategory`.
+   - Small vanilla replacements:
+     - `ResourcefulFurnaceTile`: `onLoad` → `setLevel`.
+     - `Gui*`: `getMinecraft()` → `Minecraft.getInstance()`.
+     - `LaserLensItem`: `color.getTag()` → `c:dyes/<color>`.
+     - `holderOrThrow(key)` → `lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key)`.
+   - Also: `INBTSerializable`, `Lazy`, `ModList`, the FarmersDelight and ImmersiveEngineering plugins, and an unused
+     `IShearable` import in `TreeCache`.
+   - Remove `@Override` from NeoForge extension methods (see Architecture).
+5. Get `:neoforge:compileJava`, `:neoforge:runData`, `:neoforge:runGameTestServer` and `:neoforge:runClient` working
+   again (same checks as step 1). Compare `common/src/generated` with the step 1 output, then commit.
 
-### 1. Re-target to Titanium 26.3 (NeoForge first) — done
-- [x] Switch to MC 26.3 / NeoForge 26.3.0.101 / JEI 31.17.0.109. Consume Titanium from the local checkout:
-      composite build `includeBuild('../Minecraft-Mod-Titanium')`, or `publishToMavenLocal` there. Check its artifact
-      coordinates for common/neoforge/fabric first.
-- [x] Fix the 26.1.2 → 26.3 Minecraft API deltas.
-- [x] Replace IF's NeoForge-transfer glue with Titanium common storages:
-      - Remove or retarget `utils/TransferCompat`, `utils/IFSidedFluidTankComponent` (Titanium has `setValidator` again),
-        `utils/LegacyItemHandlerAdapter`, `item/infinity/InfinityItemCapabilities`.
-      - Keep the `IFCompat.shrinkSlot` call sites; recheck whether Titanium's `getStackInSlot` still returns a copy.
-- [ ] `EventManager` is gone from common. Find Titanium's replacement for event subscription (or use loader events in IF's
-      loader modules). IF uses it in `IndustrialForegoing.java`, `ModuleTool`, `ModuleTransportStorage`,
-      `ClientProxy.registerModBusEvents()` and others.
-- [x] Get `compileJava`, `runData`, `runGameTestServer` and `runClient` working again. Commit.
+## Step 3 — Fabric
 
-### 2. Split IF into common / neoforge / fabric
-- [ ] Copy Titanium's `build-logic` conventions; add `settings.gradle` includes; move code into `common/` by default.
-- [ ] Move the NeoForge-only pieces into `neoforge/`:
-      - capability registration (`ModuleTool` `RegisterCapabilitiesEvent`, backpack caps)
-      - mod-bus/client events (`IndustrialForegoing` constructor, `ClientProxy`)
-      - `ModifyDefaultComponentsEvent`, `OnDatapackSyncEvent` / `RecipesReceivedEvent` (recipe sync in `utils/IFRecipes`)
-      - `RegisterFluidModelsEvent` (`fluid/OreFluidInstance`), key mappings
-      - NeoForge item/block extension overrides: `getCreatorModId`, `onEntitySwing`, `onTreeGrow`,
-        `shouldCauseReequipAnimation`, `supportsEnchantment`
-      - `neoforge.mods.toml`, `enumextensions.json` (Rarity), datagen (`utils/data`, `recipe/provider`)
-- [ ] Define small IF platform services for whatever common code still needs, following Titanium's `Services` pattern.
-- [ ] Mixins: `FungusBlockMixin`, `HugeFungusFeatureMixin`, `IBushBlockMixin` are vanilla targets, so they can live in common.
+- Create the `fabric/` module from Titanium's `fabric/build.gradle`: Loom 1.18.1, Fabric API 0.165.2+26.3,
+  Forge Config API Port, `titanium-fabric`, JEI for Fabric. Add `include('fabric')` and a `fabric.mod.json` with the
+  main, client and JEI entrypoints.
+- Fabric implementations of the IF services:
+  - `FabricIFTransferHelper`: Titanium's `ItemStorage.SIDED`/`FluidStorage.SIDED` and
+    `TitaniumApiLookups.ENERGY`/`ENERGY_ITEM`. The item fluid storage needs a context that writes back into the stack.
+  - `FabricIFPlatformHelper`:
+    - fake players: `net.fabricmc.fabric.api.entity.FakePlayer`
+    - block breaking: `PlayerBlockBreakEvents.BEFORE`
+    - registries: `FabricRegistryBuilder`
+    - persistent entity data: a Fabric data attachment
+    - rarities: map to vanilla rarities
+    - drop capture: collect the spawned item entities
+    - `tryShear`: vanilla `Shearable`
+    - tile factories: return subclasses with `getRenderData()`
+- Register IF's own item storages for Fabric lookups (infinity tools energy/fluid, meat feeder, backpack items) and the
+  backpack block storages (see `NeoForgeCapabilities`).
+- Events:
+  - tick and lifecycle callbacks, `UseEntityCallback`, `PlayerBlockBreakEvents`, `DefaultItemComponentEvents.MODIFY`;
+  - recipe sync to clients;
+  - mixins where Fabric has no event: entity tick (pre), item/XP pickup, entity mount, living death.
+- Client: renderers, layers and layer definitions, tints, item model properties, conveyor/transporter models (Fabric
+  block state model with render data), menu screens, key mapping, particles, the drill's block outline.
+- No Fabric equivalent yet:
+  - the `Rarity` enum extension;
+  - `NeoForgeMod.enableMilkFluid()`;
+  - NeoForge `FluidType` naming: ore meat names lose the ore suffix outside IF's own tooltips;
+  - recipe `neoforge:conditions`: Fabric ignores them, so conditional recipes may log parse errors. Consider also
+    generating `fabric:load_conditions`.
+- Run the gametest server and the client on both loaders.
 
-### 3. Fabric
-- [ ] `fabric.mod.json`, entrypoints, Fabric implementations of IF services: storages via Titanium's
-      `ItemStorage.SIDED`/`FluidStorage.SIDED`/`TitaniumApiLookups`, client renderer/model/tint registration, key mapping,
-      default components, recipe sync.
-- [ ] Find replacements for NeoForge-only features used by IF:
-      - `BreakBlockEvent` cancellation (Infinity Saw, `BlockUtils.canBlockBeBroken`)
-      - fake players
-      - the `Rarity` enum extension
-      - `NeoForgeMod.enableMilkFluid()` (milk fluid)
-      - `IClientFluidTypeExtensions`
-- [ ] Run `runGameTestServer` on both loaders, then a client on both.
+## Known follow-ups / regressions to check
 
-### Known 26.1 port follow-ups (`TODO(26.1 port)` markers in the code)
-- Dissolution Chamber no longer calls `Item#onCraftedBy` (needs a Player now).
-- Enchantment Applicator lost the per-item `isBookEnchantable` veto (removed from NeoForge).
-- Milk straw clears all effects (NeoForge `EffectCures` removed).
-- Mob Imprisonment Tool tint: spawn-egg colours no longer exist, so the colour is derived from a hash of the entity id.
-- Ore meat buckets aren't tinted per ore type (the `fluid_container` item model only uses the fluid tint).
-- Renderers approximated with vanilla render types:
-  - `TransporterTESR` and `MycelialReactorTESR` use `eyes`.
-  - `WorkingAreaTESR` uses debug quads.
-  - `FluidConveyorTESR` uses `entityTranslucent` with atlas sprites.
-  - `InfinityLauncherProjectileArmorLayer` positioning may differ slightly.
-- Dropped behaviour:
-  - `IFClientEvents`: the old `RenderPlayerEvent.Pre` handler was already dead code.
-  - The backpack's client-side magnet particles are now sent from the server, because `inventoryTick` is server-only.
-- `ModuleTool`: the backpack block's fluid/energy caps go through `ItemAccess.forStack` on the tile's stack. Verify the
-  changes persist.
-- `IndustrialBlockstateProvider` handles only one rotation property (enough for IF).
+- From 26.1:
+  - The Dissolution Chamber no longer calls `Item#onCraftedBy`.
+  - The Enchantment Applicator lost `isBookEnchantable`.
+  - The milk straw clears all effects.
+  - The Mob Imprisonment Tool tint is a hash of the entity id.
+  - Ore meat buckets aren't tinted.
+  - Several TESRs approximate render types: `TransporterTESR` and `MycelialReactorTESR` use eyes, `WorkingAreaTESR`
+    uses debug quads, `FluidConveyorTESR` uses `entityTranslucent`.
+  - Backpack magnet particles are sent from the server.
+- From 26.3:
+  - The Potion Brewer uses `RecipeType.BREWING` recipes and no longer fires NeoForge's brew events.
+  - Fuel burn time comes from the `cooking_fuel` component. Data-driven fuels need the server, so they report 1 on a
+    client without a server.
+  - Ore meat fluid names no longer get the ore suffix from the NeoForge `FluidType`; IF's own tooltips add it via
+    `FluidUtils.getFluidName`.
+  - `ItemFeatureRenderer.getFoilRenderType` was replaced by `RenderTypes.entitySolidGlint`.
+  - The `OVERWORLD_CARVER_REPLACEABLES` tag removal was dropped (the tag no longer exists).
+- Integrations disabled because they have no 26.x builds: EMI, Patchouli, Curios, FTB Chunks (excluded in both build
+  scripts).
 
-### Issues found in Titanium (report to / fix in the Titanium repo)
-- 26.1.2 `TitaniumShapedRecipeBuilder` / `TitaniumShapelessRecipeBuilder` resolve tags against `BuiltInRegistries`, which
-  crashes datagen ("Missing tag"). IF works around it with `recipe/provider/IFShapedRecipeBuilder` /
-  `IFShapelessRecipeBuilder`. Check whether the 26.3 builders still do this.
-- Titanium components are created during datagen, where item/fluid holder components are unbound. IF binds empty fluid
-  components inside `IndustrialRecipeProvider` as a datagen-only workaround.
+## Gotchas learned
 
-## 26.1 gotchas learned (apply them again in step 1)
-- `ItemStack`/`FluidStack` can't be constructed during datagen or recipe loading (holder components unbound). Recipe
-  codecs must store `ItemStackTemplate` / `FluidStackTemplate` and create stacks lazily (`getOutputStack()`,
-  `getOutput()`, `getOutputFluid()`).
-- Machine recipes must have `isSpecial() == true`, otherwise `RecipeManager` drops recipes whose
-  `placementInfo()` is `NOT_PLACEABLE`.
-- Recipes aren't synced to clients by default. IF sends its types (`utils/IFRecipes`), so GUIs and JEI can see them.
-- Every Item/Block `Properties` needs a registry id. Use Titanium's `DeferredRegistryHelper.applyItemRegistrationId` /
-  `applyBlockRegistrationId`; block items also need `useBlockDescriptionPrefix()`.
-- Item/block models can't mix the items and blocks atlases; Blockbench `#missing` faces break this.
-- Item defaults (old `verifyComponentsAfterLoad`) are now provided via `item/IFDefaultComponents` + `ModifyDefaultComponentsEvent`.
-- `inventoryTick` is server-only; `appendHoverText` takes a `Consumer`; block tooltips go through
-  `IndustrialBlockItem` → `IndustrialBlock#appendBlockTooltip`.
+- `ItemStack`s can't be built during datagen or recipe loading, so recipe codecs store an `ItemStackTemplate` and build
+  the stack lazily. `TitaniumFluidStack` is fine (it doesn't need bound components).
+- Recipes and loot tables are datapack registries in 26.3. Datagen goes through `GatherDataRegistryEntriesEvent`
+  (`.recipe(...)`, `.lootTable(...)`), and advancement criteria need `output.lookup(Registries.RECIPE).getOrThrow(key)`.
+- Machine recipes must return `isSpecial() == true`. Recipes aren't synced to clients by default (see `utils/IFRecipes`).
+- API changes:
+  - Titanium's `isMouseOver` now takes absolute mouse coordinates.
+  - `Minecraft#screen` → `gui.screen()`.
+  - `PoseStack#mulPose(Quaternion)` → `rotate`.
+  - Tag appenders take `ResourceKey`s.
+  - `EditBox#setFilter` is gone.
+- Python edits on Windows: files use CRLF. Read and write in text mode and use `re.S` for multi-line regexes. Avoid
+  big bash heredocs that contain `'''`.
 
 ## Useful commands
-- `./gradlew compileJava` | `./gradlew runData` | `./gradlew runGameTestServer` | `./gradlew runClient`
-- To find 26.x API names, run `javap` (JDK 25 at `~/.gradle/jdks/eclipse_adoptium-25-*/bin`) against
-  `build/moddev/artifacts/minecraft-patched-*.jar` and the NeoForge universal jar in `~/.gradle/caches/modules-2`.
-- Titanium's own git history is the best reference for how a given API was migrated.
+
+- `./gradlew :common:compileJava`, `:neoforge:compileJava`, `:neoforge:runData`, `:neoforge:runGameTestServer`,
+  `:neoforge:runClient`.
+- 26.3 sources for API lookups (unzip them somewhere and grep):
+  - `build/moddev/artifacts/minecraft-patched-26.3.0.101-sources.jar` (from the step 1 build; any NeoForge build
+    regenerates it);
+  - `~/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.3.0.101/*/neoforge-26.3.0.101-sources.jar`.
+- Titanium's history shows many of the migrations, especially commit `701006eb` ("Port to Minecraft 26.3").
