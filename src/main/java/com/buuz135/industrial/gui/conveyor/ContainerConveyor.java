@@ -31,11 +31,11 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.hrznstudio.titanium.registry.RegistryEntry;
 
 public class ContainerConveyor extends AbstractContainerMenu {
 
-    public static DeferredHolder<MenuType<?>, MenuType<?>> TYPE;
+    public static RegistryEntry<MenuType<?>, MenuType<?>> TYPE;
 
     private final ConveyorTile conveyor;
     private Direction facing;

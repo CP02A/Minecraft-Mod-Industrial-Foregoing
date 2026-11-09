@@ -38,8 +38,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -71,7 +70,7 @@ public class EfficiencyAddonItem extends AddonItem implements ISpecialCreativeTa
                 IFIngredients.of(tierMaterial),
                 IFIngredients.of(Items.BLAZE_ROD),
                 IFIngredients.of(Items.BLAZE_ROD)
-        ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
+        ), new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
     }
 
@@ -91,7 +90,7 @@ public class EfficiencyAddonItem extends AddonItem implements ISpecialCreativeTa
     }
 
     @Override
-    public void addToTab(BuildCreativeModeTabContentsEvent event) {
+    public void addToTab(net.minecraft.world.item.CreativeModeTab.Output event) {
         var stack = new ItemStack(this);
         AugmentWrapper.setType(stack, AugmentTypes.EFFICIENCY, 1 - this.tier * 0.1f);
         event.accept(stack);

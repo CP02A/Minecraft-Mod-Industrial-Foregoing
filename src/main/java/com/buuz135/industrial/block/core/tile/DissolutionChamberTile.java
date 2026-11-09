@@ -23,7 +23,7 @@
 package com.buuz135.industrial.block.core.tile;
 
 import com.buuz135.industrial.utils.IFCompat;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.core.DissolutionChamberConfig;
@@ -44,9 +44,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
@@ -121,7 +120,7 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
 
     @Override
     public boolean canIncrease() {
-        return currentRecipe != null && ItemHandlerHelper.insertItem(IItemHandler.of(output), currentRecipe.getOutputStack(), true).isEmpty() && (currentRecipe.getOutputFluid().isEmpty() || TransferCompat.fillForced(outputFluid, currentRecipe.getOutputFluid().orElse(FluidStack.EMPTY).copy(), IFluidHandler.FluidAction.SIMULATE) == currentRecipe.getOutputFluid().orElse(FluidStack.EMPTY).getAmount());
+        return currentRecipe != null && output.insertItem(currentRecipe.getOutputStack(), true).isEmpty() && (currentRecipe.getOutputFluid().isEmpty() || TransferCompat.fillForced(outputFluid, currentRecipe.getOutputFluid().orElse(TitaniumFluidStack.EMPTY).copy(), true) == currentRecipe.getOutputFluid().orElse(TitaniumFluidStack.EMPTY).getAmount());
     }
 
     @Override
@@ -132,15 +131,15 @@ public class DissolutionChamberTile extends IndustrialProcessingTile<Dissolution
                 // check the tank fluid is in ingredient
                 boolean flag = dissolutionChamberRecipe.inputFluid.test(inputFluid.getFluid());
                 if (flag) {
-                    TransferCompat.drainForced(inputFluid, inputFluid.getFluid().copyWithAmount(dissolutionChamberRecipe.inputFluid.amount()), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.drainForced(inputFluid, inputFluid.getFluid().copyWithAmount(dissolutionChamberRecipe.inputFluid.amount()), false);
                     for (int i = 0; i < input.getInventory().getSlots(); i++) {
                         IFCompat.shrinkSlot(input.getInventory(), i, 1);
                     }
                     if (dissolutionChamberRecipe.getOutputFluid().isPresent() && !dissolutionChamberRecipe.getOutputFluid().get().isEmpty())
-                        TransferCompat.fillForced(outputFluid, dissolutionChamberRecipe.getOutputFluid().get().copy(), IFluidHandler.FluidAction.EXECUTE);
+                        TransferCompat.fillForced(outputFluid, dissolutionChamberRecipe.getOutputFluid().get().copy(), false);
                     ItemStack outputStack = dissolutionChamberRecipe.getOutputStack();
                     // TODO(26.1 port): Item#onCraftedBy now requires a Player; machine crafting has none, so the hook is skipped.
-                    ItemHandlerHelper.insertItem(IItemHandler.of(output), outputStack, false);
+                    output.insertItem(outputStack, false);
                     checkForRecipe();
                 }
             }

@@ -22,7 +22,7 @@
 
 package com.buuz135.industrial.block.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.api.IMachineSettings;
 import com.buuz135.industrial.config.ClientConfig;
 import com.buuz135.industrial.gui.component.DonationGuiAddon;
@@ -61,7 +61,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import java.util.Optional;
 
@@ -177,7 +176,7 @@ public abstract class IndustrialMachineTile<T extends IndustrialMachineTile<T>> 
                     for (ItemStack stackPlayer : player.inventoryMenu.getItems()) {
                         if (ItemStack.isSameItem(stack, stackPlayer)) {
                             var copiedStack = stackPlayer.copyWithCount(1);
-                            if (ItemHandlerHelper.insertItem(IItemHandler.of(this.getAugmentInventory()), copiedStack, false).isEmpty()) {
+                            if (this.getAugmentInventory().insertItem(copiedStack, false).isEmpty()) {
                                 stackPlayer.shrink(1);
                             }
                             break;

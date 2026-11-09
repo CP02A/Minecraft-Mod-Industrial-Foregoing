@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:machine_settings_copier"
+        "recipes": "industrialforegoing:machine_settings_copier"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

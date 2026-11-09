@@ -22,7 +22,7 @@
 
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
@@ -45,10 +45,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.IShearable;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -84,18 +81,18 @@ public class AnimalRancherTile extends IndustrialAreaWorkingTile<AnimalRancherTi
             List<PathfinderMob> mobs = this.level.getEntitiesOfClass(PathfinderMob.class, getWorkingArea().bounds());
             if (mobs.size() > 0) {
                 for (PathfinderMob mob : mobs) {
-                    FakePlayer player = IndustrialForegoing.getFakePlayer(level, mob.blockPosition(), getUuid()); //getPosition
+                    net.minecraft.server.level.ServerPlayer player = IndustrialForegoing.getFakePlayer(level, mob.blockPosition(), getUuid()); //getPosition
                     //SHEAR INTERACTION
                     ItemStack shears = new ItemStack(Items.SHEARS);
                     if (mob instanceof IShearable shearable && shearable.isShearable(player, shears, this.level, mob.blockPosition())) { //getPosition
                         List<ItemStack> items = shearable.onSheared(player, shears, this.level, mob.blockPosition()); //getPosition
-                        items.forEach(stack -> ItemHandlerHelper.insertItem(IItemHandler.of(output), stack, false));
+                        items.forEach(stack -> output.insertItem(stack, false));
                         if (items.size() > 0) {
                             return new WorkAction(0.35f, powerPerOperation);
                         }
                     }
                     if (mob instanceof Squid && !ItemStackUtils.isInventoryFull(output) && level.getRandom().nextBoolean() && level.getRandom().nextBoolean() && level.getRandom().nextBoolean() && level.getRandom().nextBoolean()) {
-                        ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(Items.BLACK_DYE), false);
+                        output.insertItem(new ItemStack(Items.DYE.black()), false);
                         return new WorkAction(0.35f, powerPerOperation);
                     }
                     //BUCKET INTERACTION
@@ -103,9 +100,9 @@ public class AnimalRancherTile extends IndustrialAreaWorkingTile<AnimalRancherTi
                         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
                         if (((Animal) mob).mobInteract(player, InteractionHand.MAIN_HAND).consumesAction()) { //ProcessInteract
                             ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
-                            IFluidHandler fluidHandlerItem = TransferCompat.fluidItem(stack);
+                            IFluidStorage fluidHandlerItem = TransferCompat.fluidItem(stack);
                             if (fluidHandlerItem != null) {
-                                TransferCompat.fillForced(tank, fluidHandlerItem.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+                                TransferCompat.fillForced(tank, fluidHandlerItem.drain(Integer.MAX_VALUE, false), false);
                                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                                 return new WorkAction(0.35f, powerPerOperation);
                             }

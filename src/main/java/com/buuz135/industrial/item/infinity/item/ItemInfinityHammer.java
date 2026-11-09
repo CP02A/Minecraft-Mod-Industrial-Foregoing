@@ -78,7 +78,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.HashMap;
 import java.util.List;
@@ -319,7 +319,7 @@ public class ItemInfinityHammer extends ItemInfinity {
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD)
-        ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
+        ), new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
     }
 }

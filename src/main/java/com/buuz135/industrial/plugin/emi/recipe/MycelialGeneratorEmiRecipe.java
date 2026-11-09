@@ -88,7 +88,7 @@ public class MycelialGeneratorEmiRecipe extends CustomEmiRecipe {
             for (int i = 0; i < type.getInputs().length; i++) {
                 if (type.getInputs()[i] == IMycelialGeneratorType.Input.SLOT) {
                     int finalI = i;
-                    SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 20 * i, Minecraft.getInstance().font.lineHeight / 2, 0, 0, 1, integer -> Pair.of(1, 1), integer -> ItemStack.EMPTY, true, integer -> new Color(type.getInputColors()[finalI].getFireworkColor()), integer -> true, 1);
+                    SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 20 * i, Minecraft.getInstance().font.lineHeight / 2, 0, 0, 1, integer -> Pair.of(1, 1), integer -> ItemStack.EMPTY, true, integer -> new Color(type.getInputColors()[finalI].getFireworkColor()), integer -> true, 1);
                 }
             }
             int x = 20 * type.getInputs().length + 3;

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:gold_gear"
+        "recipes": "industrialforegoing:gold_gear"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

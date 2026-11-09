@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:fluid_laser_base"
+        "recipes": "industrialforegoing:fluid_laser_base"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

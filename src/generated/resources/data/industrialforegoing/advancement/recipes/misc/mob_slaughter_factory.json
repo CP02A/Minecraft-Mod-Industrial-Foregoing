@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mob_slaughter_factory"
+        "recipes": "industrialforegoing:mob_slaughter_factory"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

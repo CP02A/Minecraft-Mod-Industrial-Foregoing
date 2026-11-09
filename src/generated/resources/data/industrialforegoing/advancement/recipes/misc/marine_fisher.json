@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:marine_fisher"
+        "recipes": "industrialforegoing:marine_fisher"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

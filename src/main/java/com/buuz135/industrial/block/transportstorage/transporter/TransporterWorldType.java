@@ -34,7 +34,7 @@ import com.buuz135.industrial.utils.Reference;
 import com.google.common.collect.Sets;
 import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.buuz135.industrial.proxy.client.render.DeferredBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -49,8 +49,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
@@ -58,7 +57,7 @@ import javax.annotation.Nonnull;
 import java.util.Locale;
 import java.util.Set;
 
-public class TransporterWorldType extends FilteredTransporterType<ItemStack, IItemHandler> {
+public class TransporterWorldType extends FilteredTransporterType<ItemStack, IItemStorage> {
 
     private int extractSlot;
 
@@ -68,7 +67,7 @@ public class TransporterWorldType extends FilteredTransporterType<ItemStack, IIt
     }
 
     @Override
-    public RegulatorFilter<ItemStack, IItemHandler> createFilter() {
+    public RegulatorFilter<ItemStack, IItemStorage> createFilter() {
         return new ItemFilter(20, 20, 5, 3, 16, 64, 1024 * 8, "");
     }
 
@@ -91,7 +90,7 @@ public class TransporterWorldType extends FilteredTransporterType<ItemStack, IIt
         }
     }
 
-    private void handleExtract(@NotNull IItemHandler origin) {
+    private void handleExtract(@NotNull IItemStorage origin) {
         if (origin.getSlots() <= 0) return;
 
         if (extractSlot >= origin.getSlots()
@@ -113,7 +112,7 @@ public class TransporterWorldType extends FilteredTransporterType<ItemStack, IIt
         getLevel().addFreshEntity(item);
     }
 
-    private void handleInsert(IItemHandler origin)  {
+    private void handleInsert(IItemStorage origin)  {
         AABB aabb = new AABB(this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), this.getPos().getX() + 1, this.getPos().getY() + 1, this.getPos().getZ() + 1);
         for (ItemEntity item : this.getLevel().getEntitiesOfClass(ItemEntity.class, aabb, EntitySelector.ENTITY_STILL_ALIVE)) {
             ItemStack stack = item.getItem().copy();
@@ -124,7 +123,7 @@ public class TransporterWorldType extends FilteredTransporterType<ItemStack, IIt
             stack.setCount(Math.min(stack.getCount(), possibleAmount));
 
             int preInsertionCount = stack.getCount();
-            ItemStack insertItem = ItemHandlerHelper.insertItem(origin, stack, false);
+            ItemStack insertItem = origin.insertItem(stack, false);
             originStack.shrink(preInsertionCount - insertItem.getCount());
             if (originStack.isEmpty()) {
                 item.setItem(ItemStack.EMPTY);
@@ -135,7 +134,7 @@ public class TransporterWorldType extends FilteredTransporterType<ItemStack, IIt
         }
     }
 
-    private void findSlot(@NotNull IItemHandler itemHandler) {
+    private void findSlot(@NotNull IItemStorage itemHandler) {
         for (int i = this.extractSlot; i < itemHandler.getSlots(); i++) {
             if (!itemHandler.getStackInSlot(i).isEmpty() && getFilter().canExtract(itemHandler.getStackInSlot(i), itemHandler)) {
                 this.extractSlot = i;
@@ -151,7 +150,7 @@ public class TransporterWorldType extends FilteredTransporterType<ItemStack, IIt
     }
 
     @Override
-    public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, MultiBufferSource buffer, float frame, Level level) {
+    public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, DeferredBufferSource buffer, float frame, Level level) {
         super.renderTransfer(pos, direction, step, stack, combinedOverlayIn, buffer, frame, level);
     }
 

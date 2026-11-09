@@ -79,20 +79,20 @@ public class InfinityNukeRenderer extends EntityRenderer<InfinityNukeEntity, Inf
     @Override
     public void submit(NukeRenderState state, PoseStack matrixStackIn, SubmitNodeCollector collector, CameraRenderState camera) {
         matrixStackIn.pushPose();
-        matrixStackIn.mulPose(Axis.ZP.rotationDegrees(state.xRot - 180.0F));
+        matrixStackIn.rotate(Axis.ZP.rotationDegrees(state.xRot - 180.0F));
         matrixStackIn.translate(0, -1.35, 0.05);
         if (state.armed) {
             if (state.exploding) {
                 matrixStackIn.translate(state.shakeX / state.time, 0, state.shakeZ / state.time);
             }
-            collector.submitModel(this.nukeModelArmed, Unit.INSTANCE, matrixStackIn, RenderTypes.entityTranslucent(NUKE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+            collector.submitModel(this.nukeModelArmed, Unit.INSTANCE, matrixStackIn, RenderTypes.entityTranslucent(NUKE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             if (state.exploding && state.renderSwirl) {
                 float f = state.partialTicks + state.ticksExploding + 10;
                 float offset = f * (state.ticksExploding / 50000f);
-                collector.submitModel(this.nukeModelArmedBig, Unit.INSTANCE, matrixStackIn, RenderTypes.energySwirl(MYCELIAL_CLEAN, offset, offset), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+                collector.submitModel(this.nukeModelArmedBig, Unit.INSTANCE, matrixStackIn, RenderTypes.energySwirl(MYCELIAL_CLEAN, offset, offset), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             }
         } else {
-            collector.submitModel(this.nukeModel, Unit.INSTANCE, matrixStackIn, RenderTypes.entityTranslucent(NUKE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+            collector.submitModel(this.nukeModel, Unit.INSTANCE, matrixStackIn, RenderTypes.entityTranslucent(NUKE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         }
         matrixStackIn.popPose();
         super.submit(state, matrixStackIn, collector, camera);

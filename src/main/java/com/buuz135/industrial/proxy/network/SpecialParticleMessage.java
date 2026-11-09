@@ -24,7 +24,7 @@ package com.buuz135.industrial.proxy.network;
 
 import com.buuz135.industrial.item.infinity.OneThreeFiveHandler;
 import com.hrznstudio.titanium.network.Message;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.hrznstudio.titanium.network.MessageContext;
 
 import java.util.UUID;
 
@@ -40,11 +40,11 @@ public class SpecialParticleMessage extends Message {
     }
 
     @Override
-    protected void handleServerMessage(IPayloadContext context) {
+    protected void handleServerMessage(MessageContext context) {
     }
 
     @Override
-    public void handleClientMessage(IPayloadContext context) {
+    public void handleClientMessage(MessageContext context) {
         OneThreeFiveHandler.SPECIAL_ENTITIES.put(uuid, System.currentTimeMillis());
     }
 

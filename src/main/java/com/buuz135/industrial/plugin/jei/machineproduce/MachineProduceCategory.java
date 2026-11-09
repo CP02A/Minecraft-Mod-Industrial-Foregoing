@@ -36,7 +36,6 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -104,10 +103,10 @@ public class MachineProduceCategory implements IRecipeCategory<MachineProduceWra
 
         Ingredient outputItem = recipe.getOutputItem();
         if (outputItem == null) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 57 + 2, 5 + 2)
+            com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 57 + 2, 5 + 2)
                     .setFluidRenderer(1000, false, 12, 13)
                     .setOverlay(smallTank, 0, 0)
-                    .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getOutputFluid());
+                    , recipe.getOutputFluid());
         } else {
             List<ItemStack> output = Arrays.asList(IFIngredients.getItems(outputItem));
             builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 5)
@@ -119,9 +118,9 @@ public class MachineProduceCategory implements IRecipeCategory<MachineProduceWra
     public void draw(MachineProduceWrapper recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         getBackground().draw(guiGraphics);
         if (recipe.getOutputItem() == null) {
-            AssetUtil.drawAsset(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.TANK_SMALL), 56, Minecraft.getInstance().font.lineHeight / 2);
+            AssetUtil.drawAsset(guiGraphics, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.TANK_SMALL), 56, Minecraft.getInstance().font.lineHeight / 2);
         } else {
-            SlotsScreenAddon.drawAsset(guiGraphics, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 56, Minecraft.getInstance().font.lineHeight / 2, 0, 0, 1, integer -> Pair.of(1, 1), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.ORANGE.getFireworkColor()), integer -> true, 1);
+            SlotsScreenAddon.drawAsset(guiGraphics, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 56, Minecraft.getInstance().font.lineHeight / 2, 0, 0, 1, integer -> Pair.of(1, 1), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.ORANGE.getFireworkColor()), integer -> true, 1);
         }
     }
 }

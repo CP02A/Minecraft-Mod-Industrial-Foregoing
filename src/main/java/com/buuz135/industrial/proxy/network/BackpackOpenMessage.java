@@ -35,7 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.hrznstudio.titanium.network.MessageContext;
 
 import java.util.UUID;
 
@@ -51,7 +51,7 @@ public class BackpackOpenMessage extends Message {
     }
 
     @Override
-    protected void handleServerMessage(IPayloadContext context) {
+    protected void handleServerMessage(MessageContext context) {
         context.enqueueWork(() -> {
             Player entity = context.player();
             ItemInfinityBackpack.findFirstBackpack(entity).ifPresent(target -> {

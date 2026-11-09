@@ -41,8 +41,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -70,7 +70,7 @@ public class MeatallurgicGeneratorType implements IMycelialGeneratorType {
     }
 
     @Override
-    public List<Predicate<FluidStack>> getTankInputPredicates() {
+    public List<Predicate<TitaniumFluidStack>> getTankInputPredicates() {
         return Arrays.asList(fluidStack -> fluidStack.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get()), null);
     }
 
@@ -83,7 +83,7 @@ public class MeatallurgicGeneratorType implements IMycelialGeneratorType {
     public Pair<Integer, Integer> getTimeAndPowerGeneration(Object[] inputs) {
         if (inputs.length >= 2 && inputs[0] instanceof SidedFluidTankComponent && inputs[1] instanceof SidedInventoryComponent) {
             if (((SidedFluidTankComponent<?>) inputs[0]).getFluidAmount() >= 250 && ((SidedInventoryComponent<?>) inputs[1]).getStackInSlot(0).getCount() > 0) {
-                TransferCompat.drainForced((SidedFluidTankComponent<?>) inputs[0], 250, IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.drainForced((SidedFluidTankComponent<?>) inputs[0], 250, false);
                 IFCompat.shrinkSlot(((SidedInventoryComponent<?>) inputs[1]), 0, 1);
                 return Pair.of(20 * 20, 200);
             }
@@ -108,7 +108,7 @@ public class MeatallurgicGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<MycelialGeneratorRecipe> getRecipes(RegistryAccess registryAccess) {
-        return Collections.singletonList(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), Collections.singletonList(IFIngredients.of(Tags.Items.INGOTS))), Arrays.asList(Collections.singletonList(new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), 250)), Collections.emptyList()), 20 * 20, 100));
+        return Collections.singletonList(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), Collections.singletonList(IFIngredients.of(Tags.Items.INGOTS))), Arrays.asList(Collections.singletonList(new TitaniumFluidStack(ModuleCore.MEAT.getSourceFluid().get(), 250)), Collections.emptyList()), 20 * 20, 100));
     }
 
     @Override

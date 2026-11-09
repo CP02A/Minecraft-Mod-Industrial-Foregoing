@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.148'
     id "com.modrinth.minotaur" version "2.9.0"
     id 'net.darkhax.curseforgegradle' version '1.1.26'
 }
@@ -47,7 +47,7 @@ base {
     archivesName = mod_id
 }
 
-// Minecraft 26.1.2 ships with Java 25.
+// Minecraft 26.x ships with Java 25.
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 //minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
@@ -98,7 +98,7 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
-    implementation "com.hrznstudio:titanium:${titanium_version}"
+    implementation "com.hrznstudio:titanium-neoforge:${titanium_version}"
     // TODO(26.1.2): EMI, Patchouli, Curios, FTB Chunks, PneumaticCraft, Jade, CraftTweaker
     // have no 26.1.2 builds yet. Their integration sources are excluded below until they do.
 }

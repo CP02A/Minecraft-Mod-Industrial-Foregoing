@@ -22,7 +22,7 @@
 
 package com.buuz135.industrial.block.core.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
 
@@ -38,8 +38,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 
@@ -73,15 +72,15 @@ public class LatexProcessingUnitTile extends IndustrialProcessingTile<LatexProce
 
     @Override
     public boolean canIncrease() {
-        return latex.getFluidAmount() >= AMOUNT_LATEX && water.getFluidAmount() >= AMOUNT_WATER && ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(ModuleCore.DRY_RUBBER.get()), true).isEmpty();
+        return latex.getFluidAmount() >= AMOUNT_LATEX && water.getFluidAmount() >= AMOUNT_WATER && output.insertItem(new ItemStack(ModuleCore.DRY_RUBBER.get()), true).isEmpty();
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
-            TransferCompat.drain(latex, AMOUNT_LATEX, IFluidHandler.FluidAction.EXECUTE);
-            TransferCompat.drain(water, AMOUNT_WATER, IFluidHandler.FluidAction.EXECUTE);
-            ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(ModuleCore.DRY_RUBBER.get()), false);
+            TransferCompat.drain(latex, AMOUNT_LATEX, false);
+            TransferCompat.drain(water, AMOUNT_WATER, false);
+            output.insertItem(new ItemStack(ModuleCore.DRY_RUBBER.get()), false);
         };
     }
 

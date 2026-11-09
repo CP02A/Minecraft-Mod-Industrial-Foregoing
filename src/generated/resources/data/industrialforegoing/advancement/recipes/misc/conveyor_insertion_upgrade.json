@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:conveyor_insertion_upgrade"
+        "recipes": "industrialforegoing:conveyor_insertion_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

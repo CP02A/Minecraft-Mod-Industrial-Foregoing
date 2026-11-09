@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:block_placer"
+        "recipes": "industrialforegoing:block_placer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

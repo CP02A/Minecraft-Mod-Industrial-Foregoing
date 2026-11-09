@@ -25,7 +25,7 @@ package com.buuz135.industrial.proxy.network;
 import com.buuz135.industrial.item.infinity.InfinityStackHolder;
 import com.hrznstudio.titanium.network.Message;
 import com.hrznstudio.titanium.network.locator.PlayerInventoryFinder;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.hrznstudio.titanium.network.MessageContext;
 
 public class BackpackOpenedMessage extends Message {
 
@@ -41,11 +41,11 @@ public class BackpackOpenedMessage extends Message {
     }
 
     @Override
-    protected void handleServerMessage(IPayloadContext context) {
+    protected void handleServerMessage(MessageContext context) {
     }
 
     @Override
-    public void handleClientMessage(IPayloadContext context) {
+    public void handleClientMessage(MessageContext context) {
         context.enqueueWork(() -> {
             InfinityStackHolder.TARGET = new PlayerInventoryFinder.Target(finder, PlayerInventoryFinder.get(finder).get(), slot);
         });

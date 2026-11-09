@@ -30,7 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -80,6 +80,15 @@ public class BackpackDataManager extends SavedData {
         return manager;
     }
 
+    /**
+     * @return the backpack data of the running server, or null if there is no server on this side
+     */
+    @Nullable
+    public static BackpackDataManager getServerData() {
+        var server = com.buuz135.industrial.platform.IFServices.PLATFORM.getCurrentServer();
+        return server == null ? null : getData(server.overworld());
+    }
+
     @Nullable
     public static BackpackDataManager getData(LevelAccessor world) {
         if (world instanceof ServerLevel) {
@@ -98,7 +107,7 @@ public class BackpackDataManager extends SavedData {
         return compound;
     }
 
-    public static class BackpackItemHandler implements IItemHandler, INBTSerializable<CompoundTag> {
+    public static class BackpackItemHandler implements IItemStorage, INBTSerializable<CompoundTag> {
 
         private List<SlotDefinition> definitionList;
         private int maxAmount;
@@ -185,6 +194,43 @@ public class BackpackDataManager extends SavedData {
                 }
                 return definition.getStack().copyWithCount(amount);
             }
+        }
+
+        @Override
+        public com.hrznstudio.titanium.api.transfer.IItemSlot getSlot(int slot) {
+            return new com.hrznstudio.titanium.api.transfer.IItemSlot() {
+                @Override
+                public ItemStack getStack() {
+                    return getStackInSlot(slot);
+                }
+
+                @Override
+                public void setStack(ItemStack stack) {
+                    SlotDefinition definition = definitionList.get(slot);
+                    if (!stack.isEmpty()) definition.setStack(stack);
+                    definition.setAmount(stack.getCount());
+                }
+
+                @Override
+                public int getCapacity(ItemStack stack) {
+                    return maxAmount;
+                }
+
+                @Override
+                public boolean canInsert(ItemStack stack) {
+                    return isItemValid(slot, stack);
+                }
+
+                @Override
+                public boolean canExtract(ItemStack stack) {
+                    return true;
+                }
+
+                @Override
+                public void onContentsChanged() {
+                    markDirty();
+                }
+            };
         }
 
         @Override

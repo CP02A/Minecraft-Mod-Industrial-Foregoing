@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/simple_machine_frame"
+        "recipes": "industrialforegoing:dissolution_chamber/simple_machine_frame"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

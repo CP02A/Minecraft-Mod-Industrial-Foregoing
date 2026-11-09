@@ -87,7 +87,7 @@ public final class IFIngredients {
     }
 
     /** Replacement for {@code SizedFluidIngredient#getFluids()}: stacks carry the sized amount. */
-    public static net.neoforged.neoforge.fluids.FluidStack[] getFluids(net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient ingredient) {
-        return ingredient.ingredient().fluids().stream().map(holder -> new net.neoforged.neoforge.fluids.FluidStack(holder, ingredient.amount())).toArray(net.neoforged.neoforge.fluids.FluidStack[]::new);
+    public static com.hrznstudio.titanium.fluid.TitaniumFluidStack[] getFluids(com.buuz135.industrial.recipe.IFFluidIngredient ingredient) {
+        return ingredient.getFluids().toArray(com.hrznstudio.titanium.fluid.TitaniumFluidStack[]::new);
     }
 }

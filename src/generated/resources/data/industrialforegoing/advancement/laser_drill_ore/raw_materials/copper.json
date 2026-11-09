@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:laser_drill_ore/raw_materials/copper"
+        "recipes": "industrialforegoing:laser_drill_ore/raw_materials/copper"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

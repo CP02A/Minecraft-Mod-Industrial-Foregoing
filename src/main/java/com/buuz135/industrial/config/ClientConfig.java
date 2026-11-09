@@ -24,9 +24,9 @@ package com.buuz135.industrial.config;
 
 import com.hrznstudio.titanium.annotation.config.ConfigFile;
 import com.hrznstudio.titanium.annotation.config.ConfigVal;
-import net.neoforged.fml.config.ModConfig;
+import com.hrznstudio.titanium.annotation.config.ConfigType;
 
-@ConfigFile(value = "client-config", type = ModConfig.Type.CLIENT)
+@ConfigFile(value = "client-config", type = ConfigType.CLIENT)
 public class ClientConfig {
 
     @ConfigVal(comment = "Enables a donation button in the machines")

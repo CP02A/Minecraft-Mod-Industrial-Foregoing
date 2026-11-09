@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:sewage_composter"
+        "recipes": "industrialforegoing:sewage_composter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

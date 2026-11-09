@@ -22,155 +22,126 @@
  */
 package com.buuz135.industrial.utils;
 
+import com.buuz135.industrial.platform.IFServices;
+import com.hrznstudio.titanium.api.transfer.IEnergyStorage;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import javax.annotation.Nullable;
 
 /**
- * Bridges the pre-26.1 NeoForge handler API (IFluidHandler/IItemHandler/IEnergyStorage with
- * FluidAction/simulate flags) onto the 26.1 transfer API (ResourceHandler + Transaction).
- * <p>
- * Lets the existing machine logic keep its shape while the capabilities themselves are
- * exposed and queried through the new API.
+ * Short-hands for the storages of other blocks, entities and items (through {@link IFServices#TRANSFER}) and for
+ * Titanium tank and energy operations.
  */
 public final class TransferCompat {
 
     private TransferCompat() {
     }
 
-    // ---------------------------------------------------------------- capability lookups (legacy views)
+    // ---------------------------------------------------------------- lookups
 
     @Nullable
-    public static IFluidHandler fluidBlock(Level level, BlockPos pos, @Nullable Direction side) {
-        ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, pos, side);
-        return handler == null ? null : IFluidHandler.of(handler);
+    public static IFluidStorage fluidBlock(Level level, BlockPos pos, @Nullable Direction side) {
+        return IFServices.TRANSFER.fluidBlock(level, pos, side);
     }
 
     @Nullable
-    public static IItemHandler itemBlock(Level level, BlockPos pos, @Nullable Direction side) {
-        ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, side);
-        return handler == null ? null : IItemHandler.of(handler);
+    public static IItemStorage itemBlock(Level level, BlockPos pos, @Nullable Direction side) {
+        return IFServices.TRANSFER.itemBlock(level, pos, side);
     }
 
     @Nullable
     public static IEnergyStorage energyBlock(Level level, BlockPos pos, @Nullable Direction side) {
-        EnergyHandler handler = level.getCapability(Capabilities.Energy.BLOCK, pos, side);
-        return handler == null ? null : IEnergyStorage.of(handler);
+        return IFServices.TRANSFER.energyBlock(level, pos, side);
     }
 
     @Nullable
-    public static IFluidHandler fluidEntity(Entity entity, @Nullable Direction side) {
-        ResourceHandler<FluidResource> handler = entity.getCapability(Capabilities.Fluid.ENTITY, side);
-        return handler == null ? null : IFluidHandler.of(handler);
+    public static IFluidStorage fluidEntity(Entity entity, @Nullable Direction side) {
+        return IFServices.TRANSFER.fluidEntity(entity, side);
     }
 
     @Nullable
-    public static IItemHandler itemEntityAutomation(Entity entity, @Nullable Direction side) {
-        ResourceHandler<ItemResource> handler = entity.getCapability(Capabilities.Item.ENTITY_AUTOMATION, side);
-        return handler == null ? null : IItemHandler.of(handler);
+    public static IItemStorage itemEntityAutomation(Entity entity, @Nullable Direction side) {
+        return IFServices.TRANSFER.itemEntityAutomation(entity, side);
     }
 
     /**
-     * Legacy view of an item's fluid capability. Changes made through the returned handler are
-     * written back into {@code stack} (the stack is the container).
+     * Fluid storage of an item. Changes made through the returned storage are written into {@code stack}.
      */
     @Nullable
-    public static IFluidHandler fluidItem(ItemStack stack) {
+    public static IFluidStorage fluidItem(ItemStack stack) {
         if (stack.isEmpty()) return null;
-        ResourceHandler<FluidResource> handler = ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
-        return handler == null ? null : IFluidHandler.of(handler);
+        return IFServices.TRANSFER.fluidItem(stack);
     }
 
     @Nullable
     public static IEnergyStorage energyItem(ItemStack stack) {
         if (stack.isEmpty()) return null;
-        EnergyHandler handler = ItemAccess.forStack(stack).getCapability(Capabilities.Energy.ITEM);
-        return handler == null ? null : IEnergyStorage.of(handler);
+        return IFServices.TRANSFER.energyItem(stack);
     }
 
     @Nullable
-    public static IItemHandler itemItem(ItemStack stack) {
+    public static IItemStorage itemItem(ItemStack stack) {
         if (stack.isEmpty()) return null;
-        ResourceHandler<ItemResource> handler = ItemAccess.forStack(stack).getCapability(Capabilities.Item.ITEM);
-        return handler == null ? null : IItemHandler.of(handler);
+        return IFServices.TRANSFER.itemItem(stack);
+    }
+
+    /**
+     * @return the first fluid contained in the item, or empty
+     */
+    public static TitaniumFluidStack fluidContained(ItemStack stack) {
+        IFluidStorage storage = fluidItem(stack.copyWithCount(1));
+        if (storage == null) return TitaniumFluidStack.EMPTY;
+        for (int i = 0; i < storage.getTanks(); i++) {
+            TitaniumFluidStack fluid = storage.getFluidInTank(i);
+            if (!fluid.isEmpty()) return fluid;
+        }
+        return TitaniumFluidStack.EMPTY;
     }
 
     // ---------------------------------------------------------------- tanks
 
-    /** Legacy {@code IFluidHandler#fill} on any fluid resource handler. */
-    public static int fill(ResourceHandler<FluidResource> handler, FluidStack stack, IFluidHandler.FluidAction action) {
-        return IFluidHandler.of(handler).fill(stack, action);
+    public static int fill(IFluidStorage handler, TitaniumFluidStack stack, boolean simulate) {
+        return handler.fill(stack, simulate);
     }
 
-    /** Legacy {@code IFluidHandler#drain(int, FluidAction)} on any fluid resource handler. */
-    public static FluidStack drain(ResourceHandler<FluidResource> handler, int amount, IFluidHandler.FluidAction action) {
-        return IFluidHandler.of(handler).drain(amount, action);
+    public static TitaniumFluidStack drain(IFluidStorage handler, int amount, boolean simulate) {
+        return handler.drain(amount, simulate);
     }
 
-    /** Legacy {@code IFluidHandler#drain(FluidStack, FluidAction)} on any fluid resource handler. */
-    public static FluidStack drain(ResourceHandler<FluidResource> handler, FluidStack stack, IFluidHandler.FluidAction action) {
-        return IFluidHandler.of(handler).drain(stack, action);
+    public static TitaniumFluidStack drain(IFluidStorage handler, TitaniumFluidStack stack, boolean simulate) {
+        return handler.drain(stack, simulate);
     }
 
-    /** Old Titanium {@code FluidTankComponent#fillForced}: ignores the tank's fill/drain action. */
-    public static int fillForced(FluidTankComponent<?> tank, FluidStack stack, IFluidHandler.FluidAction action) {
-        if (stack.isEmpty()) return 0;
-        try (var tx = Transaction.openRoot()) {
-            int inserted = tank.insertForced(FluidResource.of(stack), stack.getAmount(), tx);
-            if (action.execute()) tx.commit();
-            return inserted;
-        }
+    /**
+     * Fills the tank ignoring its fill/drain action.
+     */
+    public static int fillForced(FluidTankComponent<?> tank, TitaniumFluidStack stack, boolean simulate) {
+        return tank.fillForced(stack, simulate);
     }
 
-    /** Old Titanium {@code FluidTankComponent#drainForced(int, FluidAction)}. */
-    public static FluidStack drainForced(FluidTankComponent<?> tank, int amount, IFluidHandler.FluidAction action) {
-        FluidStack current = tank.getFluid();
-        if (current.isEmpty() || amount <= 0) return FluidStack.EMPTY;
-        FluidResource resource = FluidResource.of(current);
-        try (var tx = Transaction.openRoot()) {
-            int extracted = tank.extractForced(resource, amount, tx);
-            if (action.execute()) tx.commit();
-            return resource.toStack(extracted);
-        }
+    public static TitaniumFluidStack drainForced(FluidTankComponent<?> tank, int amount, boolean simulate) {
+        return tank.drainForced(amount, simulate);
     }
 
-    /** Old Titanium {@code FluidTankComponent#drainForced(FluidStack, FluidAction)}. */
-    public static FluidStack drainForced(FluidTankComponent<?> tank, FluidStack stack, IFluidHandler.FluidAction action) {
-        if (stack.isEmpty() || !FluidStack.isSameFluidSameComponents(stack, tank.getFluid())) return FluidStack.EMPTY;
-        return drainForced(tank, stack.getAmount(), action);
+    public static TitaniumFluidStack drainForced(FluidTankComponent<?> tank, TitaniumFluidStack stack, boolean simulate) {
+        return tank.drainForced(stack, simulate);
     }
 
     // ---------------------------------------------------------------- energy
 
-    public static int receiveEnergy(EnergyHandler handler, int amount, boolean simulate) {
-        try (var tx = Transaction.openRoot()) {
-            int inserted = handler.insert(amount, tx);
-            if (!simulate) tx.commit();
-            return inserted;
-        }
+    public static int receiveEnergy(IEnergyStorage handler, int amount, boolean simulate) {
+        return handler.receiveEnergy(amount, simulate);
     }
 
-    public static int extractEnergy(EnergyHandler handler, int amount, boolean simulate) {
-        try (var tx = Transaction.openRoot()) {
-            int extracted = handler.extract(amount, tx);
-            if (!simulate) tx.commit();
-            return extracted;
-        }
+    public static int extractEnergy(IEnergyStorage handler, int amount, boolean simulate) {
+        return handler.extractEnergy(amount, simulate);
     }
 }

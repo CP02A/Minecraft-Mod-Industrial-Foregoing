@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:hydroponic_simulation_processor"
+        "recipes": "industrialforegoing:hydroponic_simulation_processor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

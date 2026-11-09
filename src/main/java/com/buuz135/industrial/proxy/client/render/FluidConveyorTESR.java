@@ -42,7 +42,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.joml.Matrix4f;
 
 public class FluidConveyorTESR implements BlockEntityRenderer<ConveyorTile, FluidConveyorTESR.FluidConveyorRenderState> {
@@ -62,7 +62,7 @@ public class FluidConveyorTESR implements BlockEntityRenderer<ConveyorTile, Flui
     @Override
     public void extractRenderState(ConveyorTile te, FluidConveyorRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
         BlockEntityRenderState.extractBase(te, state, breakProgress);
-        state.fluid = te.getTank().getFluidAmount() > 0 ? te.getTank().getFluid().copy() : FluidStack.EMPTY;
+        state.fluid = te.getTank().getFluidAmount() > 0 ? te.getTank().getFluid().copy() : TitaniumFluidStack.EMPTY;
         if (state.fluid.isEmpty() || te.getLevel() == null) return;
         Direction facing = te.getFacing();
         state.facing = facing;
@@ -79,17 +79,17 @@ public class FluidConveyorTESR implements BlockEntityRenderer<ConveyorTile, Flui
         Direction facing = state.facing;
         if (facing == Direction.NORTH) {
             matrixStack.translate(1, 0, 1);
-            matrixStack.mulPose(Axis.YP.rotationDegrees(180));
+            matrixStack.rotate(Axis.YP.rotationDegrees(180));
         }
         if (facing == Direction.EAST) {
             matrixStack.translate(0, 0, 1);
-            matrixStack.mulPose(Axis.YP.rotationDegrees(90));
+            matrixStack.rotate(Axis.YP.rotationDegrees(90));
         }
         if (facing == Direction.WEST) {
             matrixStack.translate(1, 0, 0);
-            matrixStack.mulPose(Axis.YN.rotationDegrees(90));
+            matrixStack.rotate(Axis.YN.rotationDegrees(90));
         }
-        FluidStack fluid = state.fluid;
+        TitaniumFluidStack fluid = state.fluid;
         TextureAtlasSprite flow = FluidUtils.getFlowingSprite(fluid.getFluid());
         TextureAtlasSprite still = FluidUtils.getStillSprite(fluid.getFluid());
         int color = FluidUtils.getTint(fluid);
@@ -139,7 +139,7 @@ public class FluidConveyorTESR implements BlockEntityRenderer<ConveyorTile, Flui
     }
 
     public static class FluidConveyorRenderState extends BlockEntityRenderState {
-        public FluidStack fluid = FluidStack.EMPTY;
+        public TitaniumFluidStack fluid = TitaniumFluidStack.EMPTY;
         public Direction facing = Direction.NORTH;
         public boolean renderPrev;
         public boolean renderNext;

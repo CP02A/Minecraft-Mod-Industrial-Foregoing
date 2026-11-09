@@ -22,7 +22,7 @@
 
 package com.buuz135.industrial.block.transportstorage.conveyor;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.api.IBlockContainer;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.api.conveyor.ConveyorUpgradeFactory;
@@ -51,13 +51,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.BlockCapability;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.IFluidTank;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.buuz135.industrial.utils.FluidTank;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -92,7 +89,7 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
         if (getWorld().isClientSide())
             return;
         if (entity instanceof ItemEntity) {
-            getHandlerCapability(Capabilities.Item.BLOCK, Capabilities.Item.ENTITY_AUTOMATION).map(IItemHandler::of).ifPresent(handler -> {
+            getItemHandler().ifPresent(handler -> {
                 if (getWorkingBox().bounds().move(getPos()).inflate(0.01).intersects(entity.getBoundingBox())) {
                     if (whitelist != filter.matches((ItemEntity) entity)) return;
                     ItemStack stack = ((ItemEntity) entity).getItem();
@@ -117,25 +114,34 @@ public class ConveyorInsertionUpgrade extends ConveyorUpgrade {
         if (getWorld().isClientSide())
             return;
         if (getWorld().getGameTime() % 2 == 0 && getContainer() instanceof ConveyorTile) {
-            IFluidTank tank = ((ConveyorTile) getContainer()).getTank();
-            getHandlerCapability(Capabilities.Fluid.BLOCK, Capabilities.Fluid.ENTITY).map(IFluidHandler::of).ifPresent(fluidHandler -> {
-                if (!tank.drain(50, IFluidHandler.FluidAction.SIMULATE).isEmpty() && fluidHandler.fill(tank.drain(50, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) > 0 && whitelist == filter.matches(tank.drain(50, IFluidHandler.FluidAction.SIMULATE))) {
-                    FluidStack drain = tank.drain(fluidHandler.fill(tank.drain(50, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+            FluidTank tank = ((ConveyorTile) getContainer()).getTank();
+            getFluidHandler().ifPresent(fluidHandler -> {
+                if (!tank.drain(50, true).isEmpty() && fluidHandler.fill(tank.drain(50, true), true) > 0 && whitelist == filter.matches(tank.drain(50, true))) {
+                    TitaniumFluidStack drain = tank.drain(fluidHandler.fill(tank.drain(50, true), false), false);
                     if (!drain.isEmpty() && drain.getAmount() > 0) getContainer().requestFluidSync();
                 }
             });
         }
     }
 
-    private <T> Optional<T> getHandlerCapability(BlockCapability<T, Direction> capability, EntityCapability<T, Direction> entityCapability) {
+    private Optional<IItemStorage> getItemHandler() {
         BlockPos offsetPos = getPos().relative(getSide());
-        var cap = getWorld().getCapability(capability, offsetPos, getSide().getOpposite());
-        if (cap != null)
-            return Optional.of(cap);
-        for (Entity entity : getWorld().getEntitiesOfClass(Entity.class, new AABB(0, 0, 0, 1, 1, 1).move(offsetPos)/*, EntitySelectors.NOT_SPECTATING*/)) {
-            var entityCap = entity.getCapability(entityCapability, entity instanceof ServerPlayer ? null : getSide().getOpposite());
-            if (entityCap != null)
-                return Optional.of(entityCap);
+        var storage = com.buuz135.industrial.utils.TransferCompat.itemBlock(getWorld(), offsetPos, getSide().getOpposite());
+        if (storage != null) return Optional.of(storage);
+        for (Entity entity : getWorld().getEntitiesOfClass(Entity.class, new AABB(0, 0, 0, 1, 1, 1).move(offsetPos))) {
+            var entityStorage = com.buuz135.industrial.utils.TransferCompat.itemEntityAutomation(entity, entity instanceof ServerPlayer ? null : getSide().getOpposite());
+            if (entityStorage != null) return Optional.of(entityStorage);
+        }
+        return Optional.empty();
+    }
+
+    private Optional<IFluidStorage> getFluidHandler() {
+        BlockPos offsetPos = getPos().relative(getSide());
+        var storage = com.buuz135.industrial.utils.TransferCompat.fluidBlock(getWorld(), offsetPos, getSide().getOpposite());
+        if (storage != null) return Optional.of(storage);
+        for (Entity entity : getWorld().getEntitiesOfClass(Entity.class, new AABB(0, 0, 0, 1, 1, 1).move(offsetPos))) {
+            var entityStorage = com.buuz135.industrial.utils.TransferCompat.fluidEntity(entity, entity instanceof ServerPlayer ? null : getSide().getOpposite());
+            if (entityStorage != null) return Optional.of(entityStorage);
         }
         return Optional.empty();
     }

@@ -12,7 +12,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:laser_drill_ore/raw_materials/aluminum"
+        "recipes": "industrialforegoing:laser_drill_ore/raw_materials/aluminum"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,8 +1,8 @@
 package com.buuz135.industrial.config;
 
 import com.hrznstudio.titanium.annotation.config.ConfigFile;
-import net.neoforged.fml.config.ModConfig;
+import com.hrznstudio.titanium.annotation.config.ConfigType;
 
-@ConfigFile(value = "item-core", type = ModConfig.Type.COMMON)
+@ConfigFile(value = "item-core", type = ConfigType.COMMON)
 public class ItemCoreConfig {
 }

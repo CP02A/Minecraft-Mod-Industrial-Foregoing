@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/infinity_hammer"
+        "recipes": "industrialforegoing:dissolution_chamber/infinity_hammer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

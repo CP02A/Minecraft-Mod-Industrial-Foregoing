@@ -38,9 +38,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 
@@ -75,7 +75,7 @@ public class FluidCollectorTile extends IndustrialAreaWorkingTile<FluidCollector
                     } else {
                         level.setBlockAndUpdate(pointed, Blocks.AIR.defaultBlockState());
                     }
-                    TransferCompat.fillForced(tank, new FluidStack(fluid, FluidType.BUCKET_VOLUME), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(tank, new TitaniumFluidStack(fluid, FluidType.BUCKET_VOLUME), false);
                     increasePointer();
                     return new WorkAction(1, getPowerPerOperation);
                 }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:infinity_charger"
+        "recipes": "industrialforegoing:infinity_charger"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

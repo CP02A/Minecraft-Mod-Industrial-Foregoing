@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:animal_baby_separator"
+        "recipes": "industrialforegoing:animal_baby_separator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

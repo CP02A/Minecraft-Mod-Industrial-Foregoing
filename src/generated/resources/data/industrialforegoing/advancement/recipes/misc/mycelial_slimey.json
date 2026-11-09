@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_slimey"
+        "recipes": "industrialforegoing:mycelial_slimey"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

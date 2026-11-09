@@ -27,8 +27,7 @@ import com.hrznstudio.titanium.component.fluid.FluidTankComponent;
 import com.hrznstudio.titanium.component.fluid.SidedFluidTankComponent;
 import com.hrznstudio.titanium.component.sideness.IFacingComponent;
 import net.minecraft.world.item.DyeColor;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.function.Predicate;
 
@@ -38,20 +37,14 @@ import java.util.function.Predicate;
  */
 public class IFSidedFluidTankComponent<T extends IComponentHarness> extends SidedFluidTankComponent<T> {
 
-    private Predicate<FluidStack> validator = stack -> true;
-
     public IFSidedFluidTankComponent(String name, int amount, int posX, int posY, int pos) {
         super(name, amount, posX, posY, pos);
     }
 
-    public IFSidedFluidTankComponent<T> setValidator(Predicate<FluidStack> validator) {
-        this.validator = validator;
-        return this;
-    }
-
     @Override
-    public boolean isValid(int index, FluidResource resource) {
-        return super.isValid(index, resource) && (resource.isEmpty() || validator.test(resource.toStack(1)));
+    public IFSidedFluidTankComponent<T> setValidator(Predicate<TitaniumFluidStack> validator) {
+        super.setValidator(validator);
+        return this;
     }
 
     @Override

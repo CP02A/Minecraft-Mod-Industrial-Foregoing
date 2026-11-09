@@ -23,8 +23,8 @@
 package com.buuz135.industrial.config;
 
 import com.hrznstudio.titanium.annotation.config.ConfigFile;
-import net.neoforged.fml.config.ModConfig;
+import com.hrznstudio.titanium.annotation.config.ConfigType;
 
-@ConfigFile(value = "machine-generator", type = ModConfig.Type.COMMON)
+@ConfigFile(value = "machine-generator", type = ConfigType.COMMON)
 public class MachineGeneratorConfig {
 }

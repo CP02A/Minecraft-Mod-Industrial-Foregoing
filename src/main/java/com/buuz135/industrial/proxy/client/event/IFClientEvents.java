@@ -28,7 +28,6 @@ import com.buuz135.industrial.module.ModuleTool;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
@@ -65,12 +64,15 @@ public class IFClientEvents {
                 }
             });
             // Replaces the vanilla outline (the old code cancelled RenderHighlightEvent and drew every block of the area)
-            event.addCustomRenderer((renderState, buffer, stack, translucentPass, levelRenderState) -> {
-                VertexConsumer builder = buffer.getBuffer(RenderTypes.lines());
-                float lineWidth = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
+            event.addCustomRenderer((renderState, submitNodeCollector, poseStack, levelRenderState) -> {
+                net.minecraft.world.phys.Vec3 cameraPos = levelRenderState.cameraRenderState.pos;
+                float lineWidth = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
                 for (Pair<BlockPos, VoxelShape> pair : shapes) {
                     BlockPos blockPos = pair.getLeft();
-                    ShapeRenderer.renderShape(stack, builder, pair.getRight(), blockPos.getX() - d0, blockPos.getY() - d1, blockPos.getZ() - d2, 0x59000000, lineWidth);
+                    poseStack.pushPose();
+                    poseStack.translate(blockPos.getX() - cameraPos.x, blockPos.getY() - cameraPos.y, blockPos.getZ() - cameraPos.z);
+                    submitNodeCollector.submitShapeOutline(poseStack, pair.getRight(), RenderTypes.linesTranslucent(), 0x59000000, lineWidth, renderState.isTranslucent());
+                    poseStack.popPose();
                 }
                 return true;
             });
@@ -78,5 +80,5 @@ public class IFClientEvents {
     }
 
     // TODO(26.1 port): the old RenderPlayerEvent.Pre handler (start using the infinity drill on other players) compared an Item to a
-    //  DeferredHolder and therefore never ran; it was dropped instead of being ported to the render-state based RenderPlayerEvent.
+    //  RegistryEntry and therefore never ran; it was dropped instead of being ported to the render-state based RenderPlayerEvent.
 }

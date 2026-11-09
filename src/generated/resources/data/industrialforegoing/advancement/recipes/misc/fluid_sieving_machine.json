@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:fluid_sieving_machine"
+        "recipes": "industrialforegoing:fluid_sieving_machine"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

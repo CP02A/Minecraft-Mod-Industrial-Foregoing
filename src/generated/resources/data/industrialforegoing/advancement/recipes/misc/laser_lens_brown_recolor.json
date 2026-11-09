@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:laser_lens_brown_recolor"
+        "recipes": "industrialforegoing:laser_lens_brown_recolor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

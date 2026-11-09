@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "c": "#c:gears/diamond",
     "m": "#industrialforegoing:machine_frame/advanced",

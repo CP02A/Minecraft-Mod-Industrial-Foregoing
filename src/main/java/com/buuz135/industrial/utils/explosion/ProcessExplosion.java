@@ -161,7 +161,7 @@ public class ProcessExplosion {
                     double coreHeight = coreFalloff * maxCoreHeight;
                     double edgeNoise = Math.max(0, (-radialPos + 0.2) * 5);
                     double edgeScatter = edgeNoise * world.getRandom().nextInt(10);
-                    double sim = noise.getValue(x / 50D, z / 50D);
+                    double sim = noise.get(x / 50D, z / 50D);
                     edgeNoise = 1 + (Math.abs(sim) * edgeNoise * 8);
 
                     double power = (10000 * radialPos * radialPos * radialPos * angularLoad * edgeNoise) + edgeScatter;
@@ -349,7 +349,7 @@ public class ProcessExplosion {
         //LogHelper.startTimer("Adding Blocks For Removal");
         final BlockPos pos = new BlockPos((int) origin.x(), (int) origin.y(), (int) origin.z());
         new Thread(() -> {
-            List<Entity> list = world.getEntitiesOfClass(Entity.class, new AABB(pos.getCenter(), pos.offset(1, 1, 1).getCenter()).inflate(radius * 2.5, radius * 2.5, radius * 2.5));
+            List<Entity> list = world.getEntitiesOfClass(Entity.class, new AABB(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.world.phys.Vec3.atCenterOf(pos.offset(1, 1, 1))).inflate(radius * 2.5, radius * 2.5, radius * 2.5));
             for (Entity e : list) {
                 if (e instanceof Cat) continue;
                 float dmg = 10000F;

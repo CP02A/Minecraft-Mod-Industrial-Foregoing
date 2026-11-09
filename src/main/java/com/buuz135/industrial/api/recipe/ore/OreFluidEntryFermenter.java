@@ -23,23 +23,23 @@
 package com.buuz135.industrial.api.recipe.ore;
 
 
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 public class OreFluidEntryFermenter {
 
-    private final FluidStack input;
-    private final FluidStack output;
+    private final TitaniumFluidStack input;
+    private final TitaniumFluidStack output;
 
-    public OreFluidEntryFermenter(FluidStack input, FluidStack output) {
+    public OreFluidEntryFermenter(TitaniumFluidStack input, TitaniumFluidStack output) {
         this.input = input;
         this.output = output;
     }
 
-    public FluidStack getInput() {
+    public TitaniumFluidStack getInput() {
         return input;
     }
 
-    public FluidStack getOutput() {
+    public TitaniumFluidStack getOutput() {
         return output;
     }
 }

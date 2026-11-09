@@ -38,7 +38,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.buuz135.industrial.proxy.client.render.DeferredBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -52,8 +52,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -63,7 +62,7 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 
-public class TransporterItemType extends FilteredTransporterType<ItemStack, IItemHandler> {
+public class TransporterItemType extends FilteredTransporterType<ItemStack, IItemStorage> {
 
     public static final int QUEUE_SIZE = 6;
 
@@ -84,7 +83,7 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
     }
 
     @Override
-    public RegulatorFilter<ItemStack, IItemHandler> createFilter() {
+    public RegulatorFilter<ItemStack, IItemStorage> createFilter() {
         return new ItemFilter(20, 20, 5, 3, 16, 64, 1024 * 8, "");
     }
 
@@ -137,10 +136,10 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
                 simulatedAmount = Math.min(amount, simulatedAmount);
 
                 if (!extracted.isEmpty() && simulatedAmount > 0) {
-                    ItemStack returned = ItemHandlerHelper.insertItem(destination, extracted, true);
+                    ItemStack returned = destination.insertItem(extracted, true);
                     if (returned.isEmpty() || amount - returned.getCount() > 0) {
                         extracted = origin.extractItem(extractSlot, returned.isEmpty() ? simulatedAmount : simulatedAmount - returned.getCount(), false);
-                        ItemHandlerHelper.insertItem(destination, extracted, false);
+                        destination.insertItem(extracted, false);
                         itemTransporter.addTransferedStack(getSide(), extracted);
                     } else {
                         this.extractSlot++;
@@ -167,7 +166,7 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
         }
     }
 
-    private void findSlot(@NotNull IItemHandler origin, IItemHandler destination, TransporterItemType otherTile) {
+    private void findSlot(@NotNull IItemStorage origin, IItemStorage destination, TransporterItemType otherTile) {
         for (int i = this.extractSlot; i < origin.getSlots(); i++) {
             if (!origin.getStackInSlot(i).isEmpty()
                 && this.getFilter().canExtract(origin.getStackInSlot(i), origin)
@@ -190,7 +189,7 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
     }
 
     @Override
-    public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, MultiBufferSource buffer, float frame, Level level) {
+    public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, DeferredBufferSource buffer, float frame, Level level) {
         super.renderTransfer(pos, direction, step, stack, combinedOverlayIn, buffer, frame, level);
         if (step < queue.computeIfAbsent(direction, v -> new ArrayList<>()).size()) {
             float scale = 0.10f;
@@ -200,9 +199,9 @@ public class TransporterItemType extends FilteredTransporterType<ItemStack, IIte
                 TransporterTESR.renderItem(itemStack, ItemDisplayContext.NONE, 0xF000F0, combinedOverlayIn, stack, buffer, level);
             } else {
                 stack.pushPose();
-                stack.mulPose(TransporterTESR.cameraOrientation());
-                //stack.mulPose(Axis.ZP.rotationDegrees(90f));
-                stack.mulPose(Axis.XP.rotationDegrees(-90f));
+                stack.rotate(TransporterTESR.cameraOrientation());
+                //stack.rotate(Axis.ZP.rotationDegrees(90f));
+                stack.rotate(Axis.XP.rotationDegrees(-90f));
 
                 VertexConsumer buffer1 = buffer.getBuffer(TransporterTESR.TYPE);
 

@@ -35,7 +35,7 @@ import com.hrznstudio.titanium.tab.TitaniumTab;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.hrznstudio.titanium.registry.RegistryEntry;
 
 
 public class ModuleAgricultureHusbandry implements IModule {
@@ -56,7 +56,7 @@ public class ModuleAgricultureHusbandry implements IModule {
     public static BlockWithTile SIMULATED_HYDROPONIC_BED = IndustrialForegoing.INSTANCE.getRegistries().registerBlockWithTileItem("simulated_hydroponic_bed", () -> new SimulatedHydroponicBedBlock(), blockRegistryObject -> () -> new IndustrialBlockItem(blockRegistryObject.get(), TAB_AG_HUS), TAB_AG_HUS);
     public static BlockWithTile MOB_DUPLICATOR = IndustrialForegoing.INSTANCE.getRegistries().registerBlockWithTileItem("mob_duplicator", () -> new MobDuplicatorBlock(), blockRegistryObject -> () -> new IndustrialBlockItem(blockRegistryObject.get(), TAB_AG_HUS), TAB_AG_HUS);
     public static BlockWithTile WITHER_BUILDER = IndustrialForegoing.INSTANCE.getRegistries().registerBlockWithTileItem("wither_builder", () -> new WitherBuilderBlock(), blockRegistryObject -> () -> new IndustrialBlockItem(blockRegistryObject.get(), TAB_AG_HUS), TAB_AG_HUS);
-    public static DeferredHolder<Item, Item> HYDROPONIC_SIMULATION_PROCESSOR = IndustrialForegoing.INSTANCE.getRegistries().registerGeneric(Registries.ITEM, "hydroponic_simulation_processor", () -> new HydroponicSimulationProcessorItem(TAB_AG_HUS));
+    public static RegistryEntry<Item, Item> HYDROPONIC_SIMULATION_PROCESSOR = IndustrialForegoing.INSTANCE.getRegistries().registerGeneric(Registries.ITEM, "hydroponic_simulation_processor", () -> new HydroponicSimulationProcessorItem(TAB_AG_HUS));
 
 
     @Override

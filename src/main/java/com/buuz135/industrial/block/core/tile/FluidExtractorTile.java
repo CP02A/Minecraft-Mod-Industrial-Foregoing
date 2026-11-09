@@ -40,8 +40,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -81,9 +81,9 @@ public class FluidExtractorTile extends IndustrialAreaWorkingTile<FluidExtractor
 
                 FluidExtractionProgress extractionProgress = EXTRACTION.computeIfAbsent(this.level.dimensionType(), dimensionType -> new HashMap<>()).computeIfAbsent(this.level.getChunkAt(pos).getPos(), chunkPos -> new HashMap<>()).computeIfAbsent(pos, pos1 -> new FluidExtractionProgress(this.level));
                 if (currentRecipe.outputsLatex()) {
-                    TransferCompat.fillForced(tank, new FluidStack(currentRecipe.getOutput().getFluid(), currentRecipe.getOutput().getAmount() * (powered ? 3 : 1)), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(tank, new TitaniumFluidStack(currentRecipe.getOutput().getFluid(), currentRecipe.getOutput().getAmount() * (powered ? 3 : 1)), false);
                 } else {
-                    TransferCompat.fillForced(tank, currentRecipe.getOutput().copy(), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(tank, currentRecipe.getOutput().copy(), false);
                 }
                 if (this.level.getRandom().nextDouble() <= currentRecipe.breakChance) {
                     extractionProgress.setProgress(extractionProgress.getProgress() + 1);
@@ -92,7 +92,7 @@ public class FluidExtractorTile extends IndustrialAreaWorkingTile<FluidExtractor
                     extractionProgress.setProgress(0);
                     this.level.setBlockAndUpdate(pos, currentRecipe.result);
                     if (currentRecipe.outputsLatex()) {
-                        TransferCompat.fillForced(tank, new FluidStack(currentRecipe.getOutput().getFluid(), currentRecipe.getOutput().getAmount() * (powered ? 200 : 1)), IFluidHandler.FluidAction.EXECUTE);
+                        TransferCompat.fillForced(tank, new TitaniumFluidStack(currentRecipe.getOutput().getFluid(), currentRecipe.getOutput().getAmount() * (powered ? 200 : 1)), false);
                     }
                 }
                 if (powered)

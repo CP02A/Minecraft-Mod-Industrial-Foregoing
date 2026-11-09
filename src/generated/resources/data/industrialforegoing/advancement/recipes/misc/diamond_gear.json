@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:diamond_gear"
+        "recipes": "industrialforegoing:diamond_gear"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

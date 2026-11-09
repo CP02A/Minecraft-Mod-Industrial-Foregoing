@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_halitosis"
+        "recipes": "industrialforegoing:mycelial_halitosis"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

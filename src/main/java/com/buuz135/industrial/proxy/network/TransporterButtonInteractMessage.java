@@ -28,7 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.hrznstudio.titanium.network.MessageContext;
 
 public class TransporterButtonInteractMessage extends Message {
 
@@ -49,7 +49,7 @@ public class TransporterButtonInteractMessage extends Message {
     }
 
     @Override
-    protected void handleServerMessage(IPayloadContext context) {
+    protected void handleServerMessage(MessageContext context) {
         context.enqueueWork(() -> {
             BlockEntity entity = context.player().level().getBlockEntity(pos);
             Direction facing = Direction.from3DDataValue(this.facing);

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:wither_builder"
+        "recipes": "industrialforegoing:wither_builder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

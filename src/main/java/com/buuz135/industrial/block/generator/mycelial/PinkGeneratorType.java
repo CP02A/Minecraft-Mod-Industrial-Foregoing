@@ -40,7 +40,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -68,7 +68,7 @@ public class PinkGeneratorType implements IMycelialGeneratorType {
     }
 
     @Override
-    public List<Predicate<FluidStack>> getTankInputPredicates() {
+    public List<Predicate<TitaniumFluidStack>> getTankInputPredicates() {
         return new ArrayList<>();
     }
 
@@ -94,7 +94,7 @@ public class PinkGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public Item getDisplay() {
-        return Items.PINK_DYE;
+        return Items.DYE.pink();
     }
 
     @Override
@@ -114,7 +114,7 @@ public class PinkGeneratorType implements IMycelialGeneratorType {
     @Override
     public IFShapedRecipeBuilder addIngredients(IFShapedRecipeBuilder recipeBuilder) {
         recipeBuilder = recipeBuilder.define('B', Tags.Items.DYES_PINK)
-                .define('C', Blocks.PINK_WOOL)
+                .define('C', Blocks.WOOL.pink())
                 .define('M', IndustrialTags.Items.MACHINE_FRAME_SIMPLE);
         return recipeBuilder;
     }

@@ -31,7 +31,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -64,12 +64,12 @@ public class InfinityTridentRenderer extends EntityRenderer<InfinityTridentEntit
     @Override
     public void submit(ThrownTridentRenderState state, PoseStack matrixStackIn, SubmitNodeCollector collector, CameraRenderState camera) {
         matrixStackIn.pushPose();
-        matrixStackIn.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
-        matrixStackIn.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
+        matrixStackIn.rotate(Axis.YP.rotationDegrees(state.yRot - 90.0F));
+        matrixStackIn.rotate(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
         matrixStackIn.translate(0.5, -0.5, -0.5);
-        collector.order(0).submitModel(this.tridentModel, Unit.INSTANCE, matrixStackIn, this.tridentModel.renderType(TRIDENT), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.order(0).submitModel(this.tridentModel, Unit.INSTANCE, matrixStackIn, this.tridentModel.renderType(TRIDENT), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         if (state.isFoil) {
-            collector.order(1).submitModel(this.tridentModel, Unit.INSTANCE, matrixStackIn, ItemFeatureRenderer.getFoilRenderType(this.tridentModel.renderType(TRIDENT), false), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+            collector.order(1).submitModel(this.tridentModel, Unit.INSTANCE, matrixStackIn, RenderTypes.entitySolidGlint(TRIDENT), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         }
         matrixStackIn.popPose();
         super.submit(state, matrixStackIn, collector, camera);

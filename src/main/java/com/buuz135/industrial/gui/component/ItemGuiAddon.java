@@ -77,7 +77,7 @@ public abstract class ItemGuiAddon extends BasicScreenAddon {
 
     @Override
     public List<Component> getTooltipLines() {
-        return this.tooltip ? Minecraft.getInstance().screen.getTooltipFromItem(Minecraft.getInstance(), getItemStack()) : new ArrayList<>();
+        return this.tooltip ? Minecraft.getInstance().gui.screen().getTooltipFromItem(Minecraft.getInstance(), getItemStack()) : new ArrayList<>();
     }
 
     public abstract ItemStack getItemStack();

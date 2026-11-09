@@ -71,7 +71,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -141,7 +141,7 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
             }
         });
         this.addGuiAddonFactory(() -> {
-            var edit = new EditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(this.miningDepth + "")) {
+            var edit = new com.buuz135.industrial.gui.FilteredEditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(this.miningDepth + "")) {
                 @Override
                 public String getValue() {
                     return miningDepth + "";
@@ -216,11 +216,11 @@ public class FluidLaserBaseTile extends IndustrialMachineTile<FluidLaserBaseTile
                     }
 
                     candidate.hurt(candidate.damageSources().generic(), 5);
-                    TransferCompat.fillForced(output, IFIngredients.getFluids(recipe.output)[0].copy(), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(output, IFIngredients.getFluids(recipe.output)[0].copy(), false);
                     return;
                 }
             } else {
-                TransferCompat.fillForced(output, IFIngredients.getFluids(recipe.output)[0].copy(), IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.fillForced(output, IFIngredients.getFluids(recipe.output)[0].copy(), false);
                 return;
             }
         }

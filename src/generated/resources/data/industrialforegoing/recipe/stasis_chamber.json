@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "g": "minecraft:ghast_tear",
     "i": "#c:gears/gold",

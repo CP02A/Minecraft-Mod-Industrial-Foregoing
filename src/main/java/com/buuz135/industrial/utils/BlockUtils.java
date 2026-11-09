@@ -112,9 +112,8 @@ public class BlockUtils {
     }
 
     public static boolean canBlockBeBroken(Level world, BlockPos pos, String uuid) {
-        net.neoforged.neoforge.event.level.block.BreakBlockEvent event = new net.neoforged.neoforge.event.level.block.BreakBlockEvent(world, pos, world.getBlockState(pos), IndustrialForegoing.getFakePlayer(world, pos, uuid));
-        NeoForge.EVENT_BUS.post(event);
-        return !event.isCanceled();
+        var player = IndustrialForegoing.getFakePlayer(world, pos, uuid);
+        return player == null || com.buuz135.industrial.platform.IFServices.PLATFORM.canBreakBlock(world, pos, player);
     }
 
     public static boolean canBlockBeBrokenPlugin(Level world, BlockPos pos) {

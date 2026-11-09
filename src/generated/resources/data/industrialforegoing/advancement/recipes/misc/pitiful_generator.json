@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:pitiful_generator"
+        "recipes": "industrialforegoing:pitiful_generator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -62,7 +62,7 @@ public final class IFCompat {
 
     /** Replacement for the removed {@code IFCompat.dyeItem(DyeColor)}. */
     public static Item dyeItem(DyeColor color) {
-        return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getSerializedName() + "_dye"));
+        return net.minecraft.world.item.Items.DYE.pick(color);
     }
 
     /**
@@ -76,18 +76,48 @@ public final class IFCompat {
         inventory.setStackInSlot(slot, stack);
     }
 
-    /** Replacement for {@code FluidStack#saveOptional(Provider)}. */
-    public static CompoundTag saveFluid(net.minecraft.core.HolderLookup.Provider provider, net.neoforged.neoforge.fluids.FluidStack stack) {
-        return (CompoundTag) net.neoforged.neoforge.fluids.FluidStack.OPTIONAL_CODEC
+    /**
+     * Furnace burn time of the item in ticks, 0 if it isn't a fuel. Burn times can be data driven (resolved with a loot
+     * context), which needs the server; on a client without one, data driven fuels report 1.
+     */
+    public static int burnTime(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        net.minecraft.world.item.component.CookingFuel fuel = stack.get(net.minecraft.core.component.DataComponents.COOKING_FUEL);
+        if (fuel == null) return 0;
+        if (fuel.burnTime() instanceof net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt.Constant(int value)) return value;
+        net.minecraft.server.MinecraftServer server = com.buuz135.industrial.platform.IFServices.PLATFORM.getCurrentServer();
+        if (server == null) return 1;
+        net.minecraft.server.level.ServerLevel level = server.overworld();
+        var furnace = new net.minecraft.world.level.block.entity.FurnaceBlockEntity(net.minecraft.core.BlockPos.ZERO, net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState());
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE, furnace.getBlockState())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY, furnace)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.ZERO)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.CONTAINER, furnace)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CONTAINER_PROCESS);
+        return fuel.burnTime().get(new net.minecraft.world.level.storage.loot.LootContext.Builder(params).create(java.util.Optional.empty()), 0);
+    }
+
+    /** Gives the stack to the player, dropping what doesn't fit. */
+    public static void giveItemToPlayer(net.minecraft.world.entity.player.Player player, ItemStack stack) {
+        if (stack.isEmpty()) return;
+        if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+            player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+        }
+    }
+
+    /** Saves a fluid stack to NBT (empty stacks become an empty tag). */
+    public static CompoundTag saveFluid(net.minecraft.core.HolderLookup.Provider provider, com.hrznstudio.titanium.fluid.TitaniumFluidStack stack) {
+        return (CompoundTag) com.hrznstudio.titanium.fluid.TitaniumFluidStack.OPTIONAL_CODEC
                 .encodeStart(provider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), stack)
                 .result().filter(tag -> tag instanceof CompoundTag).orElseGet(CompoundTag::new);
     }
 
-    /** Replacement for {@code FluidStack.parseOptional(Provider, CompoundTag)}. */
-    public static net.neoforged.neoforge.fluids.FluidStack loadFluid(net.minecraft.core.HolderLookup.Provider provider, CompoundTag tag) {
-        return net.neoforged.neoforge.fluids.FluidStack.OPTIONAL_CODEC
+    /** Replacement for {@code TitaniumFluidStack.parseOptional(Provider, CompoundTag)}. */
+    public static com.hrznstudio.titanium.fluid.TitaniumFluidStack loadFluid(net.minecraft.core.HolderLookup.Provider provider, CompoundTag tag) {
+        return com.hrznstudio.titanium.fluid.TitaniumFluidStack.OPTIONAL_CODEC
                 .parse(provider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag)
-                .result().orElse(net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+                .result().orElse(com.hrznstudio.titanium.fluid.TitaniumFluidStack.EMPTY);
     }
 
     /** Replacement for {@code entity.load(CompoundTag)}. */

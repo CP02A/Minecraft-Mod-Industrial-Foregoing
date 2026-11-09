@@ -23,7 +23,7 @@
 package com.buuz135.industrial.block.misc.tile;
 
 import com.buuz135.industrial.utils.IFCompat;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
 
 import com.buuz135.industrial.utils.TransferCompat;
@@ -63,9 +63,8 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import java.util.Collections;
 import java.util.List;
@@ -158,13 +157,13 @@ public class EnchantmentExtractorTile extends IndustrialProcessingTile<Enchantme
                         ItemStack output = input.copy();
                         input.shrink(1);
                         this.inputEnchantedItem.setStackInSlot(0, input); // 26.1: getStackInSlot returns a copy; write changes back
-                        ItemHandlerHelper.insertItem(IItemHandler.of(this.outputNoEnchantedItem), output, false);
+                        this.outputNoEnchantedItem.insertItem(output, false);
                     } else if (map.keySet().size() == 1) {
                         ItemStack output = removeEnchantments(input, input.getDamageValue(), input.getCount());
                         input.shrink(1);
                         this.inputEnchantedItem.setStackInSlot(0, input); // 26.1: getStackInSlot returns a copy; write changes back
-                        ItemHandlerHelper.insertItem(IItemHandler.of(this.outputNoEnchantedItem), output, false);
-                        ItemHandlerHelper.insertItem(IItemHandler.of(this.outputEnchantedBook), book, false);
+                        this.outputNoEnchantedItem.insertItem(output, false);
+                        this.outputEnchantedBook.insertItem(book, false);
                         IFCompat.shrinkSlot(this.inputBook, 0, 1);
                     } else {
                         ItemEnchantments.Mutable cleanMap = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(input));
@@ -175,7 +174,7 @@ public class EnchantmentExtractorTile extends IndustrialProcessingTile<Enchantme
                         }
                         EnchantmentHelper.setEnchantments(input, cleanMap.toImmutable());
                 this.inputEnchantedItem.setStackInSlot(0, input); // 26.1: getStackInSlot returns a copy; write changes back
-                        ItemHandlerHelper.insertItem(IItemHandler.of(this.outputEnchantedBook), book, false);
+                        this.outputEnchantedBook.insertItem(book, false);
                         IFCompat.shrinkSlot(this.inputBook, 0, 1);
                     }
                 }
@@ -184,8 +183,8 @@ public class EnchantmentExtractorTile extends IndustrialProcessingTile<Enchantme
                 ItemStack output = removeEnchantments(input, input.getDamageValue(), input.getCount());
                 input.shrink(1);
                 this.inputEnchantedItem.setStackInSlot(0, input); // 26.1: getStackInSlot returns a copy; write changes back
-                ItemHandlerHelper.insertItem(IItemHandler.of(this.outputNoEnchantedItem), output, false);
-                TransferCompat.fillForced(this.tank, new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), essence), IFluidHandler.FluidAction.EXECUTE);
+                this.outputNoEnchantedItem.insertItem(output, false);
+                TransferCompat.fillForced(this.tank, new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), essence), false);
             }
         };
     }

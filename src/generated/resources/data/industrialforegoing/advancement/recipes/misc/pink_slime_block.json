@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:pink_slime_block"
+        "recipes": "industrialforegoing:pink_slime_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

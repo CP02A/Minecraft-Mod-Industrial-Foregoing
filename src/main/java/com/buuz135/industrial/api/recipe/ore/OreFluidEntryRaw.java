@@ -27,7 +27,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -38,11 +38,11 @@ public class OreFluidEntryRaw {
     public static List<OreFluidEntryRaw> ORE_RAW_ENTRIES = new ArrayList<>();
 
     private TagKey<Item> ore;
-    private FluidStack input;
-    private FluidStack output;
+    private TitaniumFluidStack input;
+    private TitaniumFluidStack output;
     private Collection<Item> cachedOres;
 
-    public OreFluidEntryRaw(TagKey<Item> ore, FluidStack input, FluidStack output) {
+    public OreFluidEntryRaw(TagKey<Item> ore, TitaniumFluidStack input, TitaniumFluidStack output) {
         this.ore = ore;
         this.input = input;
         this.output = output;
@@ -53,17 +53,17 @@ public class OreFluidEntryRaw {
         return ore;
     }
 
-    public FluidStack getInput() {
+    public TitaniumFluidStack getInput() {
         return input;
     }
 
-    public FluidStack getOutput() {
+    public TitaniumFluidStack getOutput() {
         return output;
     }
 
-    public boolean matches(ItemStack item, FluidStack fluid) {
+    public boolean matches(ItemStack item, TitaniumFluidStack fluid) {
         for (Item cachedOre : cachedOres) {
-            if (cachedOre.equals(item.getItem()) && FluidStack.isSameFluidSameComponents(input, fluid)) return true;
+            if (cachedOre.equals(item.getItem()) && TitaniumFluidStack.isSameFluidSameComponents(input, fluid)) return true;
         }
         return false;
     }

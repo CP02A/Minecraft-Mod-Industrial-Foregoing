@@ -23,7 +23,7 @@ package com.buuz135.industrial.proxy.network;
 
 import com.buuz135.industrial.entity.client.InfinityLauncherProjectileArmorLayer;
 import com.hrznstudio.titanium.network.Message;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.hrznstudio.titanium.network.MessageContext;
 
 import java.util.UUID;
 
@@ -40,11 +40,11 @@ public class PlungerPlayerHitMessage extends Message {
     }
 
     @Override
-    protected void handleServerMessage(IPayloadContext context) {
+    protected void handleServerMessage(MessageContext context) {
     }
 
     @Override
-    public void handleClientMessage(IPayloadContext context) {
+    public void handleClientMessage(MessageContext context) {
         context.enqueueWork(() -> {
             int amount = InfinityLauncherProjectileArmorLayer.PROJECTILE_AMOUNT.computeIfAbsent(entity.toString(), s -> 0);
             InfinityLauncherProjectileArmorLayer.PROJECTILE_AMOUNT.put(entity.toString(), amount + 1);

@@ -53,7 +53,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -123,7 +123,7 @@ public class ItemInfinityDrill extends ItemInfinity {
                 totalDrops.forEach(itemStack -> {
                     Block.popResource(worldIn, entityLiving.blockPosition(), itemStack);
                 });
-                worldIn.getEntitiesOfClass(ExperienceOrb.class, new AABB(area.getLeft().getCenter(), area.getRight().getCenter()).inflate(1)).forEach(entityXPOrb -> entityXPOrb.teleportTo(entityLiving.blockPosition().getX(), entityLiving.blockPosition().getY(), entityLiving.blockPosition().getZ()));
+                worldIn.getEntitiesOfClass(ExperienceOrb.class, new AABB(net.minecraft.world.phys.Vec3.atCenterOf(area.getLeft()), net.minecraft.world.phys.Vec3.atCenterOf(area.getRight())).inflate(1)).forEach(entityXPOrb -> entityXPOrb.teleportTo(entityLiving.blockPosition().getX(), entityLiving.blockPosition().getY(), entityLiving.blockPosition().getZ()));
             }
         }
         return super.mineBlock(stack, worldIn, state, pos, entityLiving);
@@ -140,7 +140,7 @@ public class ItemInfinityDrill extends ItemInfinity {
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD)
-        ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
+        ), new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
     }
 

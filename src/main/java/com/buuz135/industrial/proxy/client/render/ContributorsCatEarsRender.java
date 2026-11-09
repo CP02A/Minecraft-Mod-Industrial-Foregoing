@@ -69,10 +69,10 @@ public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, Pl
         if (!state.headEquipment.isEmpty()) stack.translate(0, -0.02f, 0);
         if (state.isCrouching) stack.translate(0, 0.27f, 0);
         String type = ClientRewardStorage.REWARD_STORAGE.getRewards().get(uuid).getEnabled().get(CAT_EARS);
-        stack.mulPose(Axis.YP.rotationDegrees(90));
-        stack.mulPose(Axis.XP.rotationDegrees(180));
-        stack.mulPose(Axis.YN.rotationDegrees(netHeadYaw));
-        stack.mulPose(Axis.ZN.rotationDegrees(headPitch));
+        stack.rotate(Axis.YP.rotationDegrees(90));
+        stack.rotate(Axis.XP.rotationDegrees(180));
+        stack.rotate(Axis.YN.rotationDegrees(netHeadYaw));
+        stack.rotate(Axis.ZN.rotationDegrees(headPitch));
         Calendar calendar = Calendar.getInstance();
         if ((calendar.get(Calendar.MONTH) == Calendar.OCTOBER && type.equalsIgnoreCase("normal")) || type.equalsIgnoreCase("spooky")) {
             spookyScarySkeletons(stack, collector, light);
@@ -81,7 +81,7 @@ public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, Pl
         } else {
             BlockStateModelPart ears = ClientProxy.getEarsModel();
             if (ears != null) {
-                collector.submitBlockModel(stack, Sheets.cutoutBlockSheet(), List.of(ears), new int[0], light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+                collector.submitBlockModel(stack, Sheets.cutoutBlockItemSheet(), List.of(ears), new int[0], light, OverlayTexture.NO_OVERLAY, state.outlineColor);
             }
         }
         stack.popPose();
@@ -103,12 +103,12 @@ public class ContributorsCatEarsRender extends RenderLayer<AvatarRenderState, Pl
     }
 
     private void renderPair(PoseStack stack, SubmitNodeCollector collector, int light, List<BlockStateModelPart> model) {
-        stack.mulPose(Axis.YN.rotationDegrees(90f));
+        stack.rotate(Axis.YN.rotationDegrees(90f));
         stack.translate(0.08f, 0.485f, -0.1f);
         stack.scale(2 / 16f, 2 / 16f, 2 / 16f);
-        collector.submitBlockModel(stack, Sheets.cutoutBlockSheet(), model, new int[0], light, OverlayTexture.NO_OVERLAY, 0);
+        collector.submitBlockModel(stack, Sheets.cutoutBlockItemSheet(), model, new int[0], light, OverlayTexture.NO_OVERLAY, 0);
         stack.translate(-0.08f * 28f, 0f, 0f);
-        collector.submitBlockModel(stack, Sheets.cutoutBlockSheet(), model, new int[0], light, OverlayTexture.NO_OVERLAY, 0);
+        collector.submitBlockModel(stack, Sheets.cutoutBlockItemSheet(), model, new int[0], light, OverlayTexture.NO_OVERLAY, 0);
     }
 
 }

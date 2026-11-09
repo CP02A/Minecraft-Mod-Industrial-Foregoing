@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_potion"
+        "recipes": "industrialforegoing:mycelial_potion"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

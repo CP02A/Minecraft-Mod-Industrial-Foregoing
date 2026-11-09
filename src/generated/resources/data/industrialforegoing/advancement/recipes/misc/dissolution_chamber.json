@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber"
+        "recipes": "industrialforegoing:dissolution_chamber"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

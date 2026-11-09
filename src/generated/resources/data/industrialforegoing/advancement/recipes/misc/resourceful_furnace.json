@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:resourceful_furnace"
+        "recipes": "industrialforegoing:resourceful_furnace"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

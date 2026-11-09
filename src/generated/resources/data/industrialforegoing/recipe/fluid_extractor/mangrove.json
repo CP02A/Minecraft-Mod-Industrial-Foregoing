@@ -7,10 +7,5 @@
     "amount": 4,
     "id": "industrialforegoing:latex"
   },
-  "result": {
-    "Name": "minecraft:stripped_mangrove_log",
-    "Properties": {
-      "axis": "y"
-    }
-  }
+  "result": "minecraft:stripped_mangrove_log"
 }

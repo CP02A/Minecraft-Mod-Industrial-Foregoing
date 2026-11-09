@@ -7,10 +7,5 @@
     "amount": 3,
     "id": "industrialforegoing:latex"
   },
-  "result": {
-    "Name": "minecraft:stripped_cherry_log",
-    "Properties": {
-      "axis": "y"
-    }
-  }
+  "result": "minecraft:stripped_cherry_log"
 }

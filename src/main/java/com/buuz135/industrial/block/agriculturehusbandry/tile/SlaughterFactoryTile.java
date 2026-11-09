@@ -45,8 +45,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -87,8 +87,8 @@ public class SlaughterFactoryTile extends IndustrialAreaWorkingTile<SlaughterFac
                 float currentHealth = entity.getHealth();
                 entity.remove(Entity.RemovalReason.KILLED);
                 if (!entity.isAlive()) {
-                    TransferCompat.fillForced(meat, new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), entity instanceof Animal ? (int) (currentHealth) : (int) currentHealth * 20), IFluidHandler.FluidAction.EXECUTE);
-                    TransferCompat.fillForced(pinkSlime, new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), entity instanceof Animal ? (int) (currentHealth * 20) : (int) currentHealth), IFluidHandler.FluidAction.EXECUTE);
+                    TransferCompat.fillForced(meat, new TitaniumFluidStack(ModuleCore.MEAT.getSourceFluid().get(), entity instanceof Animal ? (int) (currentHealth) : (int) currentHealth * 20), false);
+                    TransferCompat.fillForced(pinkSlime, new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), entity instanceof Animal ? (int) (currentHealth * 20) : (int) currentHealth), false);
                     return new WorkAction(0.2f, powerPerOperation);
                 }
             }

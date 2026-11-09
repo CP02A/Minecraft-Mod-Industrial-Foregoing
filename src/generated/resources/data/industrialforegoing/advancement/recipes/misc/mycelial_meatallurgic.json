@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_meatallurgic"
+        "recipes": "industrialforegoing:mycelial_meatallurgic"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

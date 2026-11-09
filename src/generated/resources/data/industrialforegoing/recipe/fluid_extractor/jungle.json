@@ -7,10 +7,5 @@
     "amount": 2,
     "id": "industrialforegoing:latex"
   },
-  "result": {
-    "Name": "minecraft:stripped_jungle_log",
-    "Properties": {
-      "axis": "y"
-    }
-  }
+  "result": "minecraft:stripped_jungle_log"
 }

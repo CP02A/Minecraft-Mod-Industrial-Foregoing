@@ -71,10 +71,10 @@ public class PlantFertilizerTile extends IndustrialAreaWorkingTile<PlantFertiliz
                 BlockState state = this.level.getBlockState(pointer);
                 Block block = state.getBlock();
                 if (block instanceof BonemealableBlock) {
-                    if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state) && ((BonemealableBlock) block).isBonemealSuccess(level, level.getRandom(), pointer, state)) {
+                    if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state, net.minecraft.world.level.block.BonemealSource.INTERACTION) && ((BonemealableBlock) block).isBonemealSuccess(level, level.getRandom(), pointer, state, net.minecraft.world.level.block.BonemealSource.INTERACTION)) {
                         stack.shrink(1);
-                        ((BonemealableBlock) block).performBonemeal((ServerLevel) level, level.getRandom(), pointer, state);
-                        if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state)) {
+                        ((BonemealableBlock) block).performBonemeal((ServerLevel) level, level.getRandom(), pointer, state, net.minecraft.world.level.block.BonemealSource.INTERACTION);
+                        if (((BonemealableBlock) block).isValidBonemealTarget(level, pointer, state, net.minecraft.world.level.block.BonemealSource.INTERACTION)) {
                             return new WorkAction(0.25f, powerPerOperation);
                         } else {
                             increasePointer();

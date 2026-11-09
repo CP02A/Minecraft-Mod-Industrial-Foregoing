@@ -33,7 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.Arrays;
@@ -53,7 +53,7 @@ public interface IMycelialGeneratorType {
 
     List<BiPredicate<ItemStack, Integer>> getSlotInputPredicates();
 
-    List<Predicate<FluidStack>> getTankInputPredicates();
+    List<Predicate<TitaniumFluidStack>> getTankInputPredicates();
 
     boolean canStart(Object[] inputs);
 

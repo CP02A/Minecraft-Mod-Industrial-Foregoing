@@ -22,7 +22,7 @@
 
 package com.buuz135.industrial.block.misc.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.misc.EnchantmentSorterConfig;
 import com.buuz135.industrial.module.ModuleMisc;
@@ -33,7 +33,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 public class EnchantmentSorterTile extends IndustrialProcessingTile<EnchantmentSorterTile> {
 
@@ -70,14 +69,14 @@ public class EnchantmentSorterTile extends IndustrialProcessingTile<EnchantmentS
 
     @Override
     public boolean canIncrease() {
-        return !input.getStackInSlot(0).isEmpty() && ((isEnchanted(input.getStackInSlot(0)) && ItemHandlerHelper.insertItem(IItemHandler.of(enchantedItems), input.getStackInSlot(0).copy(), true).isEmpty()) || (!isEnchanted(input.getStackInSlot(0)) && ItemHandlerHelper.insertItem(IItemHandler.of(noEnchanted), input.getStackInSlot(0).copy(), true).isEmpty()));
+        return !input.getStackInSlot(0).isEmpty() && ((isEnchanted(input.getStackInSlot(0)) && enchantedItems.insertItem(input.getStackInSlot(0).copy(), true).isEmpty()) || (!isEnchanted(input.getStackInSlot(0)) && noEnchanted.insertItem(input.getStackInSlot(0).copy(), true).isEmpty()));
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
             ItemStack stack = input.getStackInSlot(0).copy();
-            ItemHandlerHelper.insertItem(IItemHandler.of(isEnchanted(stack) ? enchantedItems : noEnchanted), stack, false);
+            (isEnchanted(stack) ? enchantedItems : noEnchanted).insertItem(stack, false);
             input.setStackInSlot(0, ItemStack.EMPTY);
         };
     }

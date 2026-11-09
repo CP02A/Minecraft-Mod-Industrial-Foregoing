@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:biofuel_generator"
+        "recipes": "industrialforegoing:biofuel_generator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import vazkii.patchouli.client.book.gui.GuiBook;
 import vazkii.patchouli.client.book.page.abstr.PageDoubleRecipeRegistry;
 
@@ -55,7 +55,7 @@ public class PageDissolution extends PageDoubleRecipeRegistry<DissolutionChamber
                     recipe.input.get(i));
         }
         if (recipe.inputFluid != null && !recipe.inputFluid.ingredient().isEmpty()) {
-            Optional<FluidStack> optionalInputFluid = Arrays.stream(recipe.inputFluid.getFluids()).findFirst();
+            Optional<TitaniumFluidStack> optionalInputFluid = Arrays.stream(recipe.inputFluid.getFluids()).findFirst();
             optionalInputFluid.ifPresent(fluidStack -> renderFluid(graphics, recipeX + 22, recipeY + 28, mouseX, mouseY, fluidStack));
         }
         if (!recipe.output.isEmpty()) {
@@ -81,7 +81,7 @@ public class PageDissolution extends PageDoubleRecipeRegistry<DissolutionChamber
         return 70;
     }
 
-    private void renderFluid(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, FluidStack fluid) {
+    private void renderFluid(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, TitaniumFluidStack fluid) {
         if (fluid == null || fluid.isEmpty())
             return;
 

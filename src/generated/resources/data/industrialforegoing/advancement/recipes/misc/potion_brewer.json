@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:potion_brewer"
+        "recipes": "industrialforegoing:potion_brewer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

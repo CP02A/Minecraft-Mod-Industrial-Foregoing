@@ -71,7 +71,6 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
@@ -89,7 +88,6 @@ import java.util.stream.Collectors;
 public class IndustrialForegoing extends ModuleController {
 
     private static CommonProxy proxy;
-    private static HashMap<String, IFFakePlayer> worldFakePlayer = new HashMap<>();
     public static NetworkHandler NETWORK = new NetworkHandler(Reference.MOD_ID);
     public static Logger LOGGER = LogManager.getLogger(Reference.MOD_ID);
     public static IndustrialForegoing INSTANCE;
@@ -97,7 +95,11 @@ public class IndustrialForegoing extends ModuleController {
     public static List<String> OWN_MODS_LOADED = new ArrayList<>();
 
     public IndustrialForegoing(Dist dist, IEventBus modBus, ModContainer container) {
-        super(container);
+        super(Reference.MOD_ID);
+        modBus.addListener(com.buuz135.industrial.neoforge.NeoForgeCapabilities::register);
+        modBus.addListener(GatherDataEvent.Client.class, this::gatherData);
+        modBus.addListener(net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent.class, this::gatherRegistryEntries);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.buuz135.industrial.neoforge.NeoForgeEvents::onBreakBlock);
         NETWORK.registerMessage("conveyor_button_interact", ConveyorButtonInteractMessage.class);
         NETWORK.registerMessage("conveyor_splitting_sync_entity", ConveyorSplittingSyncEntityMessage.class);
         NETWORK.registerMessage("special_particle", SpecialParticleMessage.class);
@@ -120,10 +122,10 @@ public class IndustrialForegoing extends ModuleController {
         EventManager.mod(net.neoforged.neoforge.event.ModifyDefaultComponentsEvent.class).process(event ->
                 BuiltInRegistries.ITEM.stream()
                         .filter(item -> item instanceof com.buuz135.industrial.item.IFDefaultComponents)
-                        .forEach(item -> event.modify(item, builder -> ((com.buuz135.industrial.item.IFDefaultComponents) item).addDefaultComponents(builder))))
+                        .forEach(item -> event.modify(item, (builder, context, modified) -> ((com.buuz135.industrial.item.IFDefaultComponents) item).addDefaultComponents(builder))))
                 .subscribe();
         EventManager.mod(FMLCommonSetupEvent.class).process(fmlCommonSetupEvent -> proxy.run()).subscribe();
-        EventManager.forge(ServerStartingEvent.class).process(fmlServerStartingEvent -> worldFakePlayer.clear()).subscribe();
+        EventManager.forge(ServerStartingEvent.class).process(fmlServerStartingEvent -> IFFakePlayer.clear()).subscribe();
         EventManager.mod(NewRegistryEvent.class).process(IFRegistries::create).subscribe();
         /*
         EventManager.forge(ItemTooltipEvent.class).process(itemTooltipEvent -> BuiltInRegistries.ITEM.tags().getReverseTag(itemTooltipEvent.getItemStack().getItem()).ifPresent(itemIReverseTag -> {
@@ -150,19 +152,8 @@ public class IndustrialForegoing extends ModuleController {
 
     }
 
-    private static FakePlayer getFakePlayer(Level world, String uuid) {
-        if (worldFakePlayer.containsKey(uuid))
-            return worldFakePlayer.get(uuid);
-        if (world instanceof ServerLevel serverLevel) {
-            IFFakePlayer fakePlayer = new IFFakePlayer(serverLevel, uuid);
-            worldFakePlayer.put(uuid, fakePlayer);
-            return fakePlayer;
-        }
-        return null;
-    }
-
-    public static FakePlayer getFakePlayer(Level world, BlockPos pos, String uuid) {
-        FakePlayer player = getFakePlayer(world, uuid);
+    public static net.minecraft.server.level.ServerPlayer getFakePlayer(Level world, BlockPos pos, String uuid) {
+        net.minecraft.server.level.ServerPlayer player = IFFakePlayer.get(world, uuid);
         if (player != null) player.snapTo(pos.getX(), pos.getY(), pos.getZ(), 90, 90);
         return player;
     }
@@ -172,12 +163,7 @@ public class IndustrialForegoing extends ModuleController {
         super.onPreInit();
     }
 
-    @Override
-    public void addDataProvider(GatherDataEvent event) {
-        super.addDataProvider(event);
-        // Titanium calls this for both GatherDataEvent.Client and .Server; register once (ModelProvider is client-only).
-        if (!(event instanceof GatherDataEvent.Client)) return;
-        Lazy<List<Block>> blocksToProcess = Lazy.of(() ->
+    private static final Lazy<List<Block>> DATAGEN_BLOCKS = Lazy.of(() ->
                 BuiltInRegistries.BLOCK
                         .stream()
                         .filter(block -> !block.getClass().equals(LiquidBlock.class))
@@ -186,13 +172,20 @@ public class IndustrialForegoing extends ModuleController {
                                 .filter(Reference.MOD_ID::equalsIgnoreCase)
                                 .isPresent())
                         .collect(Collectors.toList())
-        );
-        var blockProvider = new IndustrialTagsProvider.Blocks(event.getGenerator(), event.getLookupProvider(), Reference.MOD_ID);
+    );
+
+    private void gatherRegistryEntries(net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent event) {
+        // Recipes and loot tables are datapack registries since 26.3.
+        event.recipe((recipes, advancements) -> new IndustrialRecipeProvider(recipes, advancements, DATAGEN_BLOCKS))
+                .lootTable(TitaniumLootTableProvider.blockEntry(DATAGEN_BLOCKS));
+    }
+
+    private void gatherData(GatherDataEvent.Client event) {
+        Lazy<List<Block>> blocksToProcess = DATAGEN_BLOCKS;
+        var blockProvider = new IndustrialTagsProvider.Blocks(event.getGenerator(), event.getWorldLookupProvider(), Reference.MOD_ID);
         event.getGenerator().addProvider(true, blockProvider);
-        event.getGenerator().addProvider(true, new IndustrialTagsProvider.Items(event.getGenerator(),event.getLookupProvider(), blockProvider.contentsGetter(), Reference.MOD_ID));
-        event.getGenerator().addProvider(true, new IndustrialRecipeProvider(event.getGenerator(), blocksToProcess, event.getLookupProvider()));
+        event.getGenerator().addProvider(true, new IndustrialTagsProvider.Items(event.getGenerator(),event.getWorldLookupProvider(), blockProvider.contentsGetter(), Reference.MOD_ID));
         //event.getGenerator().addProvider(true, new IndustrialSerializableProvider(event.getGenerator(), Reference.MOD_ID));
-        event.getGenerator().addProvider(true, new TitaniumLootTableProvider(event.getGenerator(), blocksToProcess, event.getLookupProvider()));
         event.getGenerator().addProvider(true, new BlockItemModelGeneratorProvider(event.getGenerator(), Reference.MOD_ID, blocksToProcess));
         // Blockstates + client item definitions (assets/<ns>/items/*.json) via the 26.1 vanilla ModelProvider.
         event.getGenerator().addProvider(true, new IndustrialModelProvider(event.getGenerator().getPackOutput(), blocksToProcess));
@@ -227,9 +220,6 @@ public class IndustrialForegoing extends ModuleController {
         }).subscribe();
         // Standalone models (cat ears, hydroponic simulation processor) and other client mod-bus registrations.
         ClientProxy.registerModBusEvents();
-        // Ore fluids are not TitaniumFluidInstances, so register their 26.1 fluid models / client extensions here.
-        EventManager.mod(net.neoforged.neoforge.client.event.RegisterFluidModelsEvent.class).process(com.buuz135.industrial.fluid.OreFluidInstance::registerFluidModels).subscribe();
-        EventManager.mod(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent.class).process(com.buuz135.industrial.fluid.OreFluidInstance::registerClientExtensions).subscribe();
         KeyMapping.Category category = new KeyMapping.Category(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "category"));
         ClientProxy.OPEN_BACKPACK = new KeyMapping("key.industrialforegoing.backpack.desc", -1, category);
         EventManager.mod(RegisterKeyMappingsEvent.class).process(event -> {

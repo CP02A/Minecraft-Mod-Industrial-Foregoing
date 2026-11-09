@@ -63,8 +63,8 @@ public class BlockPlacerTile extends IndustrialAreaWorkingTile<BlockPlacerTile> 
             if (isLoaded(pointed) && level.isEmptyBlock(pointed)) {
                 for (int i = 0; i < input.getSlots(); i++) {
                     if (!input.getStackInSlot(i).isEmpty() && input.getStackInSlot(i).getItem() instanceof BlockItem) {
-                        IFFakePlayer fakePlayer = (IFFakePlayer) IndustrialForegoing.getFakePlayer(level, pointed, this.getUuid());
-                        if (fakePlayer.placeBlock(this.level, pointed, input.getStackInSlot(i))) {
+                        net.minecraft.server.level.ServerPlayer fakePlayer = IndustrialForegoing.getFakePlayer(level, pointed, this.getUuid());
+                        if (IFFakePlayer.placeBlock(fakePlayer, this.level, pointed, input.getStackInSlot(i))) {
                             increasePointer();
                             return new WorkAction(1, getPowerPerOperation);
                         }

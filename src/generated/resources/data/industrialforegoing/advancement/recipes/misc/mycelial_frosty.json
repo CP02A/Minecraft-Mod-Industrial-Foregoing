@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_frosty"
+        "recipes": "industrialforegoing:mycelial_frosty"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -63,8 +63,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.registry.RegistryEntry;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 
@@ -72,25 +72,25 @@ public class ModuleTool implements IModule {
 
     public static TitaniumTab TAB_TOOL = new TitaniumTab(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "tool"));
 
-    public static DeferredHolder<Item, Item> MEAT_FEEDER;
-    public static DeferredHolder<Item, Item> MOB_IMPRISONMENT_TOOL;
-    public static DeferredHolder<Item, Item> INFINITY_DRILL;
-    public static DeferredHolder<Item, Item> MOB_ESSENCE_TOOL;
-    public static DeferredHolder<Item, Item> INFINITY_SAW;
-    public static DeferredHolder<Item, Item> INFINITY_HAMMER;
-    public static DeferredHolder<Item, Item> INFINITY_TRIDENT;
-    public static DeferredHolder<Item, Item> INFINITY_BACKPACK;
+    public static RegistryEntry<Item, Item> MEAT_FEEDER;
+    public static RegistryEntry<Item, Item> MOB_IMPRISONMENT_TOOL;
+    public static RegistryEntry<Item, Item> INFINITY_DRILL;
+    public static RegistryEntry<Item, Item> MOB_ESSENCE_TOOL;
+    public static RegistryEntry<Item, Item> INFINITY_SAW;
+    public static RegistryEntry<Item, Item> INFINITY_HAMMER;
+    public static RegistryEntry<Item, Item> INFINITY_TRIDENT;
+    public static RegistryEntry<Item, Item> INFINITY_BACKPACK;
     public static BlockWithTile INFINITY_BACKPACK_BLOCK;
-    public static DeferredHolder<Item, Item> INFINITY_LAUNCHER;
-    public static DeferredHolder<SoundEvent, SoundEvent> NUKE_CHARGING;
-    public static DeferredHolder<SoundEvent, SoundEvent> NUKE_ARMING;
-    public static DeferredHolder<SoundEvent, SoundEvent> NUKE_EXPLOSION;
+    public static RegistryEntry<Item, Item> INFINITY_LAUNCHER;
+    public static RegistryEntry<SoundEvent, SoundEvent> NUKE_CHARGING;
+    public static RegistryEntry<SoundEvent, SoundEvent> NUKE_ARMING;
+    public static RegistryEntry<SoundEvent, SoundEvent> NUKE_EXPLOSION;
 
-    public static Holder<EntityType<?>> TRIDENT_ENTITY_TYPE;
-    public static Holder<EntityType<?>> INFINITY_LAUNCHER_PROJECTILE_ENTITY_TYPE;
+    public static RegistryEntry<EntityType<?>, EntityType<?>> TRIDENT_ENTITY_TYPE;
+    public static RegistryEntry<EntityType<?>, EntityType<?>> INFINITY_LAUNCHER_PROJECTILE_ENTITY_TYPE;
 
-    public static DeferredHolder<Item, Item> INFINITY_NUKE;
-    public static Holder<EntityType<?>> INFINITY_NUKE_ENTITY_TYPE;
+    public static RegistryEntry<Item, Item> INFINITY_NUKE;
+    public static RegistryEntry<EntityType<?>, EntityType<?>> INFINITY_NUKE_ENTITY_TYPE;
 
     @Override
     public void generateFeatures(DeferredRegistryHelper registryHelper) {
@@ -121,78 +121,12 @@ public class ModuleTool implements IModule {
         NUKE_ARMING = registryHelper.registerGeneric(Registries.SOUND_EVENT, "nuke_arming", () -> SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "nuke_arming"), 16));
         NUKE_EXPLOSION = registryHelper.registerGeneric(Registries.SOUND_EVENT, "nuke_explosion", () -> SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "nuke_explosion"), 128));
 
-        ItemStackHarnessRegistry.register(INFINITY_SAW, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, CapabilityItemStackHolder.ITEMSTACK_HOLDER_CAPABILITY));
-        ItemStackHarnessRegistry.register(INFINITY_DRILL, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, CapabilityItemStackHolder.ITEMSTACK_HOLDER_CAPABILITY));
-        ItemStackHarnessRegistry.register(INFINITY_HAMMER, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, CapabilityItemStackHolder.ITEMSTACK_HOLDER_CAPABILITY));
-        ItemStackHarnessRegistry.register(INFINITY_TRIDENT, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, CapabilityItemStackHolder.ITEMSTACK_HOLDER_CAPABILITY));
-        ItemStackHarnessRegistry.register(INFINITY_BACKPACK, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, CapabilityItemStackHolder.ITEMSTACK_HOLDER_CAPABILITY));
-        ItemStackHarnessRegistry.register(INFINITY_LAUNCHER, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, CapabilityItemStackHolder.ITEMSTACK_HOLDER_CAPABILITY));
-        ItemStackHarnessRegistry.register(INFINITY_NUKE, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, CapabilityItemStackHolder.ITEMSTACK_HOLDER_CAPABILITY));
-        EventManager.forge(net.neoforged.neoforge.event.level.block.BreakBlockEvent.class).filter(breakEvent -> breakEvent.getPlayer().getMainHandItem().getItem() == INFINITY_SAW.get() && BlockUtils.isLog((Level) breakEvent.getLevel(), breakEvent.getPos())).process(breakEvent -> {
-            breakEvent.setCanceled(true);
-            breakEvent.getPlayer().getMainHandItem().mineBlock((Level) breakEvent.getLevel(), breakEvent.getState(), breakEvent.getPos(), breakEvent.getPlayer());
-        }).subscribe();
-        EventManager.mod(RegisterCapabilitiesEvent.class).process(event -> {
-            // IF-internal views bound to the real stack (GUI addons via ItemStackHarness).
-            event.registerItem(InfinityItemCapabilities.ENERGY, (o, unused) -> o.getItem() instanceof ItemInfinity itemInfinity ? itemInfinity.getEnergyConstructor(o).create() : null, INFINITY_SAW.get(), INFINITY_DRILL.get(), INFINITY_HAMMER.get(), INFINITY_TRIDENT.get(), INFINITY_BACKPACK.get(), INFINITY_LAUNCHER.get(), INFINITY_NUKE.get());
-            event.registerItem(InfinityItemCapabilities.FLUID, (o, unused) -> o.getItem() instanceof ItemInfinity itemInfinity ? itemInfinity.getTankConstructor(o).create() : null, INFINITY_SAW.get(), INFINITY_DRILL.get(), INFINITY_HAMMER.get(), INFINITY_TRIDENT.get(), INFINITY_BACKPACK.get(), INFINITY_LAUNCHER.get(), INFINITY_NUKE.get());
-            event.registerItem(InfinityItemCapabilities.FLUID, (o, unused) -> createMeatFeederTank(o), MEAT_FEEDER.get());
-            // Standard 26.1 transfer capabilities: operate on stack copies committed through the ItemAccess.
-            event.registerItem(Capabilities.Energy.ITEM, (o, access) -> o.getItem() instanceof ItemInfinity itemInfinity
-                    ? new InfinityItemCapabilities.EnergyAdapter(access, stack -> itemInfinity.getEnergyConstructor(stack).create()) : null, INFINITY_SAW.get(), INFINITY_DRILL.get(), INFINITY_HAMMER.get(), INFINITY_TRIDENT.get(), INFINITY_BACKPACK.get(), INFINITY_LAUNCHER.get(), INFINITY_NUKE.get());
-            event.registerItem(Capabilities.Fluid.ITEM, (o, access) -> o.getItem() instanceof ItemInfinity itemInfinity
-                    ? new InfinityItemCapabilities.FluidAdapter(access, stack -> itemInfinity.getTankConstructor(stack).create()) : null, INFINITY_SAW.get(), INFINITY_DRILL.get(), INFINITY_HAMMER.get(), INFINITY_TRIDENT.get(), INFINITY_BACKPACK.get(), INFINITY_LAUNCHER.get(), INFINITY_NUKE.get());
-            event.registerItem(Capabilities.Fluid.ITEM, (o, access) -> new InfinityItemCapabilities.FluidAdapter(access, ModuleTool::createMeatFeederTank), MEAT_FEEDER.get());
-            event.registerItem(CapabilityItemStackHolder.ITEMSTACK_HOLDER_CAPABILITY, (o, unused) -> new InfinityStackHolder(), INFINITY_SAW.get(), INFINITY_DRILL.get(), INFINITY_HAMMER.get(), INFINITY_TRIDENT.get(), INFINITY_BACKPACK.get(), INFINITY_LAUNCHER.get(), INFINITY_NUKE.get());
-            event.registerItem(Capabilities.Item.ITEM, (o, unused) -> {
-                var handler = getBackpackHandler(o);
-                return handler == null ? null : new com.buuz135.industrial.utils.LegacyItemHandlerAdapter(handler);
-            }, INFINITY_BACKPACK.get());
-            event.registerBlockEntity(Capabilities.Item.BLOCK, INFINITY_BACKPACK_BLOCK.type().get(), (object, context) -> {
-                if (object instanceof InfinityBackpackTile tile) {
-                    String id = tile.getBackpack().get(IFAttachments.INFINITY_BACKPACK_ID);
-                    BackpackDataManager manager = BackpackDataManager.getData(tile.getLevel());
-                    if (manager != null && manager.getBackpack(id) != null) {
-                        return new com.buuz135.industrial.utils.LegacyItemHandlerAdapter(manager.getBackpack(id));
-                    }
-                }
-                return null;
-            });
-            event.registerBlockEntity(Capabilities.Fluid.BLOCK, INFINITY_BACKPACK_BLOCK.type().get(), (object, context) -> {
-                if (object instanceof InfinityBackpackTile tile) {
-                    // TODO(26.1 port): ItemAccess.forStack mutates the tile's backpack stack in place; verify the tile persists it.
-                    return net.neoforged.neoforge.transfer.access.ItemAccess.forStack(tile.getBackpack()).getCapability(Capabilities.Fluid.ITEM);
-                } else {
-                    return null;
-                }
-            });
-            event.registerBlockEntity(Capabilities.Energy.BLOCK, INFINITY_BACKPACK_BLOCK.type().get(), (object, context) -> {
-                if (object instanceof InfinityBackpackTile tile) {
-                    return net.neoforged.neoforge.transfer.access.ItemAccess.forStack(tile.getBackpack()).getCapability(Capabilities.Energy.ITEM);
-                } else {
-                    return null;
-                }
-            });
-        }).subscribe();
-    }
-
-    private static InfinityTankStorage createMeatFeederTank(net.minecraft.world.item.ItemStack stack) {
-        return new InfinityTankStorage(stack, new InfinityTankStorage.TankDefinition("meat", 512_000, 0, 0, fluidStack -> fluidStack.is(ModuleCore.MEAT.getSourceFluid()), true, true, FluidTankComponent.Type.SMALL, new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), 1000)));
-    }
-
-    @javax.annotation.Nullable
-    private static net.neoforged.neoforge.items.IItemHandler getBackpackHandler(net.minecraft.world.item.ItemStack o) {
-        if (o.getItem() instanceof ItemInfinityBackpack && o.has(IFAttachments.INFINITY_BACKPACK_ID)) {
-            String id = o.get(IFAttachments.INFINITY_BACKPACK_ID);
-            if (BackpackDataManager.CLIENT_SIDE_BACKPACKS.containsKey(id)) {
-                return BackpackDataManager.CLIENT_SIDE_BACKPACKS.get(id);
-            } else if (ServerLifecycleHooks.getCurrentServer() != null) {
-                BackpackDataManager manager = BackpackDataManager.getData(ServerLifecycleHooks.getCurrentServer().getLevel(Level.OVERWORLD));
-                if (manager != null) {
-                    return manager.getBackpack(id);
-                }
-            }
-        }
-        return null;
+        ItemStackHarnessRegistry.register(INFINITY_SAW, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, s -> new InfinityStackHolder()));
+        ItemStackHarnessRegistry.register(INFINITY_DRILL, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, s -> new InfinityStackHolder()));
+        ItemStackHarnessRegistry.register(INFINITY_HAMMER, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, s -> new InfinityStackHolder()));
+        ItemStackHarnessRegistry.register(INFINITY_TRIDENT, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, s -> new InfinityStackHolder()));
+        ItemStackHarnessRegistry.register(INFINITY_BACKPACK, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, s -> new InfinityStackHolder()));
+        ItemStackHarnessRegistry.register(INFINITY_LAUNCHER, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, s -> new InfinityStackHolder()));
+        ItemStackHarnessRegistry.register(INFINITY_NUKE, stack -> new ItemStackHarness(stack, null, (IButtonHandler) stack.getItem(), InfinityItemCapabilities.ENERGY, InfinityItemCapabilities.FLUID, s -> new InfinityStackHolder()));
     }
 }

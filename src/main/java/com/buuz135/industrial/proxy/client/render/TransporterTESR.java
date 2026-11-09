@@ -27,7 +27,6 @@ import com.buuz135.industrial.block.transportstorage.tile.TransporterTile;
 import com.buuz135.industrial.block.transportstorage.transporter.TransporterItemType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -74,8 +73,8 @@ public class TransporterTESR implements BlockEntityRenderer<TransporterTile, Tra
      * Replacement for ItemRenderer#renderStatic (removed) for use inside TransporterType#renderTransfer: the buffer passed to
      * renderTransfer is a {@link DeferredBufferSource}, which gives access to the frame's SubmitNodeCollector.
      */
-    public static void renderItem(ItemStack stack, ItemDisplayContext displayContext, int light, int overlay, PoseStack poseStack, MultiBufferSource buffer, Level level) {
-        if (!(buffer instanceof DeferredBufferSource deferred)) return;
+    public static void renderItem(ItemStack stack, ItemDisplayContext displayContext, int light, int overlay, PoseStack poseStack, DeferredBufferSource buffer, Level level) {
+        DeferredBufferSource deferred = buffer;
         ItemStackRenderState state = new ItemStackRenderState();
         Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, stack, displayContext, level, null, 0);
         state.submit(poseStack, deferred.getCollector(), light, overlay, 0);

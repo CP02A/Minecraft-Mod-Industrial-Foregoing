@@ -72,9 +72,9 @@ public class MycelialReactorTESR implements BlockEntityRenderer<MycelialReactorT
         stack.pushPose();
         stack.scale(1.5F, 1.5F, 1.5F);
         stack.translate(0.30, 1.75, 0.3D);
-        stack.mulPose(camera.orientation);
-        stack.mulPose(Axis.ZP.rotationDegrees((state.gameTime / 20F) % 360));
-        stack.mulPose(Axis.XP.rotationDegrees(-90f));
+        stack.rotate(camera.orientation);
+        stack.rotate(Axis.ZP.rotationDegrees((state.gameTime / 20F) % 360));
+        stack.rotate(Axis.XP.rotationDegrees(-90f));
         long gameTime = state.gameTime;
         collector.submitCustomGeometry(stack, TYPE, (pose, buffer1) -> {
             double speed = 20;

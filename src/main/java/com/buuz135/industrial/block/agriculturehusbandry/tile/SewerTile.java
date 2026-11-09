@@ -39,8 +39,8 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -74,13 +74,13 @@ public class SewerTile extends IndustrialAreaWorkingTile<SewerTile> {
         List<Animal> entities = this.level.getEntitiesOfClass(Animal.class, getWorkingArea().bounds());
         int amount = entities.size();
         if (amount > 0 && hasEnergy(powerPerOperation * amount)) {
-            TransferCompat.fillForced(sewage, new FluidStack(ModuleCore.SEWAGE.getSourceFluid().get(), 50 * amount), IFluidHandler.FluidAction.EXECUTE);
+            TransferCompat.fillForced(sewage, new TitaniumFluidStack(ModuleCore.SEWAGE.getSourceFluid().get(), 50 * amount), false);
             ++amount;
         }
         List<ExperienceOrb> orb = this.level.getEntitiesOfClass(ExperienceOrb.class, getWorkingArea().bounds());
         for (ExperienceOrb experienceOrbEntity : orb) {
             if (experienceOrbEntity.isAlive() && essence.getFluidAmount() + experienceOrbEntity.getValue() * 20 <= essence.getCapacity()) {
-                TransferCompat.fillForced(essence, new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), experienceOrbEntity.getValue() * 20), IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.fillForced(essence, new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), experienceOrbEntity.getValue() * 20), false);
                 experienceOrbEntity.remove(Entity.RemovalReason.KILLED);
             }
         }
@@ -89,7 +89,7 @@ public class SewerTile extends IndustrialAreaWorkingTile<SewerTile> {
             var fluidSpace = (this.essence.getCapacity() - this.essence.getFluidAmount());
             var toExtractEssence = Math.min(fluidSpace, player.totalExperience * 20);
             player.giveExperiencePoints(toExtractEssence / -20);
-            TransferCompat.fillForced(this.essence, new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), toExtractEssence), IFluidHandler.FluidAction.EXECUTE);
+            TransferCompat.fillForced(this.essence, new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), toExtractEssence), false);
         }
         return new WorkAction(1, powerPerOperation * amount);
     }

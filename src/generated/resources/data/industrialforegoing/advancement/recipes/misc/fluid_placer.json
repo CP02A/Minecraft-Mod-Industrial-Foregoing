@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:fluid_placer"
+        "recipes": "industrialforegoing:fluid_placer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

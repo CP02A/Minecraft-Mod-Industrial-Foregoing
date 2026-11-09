@@ -16,37 +16,65 @@
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
  * INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
  * PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
- * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
- * ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+ * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ * DEALINGS IN THE SOFTWARE.
  */
-
 package com.buuz135.industrial.utils;
 
+import com.buuz135.industrial.platform.IFServices;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.util.FakePlayer;
 
+import javax.annotation.Nullable;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
-public class IFFakePlayer extends FakePlayer {
+/**
+ * Fake players used by the machines, one per machine owner. The player itself is created by the platform.
+ */
+public final class IFFakePlayer {
 
+    public static final String NAME = "[IF]";
+    private static final Map<String, ServerPlayer> PLAYERS = new HashMap<>();
 
-    public IFFakePlayer(ServerLevel worldIn, String uuid) {
-        super(worldIn, new GameProfile(UUID.fromString(uuid), "[IF]"));
+    private IFFakePlayer() {
     }
 
-    public boolean placeBlock(Level world, BlockPos pos, ItemStack stack) {
-        this.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        return CommonHooks.onPlaceItemIntoWorld(new UseOnContext(this, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(0, 0, 0), Direction.DOWN, pos, false))) == InteractionResult.SUCCESS;
+    public static void clear() {
+        PLAYERS.clear();
+    }
+
+    @Nullable
+    public static ServerPlayer get(Level level, String uuid) {
+        ServerPlayer player = PLAYERS.get(uuid);
+        if (player != null && player.level() == level) return player;
+        if (level instanceof ServerLevel serverLevel) {
+            player = IFServices.PLATFORM.createFakePlayer(serverLevel, new GameProfile(UUID.fromString(uuid), NAME));
+            PLAYERS.put(uuid, player);
+            return player;
+        }
+        return null;
+    }
+
+    public static boolean isIFFakePlayer(Entity entity) {
+        return entity instanceof ServerPlayer player && IFServices.PLATFORM.isFakePlayer(player) && NAME.equals(player.getGameProfile().name());
+    }
+
+    public static boolean placeBlock(ServerPlayer player, Level world, BlockPos pos, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        return IFServices.PLATFORM.placeItemIntoWorld(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(0, 0, 0), Direction.DOWN, pos, false))) == InteractionResult.SUCCESS;
     }
 }

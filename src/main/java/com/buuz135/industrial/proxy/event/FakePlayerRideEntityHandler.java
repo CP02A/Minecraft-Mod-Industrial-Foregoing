@@ -31,6 +31,6 @@ public class FakePlayerRideEntityHandler {
 
     @SubscribeEvent
     public void onFakePlayerRide(EntityMountEvent entityMountEvent) {
-        if (entityMountEvent.getEntityMounting() instanceof IFFakePlayer) entityMountEvent.setCanceled(true);
+        if (IFFakePlayer.isIFFakePlayer(entityMountEvent.getEntityMounting())) entityMountEvent.setCanceled(true);
     }
 }

@@ -32,11 +32,11 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import com.hrznstudio.titanium.container.addon.UpdatableSlotItemHandler;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.hrznstudio.titanium.registry.RegistryEntry;
 
 public class ContainerTransporter extends AbstractContainerMenu {
 
-    public static DeferredHolder<MenuType<?>, MenuType<?>> TYPE;
+    public static RegistryEntry<MenuType<?>, MenuType<?>> TYPE;
 
     private final TransporterTile transporterTile;
     private Direction facing;

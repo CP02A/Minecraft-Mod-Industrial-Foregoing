@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:infinity_backpack"
+        "recipes": "industrialforegoing:infinity_backpack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

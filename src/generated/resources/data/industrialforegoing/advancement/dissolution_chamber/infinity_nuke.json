@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/infinity_nuke"
+        "recipes": "industrialforegoing:dissolution_chamber/infinity_nuke"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

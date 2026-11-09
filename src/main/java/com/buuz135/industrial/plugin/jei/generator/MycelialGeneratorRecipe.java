@@ -23,18 +23,18 @@
 package com.buuz135.industrial.plugin.jei.generator;
 
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.List;
 
 public class MycelialGeneratorRecipe {
 
     private final List<List<Ingredient>> inputItems;
-    private final List<List<FluidStack>> fluidItems;
+    private final List<List<TitaniumFluidStack>> fluidItems;
     private final int powerTick;
     private final int ticks;
 
-    public MycelialGeneratorRecipe(List<List<Ingredient>> inputItems, List<List<FluidStack>> fluidItems, int ticks, int powerTick) {
+    public MycelialGeneratorRecipe(List<List<Ingredient>> inputItems, List<List<TitaniumFluidStack>> fluidItems, int ticks, int powerTick) {
         this.inputItems = inputItems;
         this.fluidItems = fluidItems;
         this.powerTick = powerTick;
@@ -45,7 +45,7 @@ public class MycelialGeneratorRecipe {
         return inputItems;
     }
 
-    public List<List<FluidStack>> getFluidItems() {
+    public List<List<TitaniumFluidStack>> getFluidItems() {
         return fluidItems;
     }
 

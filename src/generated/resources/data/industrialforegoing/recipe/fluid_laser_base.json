@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "b": "minecraft:bucket",
     "f": "minecraft:diamond_pickaxe",

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:sewer"
+        "recipes": "industrialforegoing:sewer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

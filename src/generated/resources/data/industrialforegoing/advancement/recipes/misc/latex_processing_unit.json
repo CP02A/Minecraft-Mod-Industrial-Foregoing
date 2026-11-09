@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:latex_processing_unit"
+        "recipes": "industrialforegoing:latex_processing_unit"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

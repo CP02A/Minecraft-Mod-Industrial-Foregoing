@@ -30,7 +30,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -44,50 +44,48 @@ import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
-import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class LaserDrillFluidRecipe extends DrillRecipe<SizedFluidIngredient> {
+public class LaserDrillFluidRecipe extends DrillRecipe<IFFluidIngredient> {
 
     public static final MapCodec<LaserDrillFluidRecipe> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
-            SizedFluidIngredient.CODEC.fieldOf("output").forGetter(o -> o.output),
+            IFFluidIngredient.CODEC.fieldOf("output").forGetter(o -> o.output),
             Ingredient.CODEC.fieldOf("catalyst").forGetter(o -> o.catalyst),
             EntityData.CODEC.optionalFieldOf("entity_data").forGetter(o -> o.entityData),
             LaserDrillRarity.CODEC.listOf().fieldOf("rarity").forGetter(o -> o.rarity)
     ).apply(in, LaserDrillFluidRecipe::new));
     
-    public LaserDrillFluidRecipe(SizedFluidIngredient output, Ingredient catalyst, Optional<EntityData> entityData, List<LaserDrillRarity> rarity) {
+    public LaserDrillFluidRecipe(IFFluidIngredient output, Ingredient catalyst, Optional<EntityData> entityData, List<LaserDrillRarity> rarity) {
         super(output, catalyst, entityData, rarity);
     }
 
-    public LaserDrillFluidRecipe(SizedFluidIngredient output, int color, Optional<EntityData> entityData, LaserDrillRarity... rarity) {
+    public LaserDrillFluidRecipe(IFFluidIngredient output, int color, Optional<EntityData> entityData, LaserDrillRarity... rarity) {
         super(output, color, entityData, rarity);
     }
     
-    public LaserDrillFluidRecipe(SizedFluidIngredient output, int color, LaserDrillRarity... rarity) {
+    public LaserDrillFluidRecipe(IFFluidIngredient output, int color, LaserDrillRarity... rarity) {
         super(output, color, Optional.empty(), rarity);
     }
 
 
     public static void init(RecipeOutput output) {
-        createRecipe(output, "lava", "minecraft", new LaserDrillFluidRecipe(new SizedFluidIngredient(FluidIngredient.of(Fluids.LAVA), 100), 1,
+        createRecipe(output, "lava", "minecraft", new LaserDrillFluidRecipe(IFFluidIngredient.of(Fluids.LAVA, 100), 1,
                 new LaserDrillRarity(
                         new LaserDrillRarity.BiomeRarity(new ArrayList<>(), new ArrayList<>()),
                         new LaserDrillRarity.DimensionRarity(List.of(BuiltinDimensionTypes.NETHER), new ArrayList<>()),
                         5, 20, 8)));
-        createRecipe(output, "ether", "minecraft", new LaserDrillFluidRecipe(new SizedFluidIngredient(FluidIngredient.of(ModuleCore.ETHER.getSourceFluid().get()), 10), 10,
-                Optional.of(EntityData.of(EntityType.WITHER)),
+        createRecipe(output, "ether", "minecraft", new LaserDrillFluidRecipe(IFFluidIngredient.of(ModuleCore.ETHER.getSourceFluid().get(), 10), 10,
+                Optional.of(EntityData.of(net.minecraft.world.entity.EntityTypes.WITHER)),
                 new LaserDrillRarity(
                         new LaserDrillRarity.BiomeRarity(new ArrayList<>(), new ArrayList<>()),
                         new LaserDrillRarity.DimensionRarity(new ArrayList<>(), new ArrayList<>()),
                         -64, 256, 8)));
         if (ModList.get().isLoaded("pneumaticcraft")) {
             createRecipe(output, "oil", "pneumaticcraft",
-                    new LaserDrillFluidRecipe(new SizedFluidIngredient(FluidIngredient.of(net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("pneumaticcraft", "oil"))), 50), 15,
+                    new LaserDrillFluidRecipe(IFFluidIngredient.of(net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("pneumaticcraft", "oil")), 50), 15,
                             new LaserDrillRarity(
                                     new LaserDrillRarity.BiomeRarity(LaserDrillRarity.BiomeRarity.OIL, new ArrayList<>()),
                                     new LaserDrillRarity.DimensionRarity(new ArrayList<>(), new ArrayList<>()),
@@ -99,7 +97,7 @@ public class LaserDrillFluidRecipe extends DrillRecipe<SizedFluidIngredient> {
         var rl = generateRL(name);
         var key = IFRecipeHelper.key(rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         recipeOutput.accept(key, recipe, advancementHolder, new ModLoadedCondition(modIdCondition));

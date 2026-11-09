@@ -37,8 +37,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -96,8 +96,8 @@ public class InfinityBackpackTile extends BasicTile<InfinityBackpackTile> implem
             if (handlerItem != null) {
                 for (ExperienceOrb entity : level.getEntitiesOfClass(ExperienceOrb.class, new AABB(getBlockPos()).inflate(5))) {
                     if (((ItemInfinityBackpack) ModuleTool.INFINITY_BACKPACK.get()).enoughFuel(getBackpack())) {
-                        if (handlerItem.fill(new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), entity.getValue() * 20), IFluidHandler.FluidAction.SIMULATE) > 0) {
-                            handlerItem.fill(new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), entity.getValue() * 20), IFluidHandler.FluidAction.EXECUTE);
+                        if (handlerItem.fill(new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), entity.getValue() * 20), true) > 0) {
+                            handlerItem.fill(new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), entity.getValue() * 20), false);
                             entity.remove(Entity.RemovalReason.KILLED);
                         }
                     }

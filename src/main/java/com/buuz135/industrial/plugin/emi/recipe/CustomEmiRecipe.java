@@ -8,7 +8,7 @@ import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,7 +50,7 @@ public abstract class CustomEmiRecipe implements EmiRecipe {
         return List.of(ingredients);
     }
 
-    public static List<EmiIngredient> fromInput(FluidStack fluidStack) {
+    public static List<EmiIngredient> fromInput(TitaniumFluidStack fluidStack) {
         return fromInput(EmiIngredient.of(Collections.singletonList(NeoForgeEmiStack.of(fluidStack))));
     }
 
@@ -58,7 +58,7 @@ public abstract class CustomEmiRecipe implements EmiRecipe {
         return EmiIngredient.of(Arrays.stream(fluidStack.getFluids()).map(NeoForgeEmiStack::of).toList());
     }
 
-    public static List<EmiStack> fromOutput(ItemStack output, FluidStack fluidStack) {
+    public static List<EmiStack> fromOutput(ItemStack output, TitaniumFluidStack fluidStack) {
         var list = new ArrayList<EmiStack>();
         list.add(EmiStack.of(output));
         list.add(EmiStack.of(fluidStack.getFluid(), fluidStack.getComponentsPatch(), fluidStack.getAmount()));

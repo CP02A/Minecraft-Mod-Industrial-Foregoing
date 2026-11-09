@@ -45,8 +45,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -107,7 +106,7 @@ public class ItemInfinitySaw extends ItemInfinity {
                             }
                             consumeFuel(stack);
                         }
-                        itemStacks.forEach(itemStack -> ItemHandlerHelper.giveItemToPlayer((Player) entityLiving, itemStack));
+                        itemStacks.forEach(itemStack -> com.buuz135.industrial.utils.IFCompat.giveItemToPlayer((Player) entityLiving, itemStack));
                         return false;
                     }
                 } catch (ExecutionException e) {
@@ -133,7 +132,20 @@ public class ItemInfinitySaw extends ItemInfinity {
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                 IFIngredients.of(IndustrialTags.Items.GEAR_GOLD)
-        ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
+        ), new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
+    }
+
+    /**
+     * Called before a player breaks a block. A player holding the saw cuts down the whole tree instead.
+     *
+     * @return true if the normal block breaking must be cancelled
+     */
+    public static boolean onBreakBlock(net.minecraft.world.entity.player.Player player, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        if (player == null || player.getMainHandItem().getItem() != com.buuz135.industrial.module.ModuleTool.INFINITY_SAW.get() || !com.buuz135.industrial.utils.BlockUtils.isLog(level, pos)) {
+            return false;
+        }
+        player.getMainHandItem().mineBlock(level, state, pos, player);
+        return true;
     }
 }

@@ -51,9 +51,9 @@ public abstract class BigEnergyHandler<T extends IComponentHarness> extends Ener
     }
 
     @Override
-    protected void onEnergyChanged(int previousAmount) {
-        // Called once the outer transaction commits (26.1 transfer API), replaces the old receive/extract hooks.
-        super.onEnergyChanged(previousAmount);
+    public void onEnergyChanged() {
+        // Called after every change of the stored energy.
+        super.onEnergyChanged();
         this.sync();
     }
 

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:machine_frame_pity"
+        "recipes": "industrialforegoing:machine_frame_pity"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

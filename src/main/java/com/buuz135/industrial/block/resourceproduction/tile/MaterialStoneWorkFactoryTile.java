@@ -23,7 +23,7 @@
 package com.buuz135.industrial.block.resourceproduction.tile;
 
 import com.buuz135.industrial.utils.IFCompat;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
@@ -67,7 +67,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
@@ -313,7 +312,7 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
 
     @Override
     public boolean canIncrease() {
-        return getRecipe().map(recipe -> recipe.canIncrease(water, lava) && ItemHandlerHelper.insertItem(IItemHandler.of(inventoryGenerator), recipe.getOutputStack(), true).isEmpty()).orElse(false)
+        return getRecipe().map(recipe -> recipe.canIncrease(water, lava) && inventoryGenerator.insertItem(recipe.getOutputStack(), true).isEmpty()).orElse(false)
                 || process(inventoryThird, inventoryFourth, ACTION_RECIPES[fourthRecipeId], true)
                 || process(inventorySecond, inventoryThird, ACTION_RECIPES[thirdRecipeId], true)
                 || process(inventoryFirst, inventorySecond, ACTION_RECIPES[secondRecipeId], true)
@@ -363,7 +362,7 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
             if (!process(inventoryThird, inventoryFourth, ACTION_RECIPES[fourthRecipeId], false) && !process(inventorySecond, inventoryThird, ACTION_RECIPES[thirdRecipeId], false) && !process(inventoryFirst, inventorySecond, ACTION_RECIPES[secondRecipeId], false) && !process(inventoryGenerator, inventoryFirst, ACTION_RECIPES[firstRecipeId], false)) {
                 getRecipe().ifPresent(recipe -> {
                     ItemStack output = recipe.getOutputStack();
-                    if (ItemHandlerHelper.insertItem(IItemHandler.of(inventoryGenerator), output, false).isEmpty()) {
+                    if (inventoryGenerator.insertItem(output, false).isEmpty()) {
                         recipe.consume(water, lava);
                     }
                 });
@@ -388,9 +387,9 @@ public class MaterialStoneWorkFactoryTile extends IndustrialProcessingTile<Mater
             if (inputStack.isEmpty()) continue;
             ItemStack outputStack = action.work.apply(this.level, inputStack.copy()).copy();
             if (outputStack.isEmpty()) continue;
-            if (ItemHandlerHelper.insertItem(IItemHandler.of(output), outputStack, true).isEmpty()) {
+            if (output.insertItem(outputStack, true).isEmpty()) {
                 if (!simulate) {
-                    ItemHandlerHelper.insertItem(IItemHandler.of(output), outputStack, false);
+                    output.insertItem(outputStack, false);
                     IFCompat.shrinkSlot(input, slot, action.getShrinkAmount()); // 26.1: getStackInSlot returns a copy; write changes back
                 }
                 return true;

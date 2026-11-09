@@ -64,10 +64,10 @@ public class InfinityLauncherProjectileRenderer extends EntityRenderer<InfinityL
     @Override
     public void submit(ThrownTridentRenderState state, PoseStack matrixStackIn, SubmitNodeCollector collector, CameraRenderState camera) {
         matrixStackIn.pushPose();
-        matrixStackIn.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
-        matrixStackIn.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
+        matrixStackIn.rotate(Axis.YP.rotationDegrees(state.yRot - 90.0F));
+        matrixStackIn.rotate(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
         matrixStackIn.translate(0, -0.8, 0);
-        collector.submitModel(this.projectileModel, Unit.INSTANCE, matrixStackIn, RenderTypes.entityCutout(PROJECTILE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        collector.submitModel(this.projectileModel, Unit.INSTANCE, matrixStackIn, RenderTypes.entityCutout(PROJECTILE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         matrixStackIn.popPose();
         super.submit(state, matrixStackIn, collector, camera);
     }

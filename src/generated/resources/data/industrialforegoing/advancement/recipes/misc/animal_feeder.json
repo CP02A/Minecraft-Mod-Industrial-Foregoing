@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:animal_feeder"
+        "recipes": "industrialforegoing:animal_feeder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

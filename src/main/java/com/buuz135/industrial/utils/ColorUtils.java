@@ -47,13 +47,13 @@ public class ColorUtils {
         float total = 0, red = 0, blue = 0, green = 0;
         for (int x = 0; x < sprite.contents().width(); x++) {
             for (int y = 0; y < sprite.contents().height(); y++) {
-                int color = sprite.getPixelRGBA(0, x, y);
+                int color = sprite.getPixelARGB(0, x, y);
                 int alpha = color >> 24 & 0xFF;
                 // if (alpha != 255) continue; // this creates problems for translucent textures
                 total += alpha;
-                red += (color & 0xFF) * alpha;
+                red += (color >> 16 & 0xFF) * alpha;
                 green += (color >> 8 & 0xFF) * alpha;
-                blue += (color >> 16 & 0xFF) * alpha;
+                blue += (color & 0xFF) * alpha;
             }
         }
 

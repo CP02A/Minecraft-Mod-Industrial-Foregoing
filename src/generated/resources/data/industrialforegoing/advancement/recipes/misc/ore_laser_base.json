@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:ore_laser_base"
+        "recipes": "industrialforegoing:ore_laser_base"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/infinity_saw"
+        "recipes": "industrialforegoing:dissolution_chamber/infinity_saw"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

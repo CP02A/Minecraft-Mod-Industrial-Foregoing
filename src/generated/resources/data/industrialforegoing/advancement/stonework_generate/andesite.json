@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:stonework_generate/andesite"
+        "recipes": "industrialforegoing:stonework_generate/andesite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

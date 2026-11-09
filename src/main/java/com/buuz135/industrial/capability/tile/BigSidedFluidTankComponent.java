@@ -28,7 +28,7 @@ import com.hrznstudio.titanium.container.addon.IContainerAddon;
 
 import java.util.Collections;
 import java.util.List;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 public abstract class BigSidedFluidTankComponent<T extends IComponentHarness> extends SidedFluidTankComponent<T> {
 
@@ -43,8 +43,8 @@ public abstract class BigSidedFluidTankComponent<T extends IComponentHarness> ex
     }
 
     @Override
-    protected void onContentsChanged(int index, FluidStack previousContents) {
-        super.onContentsChanged(index, previousContents);
+    public void onContentsChanged() {
+        super.onContentsChanged();
         sync();
     }
 

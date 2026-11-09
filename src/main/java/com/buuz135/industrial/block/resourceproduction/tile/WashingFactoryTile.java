@@ -44,8 +44,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.Collections;
@@ -82,7 +82,8 @@ public class WashingFactoryTile extends IndustrialProcessingTile<WashingFactoryT
         );
         addTank(this.meatOutput = (SidedFluidTankComponent<WashingFactoryTile>) new IFSidedFluidTankComponent<WashingFactoryTile>("output", WashingFactoryConfig.maxOutputSize, 135, 20, 2) {
                     @Override
-                    protected void onContentsChanged(int index, net.neoforged.neoforge.fluids.FluidStack previousContents) {
+                    public void onContentsChanged() {
+                        super.onContentsChanged();
                         syncObject(WashingFactoryTile.this.meatOutput);
                     }
 
@@ -101,8 +102,8 @@ public class WashingFactoryTile extends IndustrialProcessingTile<WashingFactoryT
         if (this.input.getStackInSlot(0).isEmpty()) return false;
         Identifier resourceLocation = ItemStackUtils.getOreTag(this.input.getStackInSlot(0));
         if (resourceLocation == null) return false;
-        FluidStack output = OreTitaniumFluidType.getFluidWithTag(ModuleCore.RAW_ORE_MEAT, 100, resourceLocation);
-        return this.meatInput.getFluidAmount() >= 100 && TransferCompat.fillForced(this.meatOutput, output, IFluidHandler.FluidAction.SIMULATE) == 100;
+        TitaniumFluidStack output = OreTitaniumFluidType.getFluidWithTag(ModuleCore.RAW_ORE_MEAT, 100, resourceLocation);
+        return this.meatInput.getFluidAmount() >= 100 && TransferCompat.fillForced(this.meatOutput, output, true) == 100;
     }
 
     @Override
@@ -110,10 +111,10 @@ public class WashingFactoryTile extends IndustrialProcessingTile<WashingFactoryT
         return () -> {
             if (!this.input.getStackInSlot(0).isEmpty()) {
                 Identifier resourceLocation = ItemStackUtils.getOreTag(this.input.getStackInSlot(0));
-                TransferCompat.drainForced(this.meatInput, 100, IFluidHandler.FluidAction.EXECUTE);
-                FluidStack output = OreTitaniumFluidType.getFluidWithTag(ModuleCore.RAW_ORE_MEAT, 100, resourceLocation);
+                TransferCompat.drainForced(this.meatInput, 100, false);
+                TitaniumFluidStack output = OreTitaniumFluidType.getFluidWithTag(ModuleCore.RAW_ORE_MEAT, 100, resourceLocation);
                 IFCompat.shrinkSlot(this.input, 0, 1);
-                TransferCompat.fillForced(this.meatOutput, output, IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.fillForced(this.meatOutput, output, false);
             }
         };
     }

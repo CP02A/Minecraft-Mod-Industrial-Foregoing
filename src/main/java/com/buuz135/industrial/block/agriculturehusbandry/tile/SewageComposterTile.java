@@ -22,7 +22,7 @@
 
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
 
 import com.buuz135.industrial.utils.TransferCompat;
@@ -39,8 +39,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 
@@ -72,14 +71,14 @@ public class SewageComposterTile extends IndustrialProcessingTile<SewageComposte
 
     @Override
     public boolean canIncrease() {
-        return sewage.getFluidAmount() >= 1000 && ItemHandlerHelper.insertItem(IItemHandler.of(fertilizerOutput), new ItemStack(ModuleCore.FERTILIZER.get()), true).isEmpty();
+        return sewage.getFluidAmount() >= 1000 && fertilizerOutput.insertItem(new ItemStack(ModuleCore.FERTILIZER.get()), true).isEmpty();
     }
 
     @Override
     public Runnable onFinish() {
         return () -> {
-            TransferCompat.drainForced(sewage, 1000, IFluidHandler.FluidAction.EXECUTE);
-            ItemHandlerHelper.insertItem(IItemHandler.of(fertilizerOutput), new ItemStack(ModuleCore.FERTILIZER.get()), false);
+            TransferCompat.drainForced(sewage, 1000, false);
+            fertilizerOutput.insertItem(new ItemStack(ModuleCore.FERTILIZER.get()), false);
         };
     }
 

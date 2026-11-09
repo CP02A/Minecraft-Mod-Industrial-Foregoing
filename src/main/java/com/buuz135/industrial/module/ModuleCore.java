@@ -63,35 +63,35 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.hrznstudio.titanium.registry.RegistryEntry;
 
 
 public class ModuleCore implements IModule {
 
     public static TitaniumTab TAB_CORE = new TitaniumTab(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "core"));
 
-    public static DeferredHolder<Item, Item> DRY_RUBBER;
-    public static DeferredHolder<Item, Item> PLASTIC;
-    public static DeferredHolder<Item, Item> FERTILIZER;
-    public static DeferredHolder<Item, Item> PINK_SLIME_ITEM;
-    public static DeferredHolder<Item, Item> PINK_SLIME_INGOT;
-    public static DeferredHolder<Item, Item> STRAW;
-    public static DeferredHolder<Block, Block> PITY;
-    public static DeferredHolder<Block, Block> SIMPLE;
-    public static DeferredHolder<Block, Block> ADVANCED;
-    public static DeferredHolder<Block, Block> SUPREME;
+    public static RegistryEntry<Item, Item> DRY_RUBBER;
+    public static RegistryEntry<Item, Item> PLASTIC;
+    public static RegistryEntry<Item, Item> FERTILIZER;
+    public static RegistryEntry<Item, Item> PINK_SLIME_ITEM;
+    public static RegistryEntry<Item, Item> PINK_SLIME_INGOT;
+    public static RegistryEntry<Item, Item> STRAW;
+    public static RegistryEntry<Block, Block> PITY;
+    public static RegistryEntry<Block, Block> SIMPLE;
+    public static RegistryEntry<Block, Block> ADVANCED;
+    public static RegistryEntry<Block, Block> SUPREME;
     public static BlockWithTile FLUID_EXTRACTOR;
     public static BlockWithTile LATEX_PROCESSING;
     public static BlockWithTile DISSOLUTION_CHAMBER;
-    public static DeferredHolder<Item, Item>[] RANGE_ADDONS = new DeferredHolder[12];
-    public static DeferredHolder<Item, Item>[] LASER_LENS = new DeferredHolder[DyeColor.values().length];
-    public static DeferredHolder<Item, Item> SPEED_ADDON_1;
-    public static DeferredHolder<Item, Item> SPEED_ADDON_2;
-    public static DeferredHolder<Item, Item> EFFICIENCY_ADDON_1;
-    public static DeferredHolder<Item, Item> EFFICIENCY_ADDON_2;
-    public static DeferredHolder<Item, Item> PROCESSING_ADDON_1;
-    public static DeferredHolder<Item, Item> PROCESSING_ADDON_2;
-    public static DeferredHolder<Item, Item> MACHINE_SETTINGS_COPIER;
+    public static RegistryEntry<Item, Item>[] RANGE_ADDONS = new RegistryEntry[12];
+    public static RegistryEntry<Item, Item>[] LASER_LENS = new RegistryEntry[DyeColor.values().length];
+    public static RegistryEntry<Item, Item> SPEED_ADDON_1;
+    public static RegistryEntry<Item, Item> SPEED_ADDON_2;
+    public static RegistryEntry<Item, Item> EFFICIENCY_ADDON_1;
+    public static RegistryEntry<Item, Item> EFFICIENCY_ADDON_2;
+    public static RegistryEntry<Item, Item> PROCESSING_ADDON_1;
+    public static RegistryEntry<Item, Item> PROCESSING_ADDON_2;
+    public static RegistryEntry<Item, Item> MACHINE_SETTINGS_COPIER;
 
     public static TitaniumFluidInstance LATEX;
     public static TitaniumFluidInstance MEAT;
@@ -104,24 +104,24 @@ public class ModuleCore implements IModule {
     public static OreFluidInstance RAW_ORE_MEAT;
     public static OreFluidInstance FERMENTED_ORE_MEAT;
 
-    public static DeferredHolder<Item, Item> IRON_GEAR;
-    public static DeferredHolder<Item, Item> GOLD_GEAR;
-    public static DeferredHolder<Item, Item> DIAMOND_GEAR;
+    public static RegistryEntry<Item, Item> IRON_GEAR;
+    public static RegistryEntry<Item, Item> GOLD_GEAR;
+    public static RegistryEntry<Item, Item> DIAMOND_GEAR;
 
-    public static DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> DISSOLUTION_SERIALIZER;
-    public static DeferredHolder<RecipeType<?>, RecipeType<?>> DISSOLUTION_TYPE;
-    public static DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> FLUID_EXTRACTOR_SERIALIZER;
-    public static DeferredHolder<RecipeType<?>, RecipeType<?>> FLUID_EXTRACTOR_TYPE;
-    public static DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> LASER_DRILL_SERIALIZER;
-    public static DeferredHolder<RecipeType<?>, RecipeType<?>> LASER_DRILL_TYPE;
-    public static DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> LASER_DRILL_FLUID_SERIALIZER;
-    public static DeferredHolder<RecipeType<?>, RecipeType<?>> LASER_DRILL_FLUID_TYPE;
-    public static DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> STONEWORK_GENERATE_SERIALIZER;
-    public static DeferredHolder<RecipeType<?>, RecipeType<?>> STONEWORK_GENERATE_TYPE;
-    public static DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> CRUSHER_SERIALIZER;
-    public static DeferredHolder<RecipeType<?>, RecipeType<?>> CRUSHER_TYPE;
+    public static RegistryEntry<RecipeSerializer<?>, RecipeSerializer<?>> DISSOLUTION_SERIALIZER;
+    public static RegistryEntry<RecipeType<?>, RecipeType<?>> DISSOLUTION_TYPE;
+    public static RegistryEntry<RecipeSerializer<?>, RecipeSerializer<?>> FLUID_EXTRACTOR_SERIALIZER;
+    public static RegistryEntry<RecipeType<?>, RecipeType<?>> FLUID_EXTRACTOR_TYPE;
+    public static RegistryEntry<RecipeSerializer<?>, RecipeSerializer<?>> LASER_DRILL_SERIALIZER;
+    public static RegistryEntry<RecipeType<?>, RecipeType<?>> LASER_DRILL_TYPE;
+    public static RegistryEntry<RecipeSerializer<?>, RecipeSerializer<?>> LASER_DRILL_FLUID_SERIALIZER;
+    public static RegistryEntry<RecipeType<?>, RecipeType<?>> LASER_DRILL_FLUID_TYPE;
+    public static RegistryEntry<RecipeSerializer<?>, RecipeSerializer<?>> STONEWORK_GENERATE_SERIALIZER;
+    public static RegistryEntry<RecipeType<?>, RecipeType<?>> STONEWORK_GENERATE_TYPE;
+    public static RegistryEntry<RecipeSerializer<?>, RecipeSerializer<?>> CRUSHER_SERIALIZER;
+    public static RegistryEntry<RecipeType<?>, RecipeType<?>> CRUSHER_TYPE;
 
-    public static DeferredHolder<Block, Block> PINK_SLIME_BLOCK;
+    public static RegistryEntry<Block, Block> PINK_SLIME_BLOCK;
 
     @Override
     public void generateFeatures(DeferredRegistryHelper helper) {
@@ -158,16 +158,16 @@ public class ModuleCore implements IModule {
         PROCESSING_ADDON_2 = helper.registerGeneric(Registries.ITEM, "processing_addon_tier_2", () -> new ProcessingAddonItem(2, TAB_CORE));
         MACHINE_SETTINGS_COPIER = helper.registerGeneric(Registries.ITEM, "machine_settings_copier", () -> new MachineSettingCopier(TAB_CORE));
 
-        LATEX = new TitaniumFluidInstance(helper, "latex", FluidType.Properties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/latex_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/latex_flow")), TAB_CORE);
-        MEAT = new TitaniumFluidInstance(helper, "meat", FluidType.Properties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/meat_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/meat_flow")), TAB_CORE);
-        SEWAGE = new TitaniumFluidInstance(helper, "sewage", FluidType.Properties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/sewage_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/sewage_flow")), TAB_CORE);
-        ESSENCE = new TitaniumFluidInstance(helper, "essence", FluidType.Properties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/essence_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/essence_flow")), TAB_CORE);
-        SLUDGE = new TitaniumFluidInstance(helper, "sludge", FluidType.Properties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/sludge_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/sludge_flow")), TAB_CORE);
-        PINK_SLIME = new TitaniumFluidInstance(helper, "pink_slime", FluidType.Properties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/pink_slime_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/pink_slime_flow")), TAB_CORE);
-        BIOFUEL = new TitaniumFluidInstance(helper, "biofuel", FluidType.Properties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/biofuel_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/biofuel_flow")), TAB_CORE);
-        ETHER = new TitaniumFluidInstance(helper, "ether_gas", FluidType.Properties.create().density(0), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_flow")), TAB_CORE);
-        RAW_ORE_MEAT = new OreFluidInstance(helper, "raw_ore_meat", FluidType.Properties.create().density(1000), new OreTitaniumFluidType.Client(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_flow")), TAB_CORE);
-        FERMENTED_ORE_MEAT = new OreFluidInstance(helper, "fermented_ore_meat", FluidType.Properties.create().density(1000), new OreTitaniumFluidType.Client(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_flow")), TAB_CORE);
+        LATEX = new TitaniumFluidInstance(helper, "latex", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/latex_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/latex_flow")), TAB_CORE);
+        MEAT = new TitaniumFluidInstance(helper, "meat", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/meat_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/meat_flow")), TAB_CORE);
+        SEWAGE = new TitaniumFluidInstance(helper, "sewage", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/sewage_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/sewage_flow")), TAB_CORE);
+        ESSENCE = new TitaniumFluidInstance(helper, "essence", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/essence_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/essence_flow")), TAB_CORE);
+        SLUDGE = new TitaniumFluidInstance(helper, "sludge", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/sludge_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/sludge_flow")), TAB_CORE);
+        PINK_SLIME = new TitaniumFluidInstance(helper, "pink_slime", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/pink_slime_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/pink_slime_flow")), TAB_CORE);
+        BIOFUEL = new TitaniumFluidInstance(helper, "biofuel", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(1000), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/biofuel_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/biofuel_flow")), TAB_CORE);
+        ETHER = new TitaniumFluidInstance(helper, "ether_gas", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(0), new ClientFluidTypeExtensions(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_flow")), TAB_CORE);
+        RAW_ORE_MEAT = new OreFluidInstance(helper, "raw_ore_meat", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(1000), new OreTitaniumFluidType.Client(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/raw_ore_meat_flow")), TAB_CORE);
+        FERMENTED_ORE_MEAT = new OreFluidInstance(helper, "fermented_ore_meat", com.hrznstudio.titanium.fluid.TitaniumFluidProperties.create().density(1000), new OreTitaniumFluidType.Client(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_still"), Identifier.fromNamespaceAndPath(Reference.MOD_ID, "block/fluids/ether_gas_flow")), TAB_CORE);
 
         IRON_GEAR = helper.registerGeneric(Registries.ITEM, "iron_gear", () -> new RecipelessCustomItem("iron_gear", TAB_CORE));
         GOLD_GEAR = helper.registerGeneric(Registries.ITEM, "gold_gear", () -> new RecipelessCustomItem("gold_gear", TAB_CORE));

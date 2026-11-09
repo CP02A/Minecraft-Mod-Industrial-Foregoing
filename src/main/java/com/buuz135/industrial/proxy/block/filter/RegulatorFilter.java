@@ -92,7 +92,7 @@ public abstract class RegulatorFilter<TYPE, CAP> {
     public abstract int getFilterAmount(TYPE stack);
 
     /**
-     * Used to get the amount of the item in the provided IItemHandler.
+     * Used to get the amount of the item in the provided IItemStorage.
      * @param stack TYPE to look for.
      * @return Amount of the TYPE in the storage.
      */

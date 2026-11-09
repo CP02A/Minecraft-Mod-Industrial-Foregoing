@@ -11,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.LogicalSide;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -52,20 +51,10 @@ public class IFAttachments {
     }
 
     public static RegistryAccess registryAccess() {
-        if (ServerLifecycleHooks.getCurrentServer() != null) {
-            return ServerLifecycleHooks.getCurrentServer().registryAccess();
+        if (com.buuz135.industrial.platform.IFServices.PLATFORM.getCurrentServer() != null) {
+            return com.buuz135.industrial.platform.IFServices.PLATFORM.getCurrentServer().registryAccess();
         }
         return ClientAccess.level().registryAccess();
-    }
-
-    /**
-     * Furnace fuel values of the current logical side (26.1 made burn times data-driven per level).
-     */
-    public static net.minecraft.world.level.block.entity.FuelValues fuelValues() {
-        if (ServerLifecycleHooks.getCurrentServer() != null) {
-            return ServerLifecycleHooks.getCurrentServer().fuelValues();
-        }
-        return ClientAccess.level().fuelValues();
     }
 
     // Isolated so dedicated servers never resolve client classes.

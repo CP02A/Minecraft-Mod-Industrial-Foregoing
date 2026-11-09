@@ -79,9 +79,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nullable;
@@ -145,7 +144,7 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
     }
 
     @Override
-    public void addToTab(BuildCreativeModeTabContentsEvent event) {
+    public void addToTab(net.minecraft.world.item.CreativeModeTab.Output event) {
         for (InfinityTier value : InfinityTier.values()) {
             event.accept(createStack(value.getPowerNeeded(), 0, false));
         }
@@ -213,7 +212,7 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
         var capability = TransferCompat.fluidItem(stack);
         if (capability != null) {
             for (int i = 0; i < capability.getTanks(); i++) {
-                if (capability.getFluidInTank(i).is(ModuleCore.BIOFUEL.getSourceFluid())) {
+                if (capability.getFluidInTank(i).is(ModuleCore.BIOFUEL.getSourceFluid().get())) {
                     return capability.getFluidInTank(i).getAmount();
                 }
             }
@@ -244,8 +243,8 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
             var capability = TransferCompat.fluidItem(stack);
             if (capability != null) {
                 for (int i = 0; i < capability.getTanks(); i++) {
-                    if (capability.getFluidInTank(i).is(ModuleCore.BIOFUEL.getSourceFluid())) {
-                        capability.drain(new FluidStack(ModuleCore.BIOFUEL.getSourceFluid(), biofuelConsumption * (1 / (level + 1))), IFluidHandler.FluidAction.EXECUTE);
+                    if (capability.getFluidInTank(i).is(ModuleCore.BIOFUEL.getSourceFluid().get())) {
+                        capability.drain(new TitaniumFluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), biofuelConsumption * (1 / (level + 1))), false);
                         return;
                     }
                 }
@@ -408,7 +407,7 @@ public class ItemInfinity extends IFCustomItem implements com.buuz135.industrial
     }
 
     public IFactory<InfinityTankStorage> getTankConstructor(ItemStack stack) {
-        return () -> new InfinityTankStorage(stack, new InfinityTankStorage.TankDefinition("biofuel", 1_000_000, 30, 20, fluidStack -> fluidStack.getFluid().isSame(ModuleCore.BIOFUEL.getSourceFluid().get()), true, true, FluidTankComponent.Type.NORMAL, new FluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), 1000)));
+        return () -> new InfinityTankStorage(stack, new InfinityTankStorage.TankDefinition("biofuel", 1_000_000, 30, 20, fluidStack -> fluidStack.getFluid().isSame(ModuleCore.BIOFUEL.getSourceFluid().get()), true, true, FluidTankComponent.Type.NORMAL, new TitaniumFluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), 1000)));
     }
 
     public IFactory<InfinityEnergyStorage> getEnergyConstructor(ItemStack stack) {

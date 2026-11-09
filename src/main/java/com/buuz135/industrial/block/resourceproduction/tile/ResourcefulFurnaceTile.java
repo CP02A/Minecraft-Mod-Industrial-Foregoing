@@ -22,7 +22,7 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.TransferCompat;
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.ResourcefulFurnaceConfig;
@@ -39,9 +39,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.Collection;
@@ -109,7 +108,7 @@ public class ResourcefulFurnaceTile extends IndustrialProcessingTile<Resourceful
     public boolean canIncrease() {
         for (int i = 0; i < this.recipes.length; i++) {
             SmeltingRecipe recipe = this.recipes[i];
-            if (recipe != null && ItemHandlerHelper.insertItem(IItemHandler.of(output), getResult(recipe, i), true).isEmpty())
+            if (recipe != null && output.insertItem(getResult(recipe, i), true).isEmpty())
                 return true;
         }
         return false;
@@ -120,11 +119,11 @@ public class ResourcefulFurnaceTile extends IndustrialProcessingTile<Resourceful
         return () -> {
             for (int i = 0; i < this.recipes.length; i++) {
                 SmeltingRecipe recipe = this.recipes[i];
-                if (recipe != null && ItemHandlerHelper.insertItem(IItemHandler.of(output), getResult(recipe, i), true).isEmpty()) {
-                    if (ItemHandlerHelper.insertItem(IItemHandler.of(output), getResult(recipe, i), true).isEmpty()) {
+                if (recipe != null && output.insertItem(getResult(recipe, i), true).isEmpty()) {
+                    if (output.insertItem(getResult(recipe, i), true).isEmpty()) {
                         input.setStackInSlot(i, ItemStack.EMPTY);
-                        ItemHandlerHelper.insertItem(IItemHandler.of(output), getResult(recipe, i), false);
-                        TransferCompat.fillForced(tank, new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), (int) (recipe.experience() * 20)), IFluidHandler.FluidAction.EXECUTE);
+                        output.insertItem(getResult(recipe, i), false);
+                        TransferCompat.fillForced(tank, new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), (int) (recipe.experience() * 20)), false);
                     }
                 }
             }

@@ -10,9 +10,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
+import com.buuz135.industrial.utils.FluidTank;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class InfinityTankStorage implements IFluidHandlerItem, IScreenAddonProvider {
+public class InfinityTankStorage implements IFluidStorage, IScreenAddonProvider {
 
 
     private final ItemStack stack;
@@ -41,9 +41,45 @@ public class InfinityTankStorage implements IFluidHandlerItem, IScreenAddonProvi
         }
     }
 
-    @Override
     public ItemStack getContainer() {
         return stack;
+    }
+
+    @Override
+    public com.hrznstudio.titanium.api.transfer.IFluidTank getTank(int i) {
+        var tank = this.tankMap.get(this.tanks.get(i).name());
+        var definition = this.tanks.get(i);
+        return new com.hrznstudio.titanium.api.transfer.IFluidTank() {
+            @Override
+            public TitaniumFluidStack getFluid() {
+                return tank.getFluid();
+            }
+
+            @Override
+            public void setFluid(TitaniumFluidStack fluid) {
+                tank.setFluid(fluid);
+            }
+
+            @Override
+            public int getCapacity() {
+                return tank.getCapacity();
+            }
+
+            @Override
+            public boolean canFill(TitaniumFluidStack fluid) {
+                return definition.insert() && tank.isFluidValid(fluid);
+            }
+
+            @Override
+            public boolean canDrain(TitaniumFluidStack fluid) {
+                return definition.extract();
+            }
+
+            @Override
+            public void onContentsChanged() {
+                save();
+            }
+        };
     }
 
     @Override
@@ -52,7 +88,7 @@ public class InfinityTankStorage implements IFluidHandlerItem, IScreenAddonProvi
     }
 
     @Override
-    public FluidStack getFluidInTank(int i) {
+    public TitaniumFluidStack getFluidInTank(int i) {
         return this.tankMap.get(this.tanks.get(i).name()).getFluid();
     }
 
@@ -62,18 +98,18 @@ public class InfinityTankStorage implements IFluidHandlerItem, IScreenAddonProvi
     }
 
     @Override
-    public boolean isFluidValid(int i, FluidStack fluidStack) {
+    public boolean isFluidValid(int i, TitaniumFluidStack fluidStack) {
         return this.tankMap.get(this.tanks.get(i).name()).isFluidValid(fluidStack);
     }
 
     @Override
-    public int fill(FluidStack fluidStack, FluidAction fluidAction) {
+    public int fill(TitaniumFluidStack fluidStack, boolean simulate) {
         for (TankDefinition tankDefinition : this.tanks) {
             if (!tankDefinition.insert()) continue;
             var tank = tankMap.get(tankDefinition.name());
-            var filled = tank.fill(fluidStack, fluidAction);
+            var filled = tank.fill(fluidStack, simulate);
             if (filled > 0) {
-                if (fluidAction.execute()) {
+                if (!simulate) {
                     save();
                 }
                 return filled;
@@ -83,35 +119,35 @@ public class InfinityTankStorage implements IFluidHandlerItem, IScreenAddonProvi
     }
 
     @Override
-    public FluidStack drain(FluidStack fluidStack, FluidAction fluidAction) {
+    public TitaniumFluidStack drain(TitaniumFluidStack fluidStack, boolean simulate) {
         for (TankDefinition tankDefinition : this.tanks) {
             if (!tankDefinition.extract()) continue;
             var tank = tankMap.get(tankDefinition.name());
-            var drained = tank.drain(fluidStack, fluidAction);
+            var drained = tank.drain(fluidStack, simulate);
             if (!drained.isEmpty()) {
-                if (fluidAction.execute()) {
+                if (!simulate) {
                     save();
                 }
                 return drained;
             }
         }
-        return FluidStack.EMPTY;
+        return TitaniumFluidStack.EMPTY;
     }
 
     @Override
-    public FluidStack drain(int i, FluidAction fluidAction) {
+    public TitaniumFluidStack drain(int i, boolean simulate) {
         for (TankDefinition tankDefinition : this.tanks) {
             if (!tankDefinition.extract()) continue;
             var tank = tankMap.get(tankDefinition.name());
-            var drained = tank.drain(i, fluidAction);
+            var drained = tank.drain(i, simulate);
             if (!drained.isEmpty()) {
-                if (fluidAction.execute()) {
+                if (!simulate) {
                     save();
                 }
                 return drained;
             }
         }
-        return FluidStack.EMPTY;
+        return TitaniumFluidStack.EMPTY;
     }
 
     public void save() {
@@ -134,7 +170,7 @@ public class InfinityTankStorage implements IFluidHandlerItem, IScreenAddonProvi
         return list;
     }
 
-    public record TankDefinition(String name, int capacity, int x, int y, Predicate<FluidStack> filter, boolean extract,
-                                 boolean insert, FluidTankComponent.Type type, FluidStack definedFluidStack) {
+    public record TankDefinition(String name, int capacity, int x, int y, Predicate<TitaniumFluidStack> filter, boolean extract,
+                                 boolean insert, FluidTankComponent.Type type, TitaniumFluidStack definedFluidStack) {
     }
 }

@@ -7,7 +7,5 @@
     "amount": 1,
     "id": "industrialforegoing:latex"
   },
-  "result": {
-    "Name": "minecraft:air"
-  }
+  "result": "minecraft:air"
 }

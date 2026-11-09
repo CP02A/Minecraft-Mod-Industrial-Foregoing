@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:laser_drill"
+        "recipes": "industrialforegoing:laser_drill"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

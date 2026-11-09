@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/xp_bottles"
+        "recipes": "industrialforegoing:dissolution_chamber/xp_bottles"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/mycelial_reactor"
+        "recipes": "industrialforegoing:dissolution_chamber/mycelial_reactor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

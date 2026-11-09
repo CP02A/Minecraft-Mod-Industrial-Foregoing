@@ -37,8 +37,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import java.awt.*;
 import java.text.DecimalFormat;
@@ -47,13 +47,13 @@ import java.util.List;
 
 public class ItemStackTankScreenAddon extends BasicScreenAddon {
 
-    private IFluidHandler tank;
+    private IFluidStorage tank;
     private ITankAsset asset;
     private FluidTankComponent.Type type;
     private int tankSlot;
-    private final FluidStack definedFluidStack;
+    private final TitaniumFluidStack definedFluidStack;
 
-    public ItemStackTankScreenAddon(int posX, int posY, IFluidHandler tank, int tankSlot, FluidTankComponent.Type type, FluidStack definedFluidStack) {
+    public ItemStackTankScreenAddon(int posX, int posY, IFluidStorage tank, int tankSlot, FluidTankComponent.Type type, TitaniumFluidStack definedFluidStack) {
         super(posX, posY);
         this.tank = tank;
         this.type = type;
@@ -66,7 +66,7 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
         asset = IAssetProvider.getAsset(provider, type.getAssetType());
         Rectangle area = asset.getArea();
         if (!tank.getFluidInTank(tankSlot).isEmpty()) {
-            FluidStack fluidStack = tank.getFluidInTank(tankSlot);
+            TitaniumFluidStack fluidStack = tank.getFluidInTank(tankSlot);
             int stored = fluidStack.getAmount();
             int capacity = tank.getTankCapacity(tankSlot);
             int topBottomPadding = asset.getFluidRenderPadding(Direction.UP) + asset.getFluidRenderPadding(Direction.DOWN);
@@ -94,7 +94,7 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
     @Override
     public List<Component> getTooltipLines() {
         List<Component> strings = new ArrayList<>();
-        strings.add(Component.literal(ChatFormatting.GOLD + Component.translatable("tooltip.titanium.tank.fluid").getString()).append(definedFluidStack.getHoverName()).withStyle(ChatFormatting.WHITE));
+        strings.add(Component.literal(ChatFormatting.GOLD + Component.translatable("tooltip.titanium.tank.fluid").getString()).append(com.buuz135.industrial.utils.FluidUtils.getFluidName(definedFluidStack)).withStyle(ChatFormatting.WHITE));
         strings.add(Component.translatable("tooltip.titanium.tank.amount").withStyle(ChatFormatting.GOLD).append(Component.literal(ChatFormatting.WHITE + new DecimalFormat().format(tank.getFluidInTank(tankSlot).getAmount()) + ChatFormatting.GOLD + "/" + ChatFormatting.WHITE + new DecimalFormat().format(tank.getTankCapacity(tankSlot)) + ChatFormatting.DARK_AQUA + "mb")));
         /*
         if (!Minecraft.getInstance().player.inventory.getSelected().isEmpty() && Minecraft.getInstance().player.inventory.getSelected().getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent()){
@@ -104,11 +104,11 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
                 boolean canFillFromItem = false;
                 boolean canDrainFromItem = false;
                 if (isBucket) {
-                    canFillFromItem = tank.fill(iFluidHandlerItem.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) == FluidType.BUCKET_VOLUME;
-                    canDrainFromItem = iFluidHandlerItem.fill(tank.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) == FluidType.BUCKET_VOLUME;
+                    canFillFromItem = tank.fill(iFluidHandlerItem.drain(amount, true), true) == FluidType.BUCKET_VOLUME;
+                    canDrainFromItem = iFluidHandlerItem.fill(tank.drain(amount, true), true) == FluidType.BUCKET_VOLUME;
                 } else {
-                    canFillFromItem = tank.fill(iFluidHandlerItem.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) > 0;
-                    canDrainFromItem = iFluidHandlerItem.fill(tank.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) > 0;
+                    canFillFromItem = tank.fill(iFluidHandlerItem.drain(amount, true), true) > 0;
+                    canDrainFromItem = iFluidHandlerItem.fill(tank.drain(amount, true), true) > 0;
                 }
                 if (canFillFromItem)
                     strings.add(Component.translatable("tooltip.titanium.tank.can_fill_from_item").withStyle(ChatFormatting.BLUE));
@@ -143,7 +143,7 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
         /*
         if (!Minecraft.getInstance().player.inventory.getSelected().isEmpty() && Minecraft.getInstance().player.inventory.getSelected().getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent()){
             Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(SoundEvents.UI_BUTTON_CLICK, SoundSource.PLAYERS, 1f, 1f, Minecraft.getInstance().player.blockPosition())); //getPosition
-            Screen screen = Minecraft.getInstance().screen;
+            Screen screen = Minecraft.getInstance().gui.screen();
             if (screen instanceof AbstractContainerScreen && ((AbstractContainerScreen) screen).getMenu() instanceof ILocatable) {
                 ILocatable locatable = (ILocatable) ((AbstractContainerScreen) screen).getMenu();
                 CompoundTag compoundNBT = new CompoundTag();
@@ -158,11 +158,11 @@ public class ItemStackTankScreenAddon extends BasicScreenAddon {
                     boolean canFillFromItem = false;
                     boolean canDrainFromItem = false;
                     if (isBucket) {
-                        canFillFromItem = tank.fill(iFluidHandlerItem.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) == FluidType.BUCKET_VOLUME;
-                        canDrainFromItem = iFluidHandlerItem.fill(tank.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) == FluidType.BUCKET_VOLUME;
+                        canFillFromItem = tank.fill(iFluidHandlerItem.drain(amount, true), true) == FluidType.BUCKET_VOLUME;
+                        canDrainFromItem = iFluidHandlerItem.fill(tank.drain(amount, true), true) == FluidType.BUCKET_VOLUME;
                     } else {
-                        canFillFromItem = tank.fill(iFluidHandlerItem.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) > 0;
-                        canDrainFromItem = iFluidHandlerItem.fill(tank.drain(amount, IFluidHandler.FluidAction.SIMULATE), IFluidHandler.FluidAction.SIMULATE) > 0;
+                        canFillFromItem = tank.fill(iFluidHandlerItem.drain(amount, true), true) > 0;
+                        canDrainFromItem = iFluidHandlerItem.fill(tank.drain(amount, true), true) > 0;
                     }
                     if (canFillFromItem && button == 0) compoundNBT.putBoolean("Fill", true);
                     if (canDrainFromItem && button == 1) compoundNBT.putBoolean("Fill", false);

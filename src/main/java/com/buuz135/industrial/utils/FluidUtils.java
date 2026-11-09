@@ -25,14 +25,15 @@ package com.buuz135.industrial.utils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.buuz135.industrial.fluid.OreTitaniumFluidType;
+import com.hrznstudio.titanium.platform.ClientServices;
+import net.minecraft.network.chat.Component;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.world.level.material.Fluid;
 
 public class FluidUtils {
     // TODO
@@ -55,9 +56,15 @@ public class FluidUtils {
         return getFluidModel(fluid).flowingMaterial().sprite();
     }
 
-    public static int getTint(FluidStack stack) {
-        FluidModel model = getFluidModel(stack.getFluid());
-        return model.fluidTintSource() == null ? -1 : model.fluidTintSource().colorAsStack(stack);
+    public static int getTint(TitaniumFluidStack stack) {
+        return ClientServices.CLIENT.getFluidTintColor(stack);
+    }
+
+    /**
+     * Display name of the fluid of the stack (client only), including the ore of ore meat fluids.
+     */
+    public static Component getFluidName(TitaniumFluidStack stack) {
+        return ClientServices.CLIENT.getFluidName(stack).copy().append(OreTitaniumFluidType.getNameSuffix(stack));
     }
 
     public static int getTint(Fluid fluid) {
@@ -65,7 +72,7 @@ public class FluidUtils {
         return model.fluidTintSource() == null ? -1 : model.fluidTintSource().color(fluid.defaultFluidState());
     }
 
-    public static int getFluidColor(FluidStack stack) {
+    public static int getFluidColor(TitaniumFluidStack stack) {
         TextureAtlasSprite sprite = getStillSprite(stack.getFluid());
         int textureColor = colorCache.computeIfAbsent(sprite.contents().name(), id -> ColorUtils.getColorFrom(sprite));
         return ARGB.multiply(textureColor, getTint(stack));

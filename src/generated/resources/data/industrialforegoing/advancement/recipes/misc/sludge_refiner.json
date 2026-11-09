@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:sludge_refiner"
+        "recipes": "industrialforegoing:sludge_refiner"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

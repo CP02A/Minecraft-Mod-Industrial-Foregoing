@@ -21,7 +21,7 @@
  */
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.block.tile.IndustrialAreaWorkingTile;
 import com.buuz135.industrial.block.tile.RangeManager;
 import com.buuz135.industrial.config.machine.agriculturehusbandry.AnimalFeederConfig;
@@ -34,7 +34,6 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -75,7 +74,7 @@ public class AnimalFeederTile extends IndustrialAreaWorkingTile<AnimalFeederTile
                     stack = getFeedingItem(secondParent);
                     if (stack.isEmpty()) {
                         original.setCount(1);
-                        ItemHandlerHelper.insertItem(IItemHandler.of(input), original, false);
+                        input.insertItem(original, false);
                         continue;
                     }
                     stack.shrink(1);

@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/range_addon_tier_0"
+        "recipes": "industrialforegoing:dissolution_chamber/range_addon_tier_0"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

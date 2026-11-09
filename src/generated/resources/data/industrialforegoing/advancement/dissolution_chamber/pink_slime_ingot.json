@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/pink_slime_ingot"
+        "recipes": "industrialforegoing:dissolution_chamber/pink_slime_ingot"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

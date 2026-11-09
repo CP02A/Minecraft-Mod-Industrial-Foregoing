@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:stasis_chamber"
+        "recipes": "industrialforegoing:stasis_chamber"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

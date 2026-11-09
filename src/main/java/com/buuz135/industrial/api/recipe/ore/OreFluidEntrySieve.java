@@ -25,21 +25,21 @@ package com.buuz135.industrial.api.recipe.ore;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 public class OreFluidEntrySieve {
 
-    private final FluidStack input;
+    private final TitaniumFluidStack input;
     private final ItemStack output;
     private final TagKey<Item> sieveItem;
 
-    public OreFluidEntrySieve(FluidStack input, ItemStack output, TagKey<Item> sieveItem) {
+    public OreFluidEntrySieve(TitaniumFluidStack input, ItemStack output, TagKey<Item> sieveItem) {
         this.input = input;
         this.output = output;
         this.sieveItem = sieveItem;
     }
 
-    public FluidStack getInput() {
+    public TitaniumFluidStack getInput() {
         return input;
     }
 

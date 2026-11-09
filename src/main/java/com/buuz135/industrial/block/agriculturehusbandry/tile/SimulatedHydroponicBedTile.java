@@ -1,6 +1,6 @@
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.block.tile.IndustrialWorkingTile;
 import com.buuz135.industrial.config.machine.resourceproduction.SimulatedHydroponicBedConfig;
 import com.buuz135.industrial.item.HydroponicSimulationProcessorItem;
@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -136,7 +135,7 @@ public class SimulatedHydroponicBedTile extends IndustrialWorkingTile<SimulatedH
                     }
 
                     // Add drops to output
-                    generatedDrops.forEach(stack -> ItemHandlerHelper.insertItem(IItemHandler.of(output), stack, false));
+                    generatedDrops.forEach(stack -> output.insertItem(stack, false));
                     return new WorkAction(1, SimulatedHydroponicBedConfig.powerPerOperation);
 
                 }

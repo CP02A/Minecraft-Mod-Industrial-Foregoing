@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mob_imprisonment_tool"
+        "recipes": "industrialforegoing:mob_imprisonment_tool"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

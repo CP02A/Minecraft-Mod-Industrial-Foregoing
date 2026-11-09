@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_magma"
+        "recipes": "industrialforegoing:mycelial_magma"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

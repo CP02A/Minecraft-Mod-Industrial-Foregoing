@@ -32,7 +32,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 
 public interface IFilter<T extends Entity> {
@@ -43,7 +43,7 @@ public interface IFilter<T extends Entity> {
 
     boolean matches(ItemStack itemStack);
 
-    boolean matches(FluidStack fluidStack);
+    boolean matches(TitaniumFluidStack fluidStack);
 
     void setFilter(int slot, ItemStack stack);
 
@@ -103,7 +103,7 @@ public interface IFilter<T extends Entity> {
         }
 
         public Rect2i getArea() {
-            Screen screen = Minecraft.getInstance().screen;
+            Screen screen = Minecraft.getInstance().gui.screen();
             if (screen instanceof GuiConveyor) {
                 GuiConveyor gui = (GuiConveyor) screen;
                 return new Rect2i(x + gui.getX(), y + gui.getY(), 18, 18);
@@ -116,8 +116,8 @@ public interface IFilter<T extends Entity> {
         }
 
         public void accept(ItemStack ingredient) {
-            if (Minecraft.getInstance().screen instanceof ICanSendNetworkMessage) {
-                ((ICanSendNetworkMessage) Minecraft.getInstance().screen).sendMessage(id, (CompoundTag) com.hrznstudio.titanium.util.ItemStackSerialization.save(Minecraft.getInstance().level.registryAccess(), ingredient));
+            if (Minecraft.getInstance().gui.screen() instanceof ICanSendNetworkMessage) {
+                ((ICanSendNetworkMessage) Minecraft.getInstance().gui.screen()).sendMessage(id, (CompoundTag) com.hrznstudio.titanium.util.ItemStackSerialization.save(Minecraft.getInstance().level.registryAccess(), ingredient));
             }
         }
     }

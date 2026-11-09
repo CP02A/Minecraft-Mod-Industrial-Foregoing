@@ -2,44 +2,43 @@ package com.buuz135.industrial.block.transportstorage.transporter.filter;
 
 import com.buuz135.industrial.proxy.block.filter.IFilter;
 import com.buuz135.industrial.proxy.block.filter.RegulatorFilter;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import org.jetbrains.annotations.NotNull;
 
-public class FluidFilter extends RegulatorFilter<FluidStack, IFluidHandler> {
+public class FluidFilter extends RegulatorFilter<TitaniumFluidStack, IFluidStorage> {
     public FluidFilter(int locX, int locY, int sizeX, int sizeY, int smallMultiplier, int bigMultiplier, int maxAmount, String label) {
         super(locX, locY, sizeX, sizeY, smallMultiplier, bigMultiplier, maxAmount, label);
     }
 
     /**
-     * Used to check if provided FluidStack matches the filter. This method ignores regulation rule.
+     * Used to check if provided TitaniumFluidStack matches the filter. This method ignores regulation rule.
      *
-     * @param stack         FluidStack to check
+     * @param stack         TitaniumFluidStack to check
      * @param handler Capability of this filter.
-     * @return True if provided FluidStack matches, false otherwise.
+     * @return True if provided TitaniumFluidStack matches, false otherwise.
      */
     @Override
-    public boolean matches(FluidStack stack, IFluidHandler handler) {
+    public boolean matches(TitaniumFluidStack stack, IFluidStorage handler) {
         if (isEmpty()) return !isWhitelisted();
 
         for (IFilter.GhostSlot slot : this.getFilterSlots()) {
-            FluidStack original = FluidUtil.getFluidContained(slot.getStack()).orElse(null);
-            if (original != null && FluidStack.isSameFluidSameComponents(original, stack)) return isWhitelisted();
+            TitaniumFluidStack original = com.buuz135.industrial.utils.TransferCompat.fluidContained(slot.getStack());
+            if (!original.isEmpty() && TitaniumFluidStack.isSameFluidSameComponents(original, stack)) return isWhitelisted();
         }
 
         return !isWhitelisted();
     }
 
     /**
-     * Used to get the amount to extract of the provided FluidStack.
+     * Used to get the amount to extract of the provided TitaniumFluidStack.
      *
-     * @param stack         FluidStack to check.
+     * @param stack         TitaniumFluidStack to check.
      * @param handler Capability of this filter.
      * @return Amount to extract, complying to the regulation rule.
      */
     @Override
-    public int getExtractAmount(FluidStack stack, IFluidHandler handler) {
+    public int getExtractAmount(TitaniumFluidStack stack, IFluidStorage handler) {
         if (!matches(stack, handler)) return 0;
         if (isEmpty() || !isRegulated() || !isWhitelisted()) return stack.getAmount();
 
@@ -48,14 +47,14 @@ public class FluidFilter extends RegulatorFilter<FluidStack, IFluidHandler> {
     }
 
     /**
-     * Used to get the possible amount of FluidStack to insert.
+     * Used to get the possible amount of TitaniumFluidStack to insert.
      *
-     * @param stack         FluidStack to check.
+     * @param stack         TitaniumFluidStack to check.
      * @param handler Capability of this filter.
      * @return Possible amount to insert, complying to the regulation rule.
      */
     @Override
-    public int getInsertAmount(FluidStack stack, IFluidHandler handler) {
+    public int getInsertAmount(TitaniumFluidStack stack, IFluidStorage handler) {
         if (!matches(stack, handler)) return 0;
         if (isEmpty() || !isRegulated() || !isWhitelisted()) return stack.getAmount();
 
@@ -69,12 +68,12 @@ public class FluidFilter extends RegulatorFilter<FluidStack, IFluidHandler> {
      * @return Amount of the item.
      * @apiNote If not Regulated, will return either 0 or 1.
      */
-    public int getFilterAmount(FluidStack stack) {
+    public int getFilterAmount(TitaniumFluidStack stack) {
         int amount = 0;
 
         for (IFilter.GhostSlot slot : this.getFilterSlots()) {
-            FluidStack original = FluidUtil.getFluidContained(slot.getStack()).orElse(null);
-            if (original != null && FluidStack.isSameFluidSameComponents(original, stack)) {
+            TitaniumFluidStack original = com.buuz135.industrial.utils.TransferCompat.fluidContained(slot.getStack());
+            if (!original.isEmpty() && TitaniumFluidStack.isSameFluidSameComponents(original, stack)) {
                 if (!isRegulated()) return 1;
                 amount += slot.getAmount();
             }
@@ -84,15 +83,15 @@ public class FluidFilter extends RegulatorFilter<FluidStack, IFluidHandler> {
     }
 
     /**
-     * Used to get the amount of the item in the provided IFluidHandler.
+     * Used to get the amount of the item in the provided IFluidStorage.
      * @param stack Fluid to look for.
      * @return Amount of the item.
      */
-    public int getStorageAmount(FluidStack stack, @NotNull IFluidHandler handler) {
+    public int getStorageAmount(TitaniumFluidStack stack, @NotNull IFluidStorage handler) {
         int amount = 0;
 
         for (int i = 0; i < handler.getTanks(); i++) {
-            if (handler.isFluidValid(i, stack) && FluidStack.isSameFluidSameComponents(handler.getFluidInTank(i), stack)) {
+            if (handler.isFluidValid(i, stack) && TitaniumFluidStack.isSameFluidSameComponents(handler.getFluidInTank(i), stack)) {
                 amount += handler.getFluidInTank(i).getAmount();
             }
         }

@@ -41,8 +41,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -69,7 +69,7 @@ public class MagmaGeneratorType implements IMycelialGeneratorType {
     }
 
     @Override
-    public List<Predicate<FluidStack>> getTankInputPredicates() {
+    public List<Predicate<TitaniumFluidStack>> getTankInputPredicates() {
         return Arrays.asList(fluidStack -> fluidStack.getFluid().isSame(Fluids.LAVA), null);
     }
 
@@ -82,7 +82,7 @@ public class MagmaGeneratorType implements IMycelialGeneratorType {
     public Pair<Integer, Integer> getTimeAndPowerGeneration(Object[] inputs) {
         if (inputs.length >= 2 && inputs[0] instanceof SidedFluidTankComponent && inputs[1] instanceof SidedInventoryComponent) {
             if (((SidedFluidTankComponent<?>) inputs[0]).getFluidAmount() >= 250) {
-                TransferCompat.drainForced((SidedFluidTankComponent<?>) inputs[0], 250, IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.drainForced((SidedFluidTankComponent<?>) inputs[0], 250, false);
                 boolean hasRedstone = false;
                 if (((SidedInventoryComponent<?>) inputs[1]).getStackInSlot(0).getCount() > 0) {
                     IFCompat.shrinkSlot(((SidedInventoryComponent<?>) inputs[1]), 0, 1);
@@ -112,8 +112,8 @@ public class MagmaGeneratorType implements IMycelialGeneratorType {
     @Override
     public List<MycelialGeneratorRecipe> getRecipes(RegistryAccess registryAccess) {
         List<MycelialGeneratorRecipe> recipes = new ArrayList<>();
-        recipes.add(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), new ArrayList<>()), Arrays.asList(Arrays.asList(new FluidStack(Fluids.LAVA, 250)), Arrays.asList()), 2 * 250, 50));
-        recipes.add(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), Arrays.asList(IFIngredients.of(Tags.Items.DUSTS_REDSTONE))), Arrays.asList(Arrays.asList(new FluidStack(Fluids.LAVA, 250)), Arrays.asList()), 2 * 250, 100));
+        recipes.add(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), new ArrayList<>()), Arrays.asList(Arrays.asList(new TitaniumFluidStack(Fluids.LAVA, 250)), Arrays.asList()), 2 * 250, 50));
+        recipes.add(new MycelialGeneratorRecipe(Arrays.asList(new ArrayList<>(), Arrays.asList(IFIngredients.of(Tags.Items.DUSTS_REDSTONE))), Arrays.asList(Arrays.asList(new TitaniumFluidStack(Fluids.LAVA, 250)), Arrays.asList()), 2 * 250, 100));
         return recipes;
     }
 

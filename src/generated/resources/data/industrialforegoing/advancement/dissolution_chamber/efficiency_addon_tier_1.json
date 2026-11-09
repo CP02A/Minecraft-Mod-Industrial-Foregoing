@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/efficiency_addon_tier_1"
+        "recipes": "industrialforegoing:dissolution_chamber/efficiency_addon_tier_1"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

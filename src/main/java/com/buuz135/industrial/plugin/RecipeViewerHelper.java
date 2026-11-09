@@ -12,7 +12,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +22,7 @@ public class RecipeViewerHelper {
     public static List<BioReactorRecipeCategory.ReactorRecipeWrapper> generateBioreactorRecipes() {
         List<BioReactorRecipeCategory.ReactorRecipeWrapper> recipes = new ArrayList<>();
         for (TagKey<Item> itemTag : BioReactorTile.VALID) {
-            recipes.add(new BioReactorRecipeCategory.ReactorRecipeWrapper(itemTag, new FluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), 80)));
+            recipes.add(new BioReactorRecipeCategory.ReactorRecipeWrapper(itemTag, new TitaniumFluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), 80)));
         }
         return recipes;
     }

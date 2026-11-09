@@ -84,7 +84,7 @@ public abstract class BigItemGuiAddon extends BasicScreenAddon {
     @Override
     public List<Component> getTooltipLines() {
         if (this.tooltip && !getItemStack().isEmpty()) {
-            List<Component> tp = Minecraft.getInstance().screen.getTooltipFromItem(Minecraft.getInstance(), getItemStack());
+            List<Component> tp = Minecraft.getInstance().gui.screen().getTooltipFromItem(Minecraft.getInstance(), getItemStack());
             tp.add(Component.literal(ChatFormatting.GOLD + new DecimalFormat().format(getAmount())));
             return tp;
         }

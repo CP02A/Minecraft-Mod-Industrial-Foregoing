@@ -151,7 +151,7 @@ public abstract class RegulatorFilterGuiComponent extends PositionedGuiComponent
                 int posX = guiX + getXPos() + x * 18;
                 int posY = guiY + getXPos() + i * 18;
                 if (mouseX > posX + 1 && mouseX < posX + 1 + 16 && mouseY > posY + 1 && mouseY < posY + 1 + 16 && !getFilter().getFilterSlots()[pos].getStack().isEmpty()) {
-                    List<Component> strings = Minecraft.getInstance().screen.getTooltipFromItem(Minecraft.getInstance(), getFilter().getFilterSlots()[pos].getStack());
+                    List<Component> strings = Minecraft.getInstance().gui.screen().getTooltipFromItem(Minecraft.getInstance(), getFilter().getFilterSlots()[pos].getStack());
                     if (isRegulator())
                         strings.add(Component.literal(ChatFormatting.DARK_GRAY + Component.translatable("text.industrialforegoing.display.use_scroll").getString()));
                     return strings;

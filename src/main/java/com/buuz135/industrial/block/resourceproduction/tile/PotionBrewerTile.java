@@ -23,7 +23,7 @@
 package com.buuz135.industrial.block.resourceproduction.tile;
 
 import com.buuz135.industrial.utils.IFCompat;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
 
 import com.buuz135.industrial.block.tile.IndustrialProcessingTile;
@@ -59,8 +59,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -173,7 +171,7 @@ public class PotionBrewerTile extends IndustrialProcessingTile<PotionBrewerTile>
                 for (int i = 0; i < bottleAmount; i++) {
                     var stack = new ItemStack(Items.POTION);
                     stack.set(DataComponents.POTION_CONTENTS, PotionContents.EMPTY.withPotion(Potions.WATER));
-                    ItemHandlerHelper.insertItem(IItemHandler.of(this.output), stack, false);
+                    this.output.insertItem(stack, false);
                     IFCompat.shrinkSlot(this.bottleInput, 0, 1);
                 }
                 ++this.state;
@@ -206,17 +204,20 @@ public class PotionBrewerTile extends IndustrialProcessingTile<PotionBrewerTile>
         return new EnergyStorageComponent<>(ResourcefulFurnaceConfig.maxStoredPower, 10, 20);
     }
 
+    private final net.minecraft.world.item.crafting.RecipeManager.CachedCheck<net.minecraft.world.item.crafting.BrewingInput, net.minecraft.world.item.crafting.BrewingRecipe> brewingCheck =
+            net.minecraft.world.item.crafting.RecipeManager.createCheck(net.minecraft.world.item.crafting.RecipeType.BREWING);
+
     private boolean canBrew(int slot) {
-        var potionBrewing = this.level.potionBrewing();
+        if (!(this.level instanceof net.minecraft.server.level.ServerLevel serverLevel)) return false;
         ItemStack ingredient = this.brewingItems.getInventory().getStackInSlot(slot);
         if (ingredient.isEmpty()) {
             return false;
-        } else if (!potionBrewing.isIngredient(ingredient)) {
+        } else if (!serverLevel.recipeAccess().propertySet(net.minecraft.world.item.crafting.RecipePropertySet.BREWING_REAGENTS).test(ingredient)) {
             return false;
         } else {
             for (int i = 0; i < 3; ++i) {
                 ItemStack itemstack1 = this.output.getStackInSlot(i);
-                if (!itemstack1.isEmpty() && potionBrewing.hasMix(itemstack1, ingredient)) {
+                if (!itemstack1.isEmpty() && brewingCheck.getRecipeFor(new net.minecraft.world.item.crafting.BrewingInput(itemstack1, ingredient), serverLevel).isPresent()) {
                     return true;
                 }
             }
@@ -230,13 +231,14 @@ public class PotionBrewerTile extends IndustrialProcessingTile<PotionBrewerTile>
         ItemStack ingredient = this.brewingItems.getInventory().getStackInSlot(slot);
         input.addAll(InventoryUtil.getStacks(this.output));
 
-        if (EventHooks.onPotionAttemptBrew(input)) return;
-
-        input.replaceAll(potionItem -> this.level.potionBrewing().mix(ingredient, potionItem));
+        if (!(this.level instanceof net.minecraft.server.level.ServerLevel serverLevel)) return;
+        input.replaceAll(potionItem -> {
+            var brewingInput = new net.minecraft.world.item.crafting.BrewingInput(potionItem, ingredient);
+            return brewingCheck.getRecipeFor(brewingInput, serverLevel).map(recipe -> recipe.value().assemble(brewingInput)).orElse(potionItem);
+        });
 
         IFCompat.shrinkSlot(this.brewingItems.getInventory(), slot, 1); // 26.1: getStackInSlot returns a copy; write changes back
 
-        EventHooks.onPotionBrewed(input);
 
         for (int i = 0; i < input.size(); i++) this.output.setStackInSlot(i, input.get(i));
     }

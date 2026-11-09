@@ -13,7 +13,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.awt.*;
@@ -22,7 +22,7 @@ import java.util.List;
 public class BioreactorEmiRecipe extends CustomEmiRecipe {
 
 
-    public BioreactorEmiRecipe(TagKey<Item> stack, FluidStack fluid) {
+    public BioreactorEmiRecipe(TagKey<Item> stack, TitaniumFluidStack fluid) {
         super(Identifier.fromNamespaceAndPath(stack.location().getNamespace(), "emi_" + stack.location().getPath()), IFEmiPlugin.BIOREACTOR_EMI_CATEGORY,
                 fromInput(EmiIngredient.of(stack)),
                 fromOutput(NeoForgeEmiStack.of(fluid)));
@@ -49,7 +49,7 @@ public class BioreactorEmiRecipe extends CustomEmiRecipe {
         widgets.addFillingArrow(26, 20, 2000);
 
         widgets.addDrawable(0, 0, 0, 0, (draw, mouseX, mouseY, delta) -> {
-            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, 2, 20, 0, 0, 1, integer -> Pair.of(0, 0), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.LIGHT_BLUE.getFireworkColor()), integer -> true, 1);
+            SlotsScreenAddon.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, 2, 20, 0, 0, 1, integer -> Pair.of(0, 0), integer -> ItemStack.EMPTY, true, integer -> new Color(DyeColor.LIGHT_BLUE.getFireworkColor()), integer -> true, 1);
         });
     }
 }

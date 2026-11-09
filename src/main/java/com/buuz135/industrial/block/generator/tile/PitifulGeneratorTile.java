@@ -47,7 +47,7 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
         super(ModuleGenerator.PITIFUL_GENERATOR, blockPos, blockState);
         this.addInventory(fuel = (SidedInventoryComponent<PitifulGeneratorTile>) new SidedInventoryComponent<PitifulGeneratorTile>("fuel_input", 46, 22, 1, 0)
                 .setColor(DyeColor.ORANGE)
-                .setInputFilter((itemStack, integer) -> itemStack.getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues()) != 0)
+                .setInputFilter((itemStack, integer) -> com.buuz135.industrial.utils.IFCompat.burnTime(itemStack) != 0)
                 .setComponentHarness(this)
         );
         this.getPowerPerTick = PitifulGeneratorConfig.powerPerTick;
@@ -55,7 +55,7 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
 
     @Override
     public int consumeFuel() {
-        int time = fuel.getStackInSlot(0).getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues());
+        int time = com.buuz135.industrial.utils.IFCompat.burnTime(fuel.getStackInSlot(0));
         if (IFCompat.hasCraftingRemainder(fuel.getStackInSlot(0))) {
             fuel.setStackInSlot(0, IFCompat.craftingRemainder(fuel.getStackInSlot(0)));
         } else {
@@ -67,7 +67,7 @@ public class PitifulGeneratorTile extends IndustrialGeneratorTile<PitifulGenerat
 
     @Override
     public boolean canStart() {
-        return !fuel.getStackInSlot(0).isEmpty() && fuel.getStackInSlot(0).getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues()) != 0;
+        return !fuel.getStackInSlot(0).isEmpty() && com.buuz135.industrial.utils.IFCompat.burnTime(fuel.getStackInSlot(0)) != 0;
     }
 
     @Override

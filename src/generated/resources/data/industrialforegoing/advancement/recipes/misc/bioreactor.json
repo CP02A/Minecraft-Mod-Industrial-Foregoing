@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:bioreactor"
+        "recipes": "industrialforegoing:bioreactor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

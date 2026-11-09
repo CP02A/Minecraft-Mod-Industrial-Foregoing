@@ -38,8 +38,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 
@@ -67,10 +67,10 @@ public class WaterCondensatorTile extends IndustrialWorkingTile<WaterCondensator
         int water = getWaterSources();
         if (water >= 2) {
             if (hasEnergy(getPowerPerOperation)) {
-                TransferCompat.fillForced(this.water, new FluidStack(Fluids.WATER, water * 100), IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.fillForced(this.water, new TitaniumFluidStack(Fluids.WATER, water * 100), false);
                 return new WorkAction(0.1f, getPowerPerOperation);
             } else {
-                TransferCompat.fillForced(this.water, new FluidStack(Fluids.WATER, water * 50), IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.fillForced(this.water, new TitaniumFluidStack(Fluids.WATER, water * 50), false);
                 return new WorkAction(0.5f, 0);
             }
         }

@@ -48,8 +48,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.Optional;
@@ -88,15 +88,15 @@ public class ItemStraw extends IFCustomItem {
                 if (handler != null) {
                         int tanks = handler.getTanks();
                         for (int i = 0; i < tanks; i++) {
-                            FluidStack stack = handler.getFluidInTank(i);
+                            TitaniumFluidStack stack = handler.getFluidInTank(i);
                             if (!stack.isEmpty()) {
                                 Fluid fluidInstance = stack.getFluid();
                                 Optional<StrawHandler> strawHandler = StrawUtils.getStrawHandler(fluidInstance);
                                 if (fluidInstance != null && strawHandler.isPresent() && stack.getAmount() >= 1000) {
-                                    FluidStack out = handler.drain(1000, IFluidHandler.FluidAction.SIMULATE);
+                                    TitaniumFluidStack out = handler.drain(1000, true);
                                     if (!out.isEmpty() && out.getAmount() >= 1000) {
                                         strawHandler.ifPresent(straw -> straw.onDrink(world, pos, out.getFluid(), player, true));
-                                        handler.drain(1000, IFluidHandler.FluidAction.EXECUTE);
+                                        handler.drain(1000, false);
                                     }
                                 }
                             }
@@ -131,12 +131,12 @@ public class ItemStraw extends IFCustomItem {
                 if (handler != null) {
                     int tanks = handler.getTanks();
                     for (int i = 0; i < tanks; i++) {
-                        FluidStack stack = handler.getFluidInTank(i);
+                        TitaniumFluidStack stack = handler.getFluidInTank(i);
                         if (!stack.isEmpty()) {
                             Fluid fluidInstance = stack.getFluid();
                             Optional<StrawHandler> strawHandler = StrawUtils.getStrawHandler(fluidInstance);
                             if (fluidInstance != null && strawHandler.isPresent() && stack.getAmount() >= 1000) {
-                                FluidStack out = handler.drain(stack, IFluidHandler.FluidAction.SIMULATE);
+                                TitaniumFluidStack out = handler.drain(stack, true);
                                 if (out != null && out.getAmount() >= 1000) {
                                     playerIn.startUsingItem(handIn);
                                     return InteractionResult.CONSUME;

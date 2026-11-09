@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:fluid_extractor"
+        "recipes": "industrialforegoing:fluid_extractor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

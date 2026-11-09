@@ -34,8 +34,8 @@ public class EnergyBarEmiWidget extends EmiDrawableWidget {
 
     @Override
     public void render(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta) {
-        AssetUtil.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.ENERGY_BACKGROUND), x, y);
-        EnergyBarScreenAddon.drawForeground(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER, x, y, 0, 0, this.energy, Math.max(this.maxEnergy, this.energy));
+        AssetUtil.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.ENERGY_BACKGROUND), x, y);
+        EnergyBarScreenAddon.drawForeground(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER, x, y, 0, 0, this.energy, Math.max(this.maxEnergy, this.energy));
     }
 
     @Override

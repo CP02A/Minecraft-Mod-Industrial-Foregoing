@@ -22,7 +22,7 @@
 
 package com.buuz135.industrial.block.resourceproduction.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
 
 import com.buuz135.industrial.utils.TransferCompat;
@@ -43,8 +43,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.Optional;
@@ -85,9 +84,9 @@ public class SludgeRefinerTile extends IndustrialProcessingTile<SludgeRefinerTil
         return () -> {
             Optional<Holder<Item>> optionalItem = BuiltInRegistries.ITEM.getRandomElementOf(IndustrialTags.Items.SLUDGE_OUTPUT, this.level.getRandom());
             optionalItem.ifPresent(item -> {
-                if (ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(item), true).isEmpty()) {
-                    TransferCompat.drainForced(sludge, 500, IFluidHandler.FluidAction.EXECUTE);
-                    ItemHandlerHelper.insertItem(IItemHandler.of(output), new ItemStack(item), false);
+                if (output.insertItem(new ItemStack(item), true).isEmpty()) {
+                    TransferCompat.drainForced(sludge, 500, false);
+                    output.insertItem(new ItemStack(item), false);
                 }
             });
         };

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:plant_gatherer"
+        "recipes": "industrialforegoing:plant_gatherer"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

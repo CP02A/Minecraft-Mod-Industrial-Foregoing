@@ -24,7 +24,6 @@ package com.buuz135.industrial.proxy.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -41,7 +40,7 @@ import java.util.Map;
  * Elements the legacy code didn't write (overlay, light, normal) are filled with sane defaults (no overlay, full bright, up),
  * so it can be used with render types that use the full entity vertex format.
  */
-public class DeferredBufferSource implements MultiBufferSource {
+public class DeferredBufferSource {
 
     private final SubmitNodeCollector collector;
     private final Map<RenderType, Recorder> recorders = new LinkedHashMap<>();
@@ -54,7 +53,6 @@ public class DeferredBufferSource implements MultiBufferSource {
         return collector;
     }
 
-    @Override
     public VertexConsumer getBuffer(RenderType renderType) {
         return recorders.computeIfAbsent(renderType, rt -> new Recorder());
     }
@@ -137,6 +135,11 @@ public class DeferredBufferSource implements MultiBufferSource {
         @Override
         public VertexConsumer setUv2(int u, int v) {
             if (current != null) current.light = (u & 0xFFFF) | (v & 0xFFFF) << 16;
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv3(float u, float v) {
             return this;
         }
 

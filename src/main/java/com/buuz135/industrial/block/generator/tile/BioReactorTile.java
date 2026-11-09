@@ -56,8 +56,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
@@ -131,8 +131,8 @@ public class BioReactorTile extends IndustrialWorkingTile<BioReactorTile> {
             if (efficiency <= 0) return new WorkAction(1, 0);
             int fluidAmount = ((efficiency - 1) * 40 + 93) * efficiency + 2;
             if (water.getFluidAmount() >= fluidAmount && biofuel.getCapacity() - biofuel.getFluidAmount() >= fluidAmount) {
-                TransferCompat.drainForced(water, fluidAmount, IFluidHandler.FluidAction.EXECUTE);
-                TransferCompat.fillForced(biofuel, new FluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), fluidAmount), IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.drainForced(water, fluidAmount, false);
+                TransferCompat.fillForced(biofuel, new TitaniumFluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), fluidAmount), false);
                 for (int i = 0; i < input.getInventory().getSlots(); i++) {
                     IFCompat.shrinkSlot(input.getInventory(), i, 1);
                 }

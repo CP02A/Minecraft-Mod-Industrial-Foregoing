@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:hydroponic_bed"
+        "recipes": "industrialforegoing:hydroponic_bed"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

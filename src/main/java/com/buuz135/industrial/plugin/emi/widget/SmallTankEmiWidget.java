@@ -33,7 +33,7 @@ public class SmallTankEmiWidget extends SlotWidget {
     @Override
     public void render(GuiGraphicsExtractor draw, int mouseX, int mouseY, float delta) {
         this.widget.render(draw, mouseX, mouseY, delta);
-        AssetUtil.drawAsset(draw, Minecraft.getInstance().screen, DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.TANK_SMALL), this.x, this.y);
+        AssetUtil.drawAsset(draw, Minecraft.getInstance().gui.screen(), DefaultAssetProvider.DEFAULT_PROVIDER.getAsset(AssetTypes.TANK_SMALL), this.x, this.y);
     }
 
     @Override

@@ -30,7 +30,6 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -40,7 +39,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import javax.annotation.Nullable;
 
@@ -103,15 +102,15 @@ public class BioReactorRecipeCategory implements IRecipeCategory<BioReactorRecip
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, ReactorRecipeWrapper recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 1, 17).addIngredients(IFIngredients.of(recipe.stack));
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(1000, false, 12, 48).setOverlay(tankOverlay, 0, 0).addIngredient(NeoForgeTypes.FLUID_STACK, recipe.getFluid());
+        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(1000, false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getFluid());
     }
 
     public static class ReactorRecipeWrapper {
 
         private TagKey<Item> stack;
-        private FluidStack fluid;
+        private TitaniumFluidStack fluid;
 
-        public ReactorRecipeWrapper(TagKey<Item> stack, FluidStack fluid) {
+        public ReactorRecipeWrapper(TagKey<Item> stack, TitaniumFluidStack fluid) {
             this.stack = stack;
             this.fluid = fluid;
         }
@@ -121,7 +120,7 @@ public class BioReactorRecipeCategory implements IRecipeCategory<BioReactorRecip
             return stack;
         }
 
-        public FluidStack getFluid() {
+        public TitaniumFluidStack getFluid() {
             return fluid;
         }
     }

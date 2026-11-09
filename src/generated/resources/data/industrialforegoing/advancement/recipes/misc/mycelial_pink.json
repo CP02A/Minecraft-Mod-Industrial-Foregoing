@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_pink"
+        "recipes": "industrialforegoing:mycelial_pink"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

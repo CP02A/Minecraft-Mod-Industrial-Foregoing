@@ -58,7 +58,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -113,7 +113,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
             }
         });
         this.addGuiAddonFactory(() -> {
-            var edit = new EditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(this.selectedLevel + "")) {
+            var edit = new com.buuz135.industrial.gui.FilteredEditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(this.selectedLevel + "")) {
                 @Override
                 public String getValue() {
                     return selectedLevel + "";
@@ -180,7 +180,7 @@ public class EnchantmentFactoryTile extends IndustrialProcessingTile<Enchantment
             if (capability != null) {
                 amount = EnchantmentApplicatorTile.drainAmount(amount, capability);
             }
-            if (amount > 0) TransferCompat.drainForced(this.tank, amount, IFluidHandler.FluidAction.EXECUTE);
+            if (amount > 0) TransferCompat.drainForced(this.tank, amount, false);
         };
     }
 

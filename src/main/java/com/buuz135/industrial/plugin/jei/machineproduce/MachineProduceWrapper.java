@@ -28,27 +28,27 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 public class MachineProduceWrapper {
 
     private Block block;
     private Ingredient outputItem;
-    private FluidStack outputFluid;
+    private TitaniumFluidStack outputFluid;
 
     public MachineProduceWrapper(Block block, ItemStack... output) {
         this.block = block;
         this.outputItem = IFIngredients.of(output);
-        this.outputFluid = FluidStack.EMPTY;
+        this.outputFluid = TitaniumFluidStack.EMPTY;
     }
 
     public MachineProduceWrapper(Block block, TagKey<Item> output) {
         this.block = block;
         this.outputItem = IFIngredients.of(output);
-        this.outputFluid = FluidStack.EMPTY;
+        this.outputFluid = TitaniumFluidStack.EMPTY;
     }
 
-    public MachineProduceWrapper(Block block, FluidStack output) {
+    public MachineProduceWrapper(Block block, TitaniumFluidStack output) {
         this.block = block;
         this.outputItem = null;
         this.outputFluid = output;
@@ -62,7 +62,7 @@ public class MachineProduceWrapper {
         return outputItem;
     }
 
-    public FluidStack getOutputFluid() {
+    public TitaniumFluidStack getOutputFluid() {
         return outputFluid;
     }
 }

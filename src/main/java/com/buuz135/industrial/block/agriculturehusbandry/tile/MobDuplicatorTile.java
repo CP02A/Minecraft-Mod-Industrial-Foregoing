@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -115,7 +115,7 @@ public class MobDuplicatorTile extends IndustrialAreaWorkingTile<MobDuplicatorTi
 
                 this.level.addFreshEntity(entity);
 
-                TransferCompat.drainForced(tank, essenceNeeded, IFluidHandler.FluidAction.EXECUTE);
+                TransferCompat.drainForced(tank, essenceNeeded, false);
             }
             --spawnAmount;
         }

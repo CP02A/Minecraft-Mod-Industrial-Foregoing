@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:water_condensator"
+        "recipes": "industrialforegoing:water_condensator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

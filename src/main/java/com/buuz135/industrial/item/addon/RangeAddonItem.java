@@ -38,8 +38,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -94,12 +93,12 @@ public class RangeAddonItem extends AddonItem implements ISpecialCreativeTabItem
                 IFIngredients.of(MATERIALS[tier]),
                 IFIngredients.of(MATERIALS[tier]),
                 IFIngredients.of(MATERIALS[tier])
-        ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
+        ), new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1000), 200, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
     }
 
     @Override
-    public void addToTab(BuildCreativeModeTabContentsEvent event) {
+    public void addToTab(net.minecraft.world.item.CreativeModeTab.Output event) {
         var stack = new ItemStack(this);
         AugmentWrapper.setType(stack, RANGE, tier);
         event.accept(stack);

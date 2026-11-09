@@ -30,7 +30,7 @@ import com.buuz135.industrial.proxy.network.TransporterSyncMessage;
 import com.hrznstudio.titanium.api.augment.AugmentTypes;
 import com.hrznstudio.titanium.item.AugmentWrapper;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.buuz135.industrial.proxy.client.render.DeferredBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -231,7 +231,7 @@ public class TransporterType implements INBTSerializable<CompoundTag> {
         return 1;
     }
 
-    public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, MultiBufferSource buffer, float frame, Level level) {
+    public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, DeferredBufferSource buffer, float frame, Level level) {
 
     }
 }

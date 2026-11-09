@@ -9,7 +9,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:dissolution_chamber/green_laser_lens"
+        "recipes": "industrialforegoing:dissolution_chamber/green_laser_lens"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

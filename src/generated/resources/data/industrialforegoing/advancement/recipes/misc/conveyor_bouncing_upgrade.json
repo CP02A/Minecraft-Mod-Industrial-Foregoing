@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:conveyor_bouncing_upgrade"
+        "recipes": "industrialforegoing:conveyor_bouncing_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

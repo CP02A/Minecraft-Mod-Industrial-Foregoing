@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mob_crusher"
+        "recipes": "industrialforegoing:mob_crusher"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -41,7 +41,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -65,11 +65,11 @@ public class FurnaceGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<BiPredicate<ItemStack, Integer>> getSlotInputPredicates() {
-        return Collections.singletonList((stack, slot) -> stack.getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues()) > 0);
+        return Collections.singletonList((stack, slot) -> com.buuz135.industrial.utils.IFCompat.burnTime(stack) > 0);
     }
 
     @Override
-    public List<Predicate<FluidStack>> getTankInputPredicates() {
+    public List<Predicate<TitaniumFluidStack>> getTankInputPredicates() {
         return new ArrayList<>();
     }
 
@@ -82,7 +82,7 @@ public class FurnaceGeneratorType implements IMycelialGeneratorType {
     public Pair<Integer, Integer> getTimeAndPowerGeneration(Object[] inputs) {
         if (inputs.length > 0 && inputs[0] instanceof SidedInventoryComponent && ((SidedInventoryComponent<?>) inputs[0]).getStackInSlot(0).getCount() > 0) {
             ItemStack itemstack = ((SidedInventoryComponent) inputs[0]).getStackInSlot(0);
-            int burnTime = itemstack.getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues());
+            int burnTime = com.buuz135.industrial.utils.IFCompat.burnTime(itemstack);
             if (IFCompat.hasCraftingRemainder(itemstack))
                 ((SidedInventoryComponent) inputs[0]).setStackInSlot(0, IFCompat.craftingRemainder(itemstack));
             else if (!itemstack.isEmpty()) {
@@ -114,7 +114,7 @@ public class FurnaceGeneratorType implements IMycelialGeneratorType {
 
     @Override
     public List<MycelialGeneratorRecipe> getRecipes(RegistryAccess registryAccess) {
-        return BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(stack -> stack.getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues()) > 0).map(item -> new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(IFIngredients.of(item))), new ArrayList<>(), item.getBurnTime(RecipeType.SMELTING, com.buuz135.industrial.utils.IFAttachments.fuelValues()), 80)).collect(Collectors.toList());
+        return BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(stack -> com.buuz135.industrial.utils.IFCompat.burnTime(stack) > 0).map(item -> new MycelialGeneratorRecipe(Collections.singletonList(Collections.singletonList(IFIngredients.of(item))), new ArrayList<>(), com.buuz135.industrial.utils.IFCompat.burnTime(item), 80)).collect(Collectors.toList());
     }
 
     @Override

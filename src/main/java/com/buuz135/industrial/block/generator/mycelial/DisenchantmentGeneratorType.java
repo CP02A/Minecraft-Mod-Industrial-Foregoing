@@ -38,7 +38,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Blocks;
 import com.hrznstudio.titanium.nbthandler.INBTSerializable;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -66,7 +66,7 @@ public class DisenchantmentGeneratorType implements IMycelialGeneratorType {
     }
 
     @Override
-    public List<Predicate<FluidStack>> getTankInputPredicates() {
+    public List<Predicate<TitaniumFluidStack>> getTankInputPredicates() {
         return new ArrayList<>();
     }
 

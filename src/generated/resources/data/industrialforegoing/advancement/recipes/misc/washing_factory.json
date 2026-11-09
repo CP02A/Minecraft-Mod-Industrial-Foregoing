@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:washing_factory"
+        "recipes": "industrialforegoing:washing_factory"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

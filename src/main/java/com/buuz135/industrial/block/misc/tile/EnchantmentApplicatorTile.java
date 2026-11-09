@@ -55,7 +55,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -100,7 +100,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
         );
     }
 
-    public static int getMatchingAmount(IFluidHandler capability) {
+    public static int getMatchingAmount(IFluidStorage capability) {
         int amount = 0;
         for (int i = 0; i < capability.getTanks(); i++) {
             if (capability.getFluidInTank(i).is(IndustrialTags.Fluids.EXPERIENCE)) {
@@ -110,10 +110,10 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
         return amount;
     }
 
-    public static int drainAmount(int amount, IFluidHandler capability) {
+    public static int drainAmount(int amount, IFluidStorage capability) {
         for (int i = 0; i < capability.getTanks(); i++) {
             if (capability.getFluidInTank(i).is(IndustrialTags.Fluids.EXPERIENCE)) {
-                amount -= capability.drain(amount, IFluidHandler.FluidAction.EXECUTE).getAmount();
+                amount -= capability.drain(amount, false).getAmount();
             }
         }
         return amount;
@@ -168,7 +168,7 @@ public class EnchantmentApplicatorTile extends IndustrialProcessingTile<Enchantm
             if (capability != null) {
                 amount = drainAmount(amount, capability);
             }
-            if (amount > 0) TransferCompat.drainForced(this.tank, amount, IFluidHandler.FluidAction.EXECUTE);
+            if (amount > 0) TransferCompat.drainForced(this.tank, amount, false);
         };
     }
 

@@ -62,7 +62,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.List;
 import java.util.Locale;
@@ -214,7 +214,7 @@ public class ItemInfinityLauncher extends ItemInfinity {
                         IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                         IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                         IFIngredients.of(IndustrialTags.Items.GEAR_GOLD)
-                ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
+                ), new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
     }
 
     public enum PlungerAction implements StringRepresentable {

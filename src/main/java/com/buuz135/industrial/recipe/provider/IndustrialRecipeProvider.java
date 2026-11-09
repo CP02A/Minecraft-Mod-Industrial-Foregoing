@@ -53,47 +53,36 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import com.hrznstudio.titanium.registry.RegistryEntry;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-public class IndustrialRecipeProvider extends RecipeProvider.Runner {
+public class IndustrialRecipeProvider extends RecipeProvider {
 
     private final Lazy<List<Block>> blocks;
 
-    public IndustrialRecipeProvider(DataGenerator generator, Lazy<List<Block>> blocksToProcess, CompletableFuture<HolderLookup.Provider> prov) {
-        super(generator.getPackOutput(), prov);
-        this.blocks = blocksToProcess;
+    public IndustrialRecipeProvider(net.minecraft.data.worldgen.BootstrapContext<net.minecraft.world.item.crafting.Recipe<?>> recipes, net.minecraft.data.worldgen.BootstrapContext<net.minecraft.advancements.Advancement> advancements, Lazy<List<Block>> blocks) {
+        super(recipes, advancements);
+        this.blocks = blocks;
     }
 
-    @Override
-    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        return new Provider(registries, output, this.blocks);
+    /**
+     * @return the bootstrap that generates Industrial Foregoing's recipes and their advancements (recipes are a
+     * datapack registry since 26.3)
+     */
+    public static net.minecraft.core.registries.MultiRegistryBootstrap bootstrap(Lazy<List<Block>> blocks) {
+        return RecipeProvider.asBootstrap((recipes, advancements) -> new IndustrialRecipeProvider(recipes, advancements, blocks));
     }
-
-    @Override
-    public String getName() {
-        return "Industrial Foregoing Recipes";
-    }
-
-    private static class Provider extends RecipeProvider {
-
-        private final Lazy<List<Block>> blocks;
-
-        protected Provider(HolderLookup.Provider registries, RecipeOutput output, Lazy<List<Block>> blocks) {
-            super(registries, output);
-            this.blocks = blocks;
-        }
 
     @Override
     protected void buildRecipes() {
         IFIngredients.setItemLookup(this.items);
         // 26.1: holder components are only bound when server resources load, which never happens during datagen.
         // IF's recipe definitions create FluidStacks; fluids carry no default components, so bind an empty map here
-        // (datagen process only) so FluidStack construction works and serializes exactly as id + amount.
+        // (datagen process only) so TitaniumFluidStack construction works and serializes exactly as id + amount.
         net.minecraft.core.registries.BuiltInRegistries.FLUID.listElements()
                 .filter(holder -> !holder.areComponentsBound())
                 .forEach(holder -> holder.bindComponents(net.minecraft.core.component.DataComponentMap.EMPTY));
@@ -121,7 +110,7 @@ public class IndustrialRecipeProvider extends RecipeProvider.Runner {
         ((IRecipeProvider) ModuleTool.INFINITY_NUKE.get()).registerRecipe(consumer);
         //CORE
         ((IRecipeProvider) ModuleCore.STRAW.get()).registerRecipe(consumer);
-        for (DeferredHolder<Item, Item> rangeAddon : ModuleCore.RANGE_ADDONS) {
+        for (RegistryEntry<Item, Item> rangeAddon : ModuleCore.RANGE_ADDONS) {
             ((IRecipeProvider) rangeAddon.get()).registerRecipe(consumer);
         }
         ((IRecipeProvider) ModuleCore.SPEED_ADDON_1.get()).registerRecipe(consumer);
@@ -151,18 +140,17 @@ public class IndustrialRecipeProvider extends RecipeProvider.Runner {
                 .define('P', Items.DIAMOND)
                 .save(consumer);
         ((IRecipeProvider) ModuleAgricultureHusbandry.HYDROPONIC_SIMULATION_PROCESSOR.get()).registerRecipe(consumer);
-        for (DeferredHolder<Item, Item> laserLen : ModuleCore.LASER_LENS) {
+        for (RegistryEntry<Item, Item> laserLen : ModuleCore.LASER_LENS) {
             ((IRecipeProvider) laserLen.get()).registerRecipe(consumer);
         }
         for (DyeColor value : DyeColor.values()) {
             // Titanium 26.1's shapeless builder has no Ingredient/custom-id overloads anymore; use the vanilla builder directly
             ShapelessRecipeBuilder.shapeless(this.items, RecipeCategory.MISC, ModuleCore.LASER_LENS[value.getId()].get())
-                    .requires(Ingredient.of(Arrays.stream(ModuleCore.LASER_LENS).map(DeferredHolder::get)))
+                    .requires(Ingredient.of(Arrays.stream(ModuleCore.LASER_LENS).map(RegistryEntry::get)))
                     .requires(value.getTag())
                     .unlockedBy("has_item", this.has(ModuleCore.LASER_LENS[0].get()))
                     .save(consumer, ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Reference.MOD_ID, "laser_lens_" + value.getSerializedName() + "_recolor")));
         }
         IndustrialSerializableProvider.init(consumer);
-    }
     }
 }

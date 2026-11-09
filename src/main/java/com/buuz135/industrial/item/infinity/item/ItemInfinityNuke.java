@@ -37,7 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.List;
 import java.util.Optional;
@@ -84,6 +84,6 @@ public class ItemInfinityNuke extends ItemInfinity {
                 IFIngredients.of(Items.DIAMOND_BLOCK),
                 IFIngredients.of(Items.NETHER_STAR),
                 IFIngredients.of(Items.NETHER_STAR)
-        ), new FluidStack(ModuleCore.ETHER.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
+        ), new TitaniumFluidStack(ModuleCore.ETHER.getSourceFluid().get(), 2000), 400, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
     }
 }

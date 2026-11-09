@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_netherstar"
+        "recipes": "industrialforegoing:mycelial_netherstar"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

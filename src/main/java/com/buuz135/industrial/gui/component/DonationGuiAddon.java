@@ -64,10 +64,10 @@ public class DonationGuiAddon extends BasicScreenAddon {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        Screen screen = Minecraft.getInstance().screen;
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (screen instanceof BasicAddonScreen basicAddonScreen) {
-            if (isMouseOver(mouseX - basicAddonScreen.getGuiLeft(), mouseY - basicAddonScreen.getGuiTop())) {
-                ConfirmLinkScreen.confirmLink(Minecraft.getInstance().screen, "https://github.com/sponsors/Buuz135").onPress(null);
+            if (isMouseOver(mouseX, mouseY)) {
+                ConfirmLinkScreen.confirmLink(Minecraft.getInstance().gui.screen(), java.net.URI.create("https://github.com/sponsors/Buuz135")).onPress(null);
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);

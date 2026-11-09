@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:enchantment_factory"
+        "recipes": "industrialforegoing:enchantment_factory"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

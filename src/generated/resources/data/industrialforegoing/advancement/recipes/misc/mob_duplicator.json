@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mob_duplicator"
+        "recipes": "industrialforegoing:mob_duplicator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

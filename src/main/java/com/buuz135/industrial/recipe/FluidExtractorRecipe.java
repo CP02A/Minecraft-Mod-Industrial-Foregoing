@@ -30,7 +30,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -40,7 +40,7 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 public class FluidExtractorRecipe implements Recipe<CraftingInput> {
 
@@ -48,18 +48,17 @@ public class FluidExtractorRecipe implements Recipe<CraftingInput> {
             Ingredient.CODEC.fieldOf("input").forGetter(o -> o.input),
             BlockState.CODEC.fieldOf("result").forGetter(o -> o.result),
             Codec.FLOAT.fieldOf("breakChance").forGetter(o -> o.breakChance),
-            net.neoforged.neoforge.fluids.FluidStackTemplate.CODEC.fieldOf("output").forGetter(o -> o.outputTemplate),
+            TitaniumFluidStack.CODEC.fieldOf("output").forGetter(o -> o.outputTemplate),
             Codec.BOOL.fieldOf("defaultRecipe").forGetter(o -> o.defaultRecipe)
     ).apply(in, FluidExtractorRecipe::new));
 
     public Ingredient input;
     public BlockState result;
     public float breakChance;
-    /** 26.1: fluid stacks can't be built while recipes load (components unbound); stored as a template. */
-    private net.neoforged.neoforge.fluids.FluidStackTemplate outputTemplate;
+    private TitaniumFluidStack outputTemplate;
     public boolean defaultRecipe;
 
-    public FluidExtractorRecipe(Ingredient input, BlockState result, float breakChance, net.neoforged.neoforge.fluids.FluidStackTemplate output, boolean defaultRecipe) {
+    public FluidExtractorRecipe(Ingredient input, BlockState result, float breakChance, TitaniumFluidStack output, boolean defaultRecipe) {
         this.input = input;
         this.result = result;
         this.breakChance = breakChance;
@@ -67,33 +66,29 @@ public class FluidExtractorRecipe implements Recipe<CraftingInput> {
         this.defaultRecipe = defaultRecipe;
     }
 
-    public FluidExtractorRecipe(Ingredient input, BlockState result, float breakChance, FluidStack output, boolean defaultRecipe) {
-        this(input, result, breakChance, net.neoforged.neoforge.fluids.FluidStackTemplate.fromNonEmptyStack(output), defaultRecipe);
-    }
-
-    public FluidStack getOutput() {
-        return outputTemplate.create();
+    public TitaniumFluidStack getOutput() {
+        return outputTemplate;
     }
     public FluidExtractorRecipe() {
     }
 
     public static void init(RecipeOutput output) {
-        createRecipe(output, "acacia", new FluidExtractorRecipe(IFIngredients.of(Blocks.ACACIA_LOG), Blocks.STRIPPED_ACACIA_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
-        createRecipe(output, "mangrove", new FluidExtractorRecipe(IFIngredients.of(Blocks.MANGROVE_LOG), Blocks.STRIPPED_MANGROVE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
-        createRecipe(output, "dark_oak", new FluidExtractorRecipe(IFIngredients.of(Blocks.DARK_OAK_LOG), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
-        createRecipe(output, "cherry", new FluidExtractorRecipe(IFIngredients.of(Blocks.CHERRY_LOG), Blocks.STRIPPED_CHERRY_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
-        createRecipe(output, "oak", new FluidExtractorRecipe(IFIngredients.of(Blocks.OAK_LOG), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "spruce", new FluidExtractorRecipe(IFIngredients.of(Blocks.SPRUCE_LOG), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "birch", new FluidExtractorRecipe(IFIngredients.of(Blocks.BIRCH_LOG), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "jungle", new FluidExtractorRecipe(IFIngredients.of(Blocks.JUNGLE_LOG), Blocks.STRIPPED_JUNGLE_LOG.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
-        createRecipe(output, "default", new FluidExtractorRecipe(IFIngredients.of(ItemTags.LOGS), Blocks.AIR.defaultBlockState(), 0.010f, new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1), true));
+        createRecipe(output, "acacia", new FluidExtractorRecipe(IFIngredients.of(Blocks.ACACIA_LOG), Blocks.STRIPPED_ACACIA_LOG.defaultBlockState(), 0.010f, new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
+        createRecipe(output, "mangrove", new FluidExtractorRecipe(IFIngredients.of(Blocks.MANGROVE_LOG), Blocks.STRIPPED_MANGROVE_LOG.defaultBlockState(), 0.010f, new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 4), false));
+        createRecipe(output, "dark_oak", new FluidExtractorRecipe(IFIngredients.of(Blocks.DARK_OAK_LOG), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(), 0.010f, new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
+        createRecipe(output, "cherry", new FluidExtractorRecipe(IFIngredients.of(Blocks.CHERRY_LOG), Blocks.STRIPPED_CHERRY_LOG.defaultBlockState(), 0.010f, new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 3), false));
+        createRecipe(output, "oak", new FluidExtractorRecipe(IFIngredients.of(Blocks.OAK_LOG), Blocks.STRIPPED_OAK_LOG.defaultBlockState(), 0.010f, new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "spruce", new FluidExtractorRecipe(IFIngredients.of(Blocks.SPRUCE_LOG), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 0.010f, new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "birch", new FluidExtractorRecipe(IFIngredients.of(Blocks.BIRCH_LOG), Blocks.STRIPPED_BIRCH_LOG.defaultBlockState(), 0.010f, new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "jungle", new FluidExtractorRecipe(IFIngredients.of(Blocks.JUNGLE_LOG), Blocks.STRIPPED_JUNGLE_LOG.defaultBlockState(), 0.010f, new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 2), false));
+        createRecipe(output, "default", new FluidExtractorRecipe(IFIngredients.of(ItemTags.LOGS), Blocks.AIR.defaultBlockState(), 0.010f, new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 1), true));
     }
 
     public static void createRecipe(RecipeOutput recipeOutput, String name, FluidExtractorRecipe recipe) {
         var rl = generateRL(name);
         var key = IFRecipeHelper.key(rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         recipeOutput.accept(key, recipe, advancementHolder);
@@ -104,7 +99,7 @@ public class FluidExtractorRecipe implements Recipe<CraftingInput> {
     }
 
     public boolean outputsLatex() {
-        return outputTemplate.typeHolder().value().isSame(ModuleCore.LATEX.getSourceFluid().get());
+        return outputTemplate.getFluid().isSame(ModuleCore.LATEX.getSourceFluid().get());
     }
 
     public boolean matches(Level world, BlockPos pos) {

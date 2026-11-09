@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:laser_drill_ore/redstone_ore"
+        "recipes": "industrialforegoing:laser_drill_ore/redstone_ore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

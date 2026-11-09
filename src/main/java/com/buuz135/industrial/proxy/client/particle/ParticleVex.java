@@ -51,7 +51,7 @@ import java.util.List;
 public class ParticleVex extends Particle {
 
     // 26.1: particles are rendered per ParticleRenderType group; the group is registered in ClientProxy (RegisterParticleGroupsEvent)
-    public static final ParticleRenderType RENDER = new ParticleRenderType("industrialforegoing:vex");
+    public static final ParticleRenderType RENDER = new ParticleRenderType("industrialforegoing:vex", "IFV");
 
     private final Entity entity;
     private List<Direction> directions;

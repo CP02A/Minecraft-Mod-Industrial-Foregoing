@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:enchantment_applicator"
+        "recipes": "industrialforegoing:enchantment_applicator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

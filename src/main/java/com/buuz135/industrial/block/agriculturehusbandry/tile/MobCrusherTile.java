@@ -21,7 +21,7 @@
  */
 package com.buuz135.industrial.block.agriculturehusbandry.tile;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.utils.IFSidedFluidTankComponent;
 
 import com.buuz135.industrial.utils.TransferCompat;
@@ -77,10 +77,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -142,7 +140,7 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
                     mobEntity.isBaby()) && !mobEntity.isInvulnerable() && !(mobEntity instanceof WitherBoss && ((WitherBoss) mobEntity).getInvulnerableTicks() > 0)).filter(LivingEntity::isAlive).collect(Collectors.toList());
             if (mobs.size() > 0) {
                 Mob entity = mobs.get(0);
-                FakePlayer player = IndustrialForegoing.getFakePlayer(this.level, this.getBlockPos(), this.getUuid());
+                net.minecraft.server.level.ServerPlayer player = IndustrialForegoing.getFakePlayer(this.level, this.getBlockPos(), this.getUuid());
                 if (entity.is(IndustrialTags.EntityTypes.MOB_CRUSHER_INSTANT_KILL_BLACKLIST)) {
                     return damage(entity, player);
                 } else {
@@ -153,7 +151,7 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
         return new WorkAction(1, 0);
     }
 
-    private WorkAction instantKill(Mob entity, FakePlayer player) {
+    private WorkAction instantKill(Mob entity, net.minecraft.server.level.ServerPlayer player) {
         int experience = entity.getExperienceReward((ServerLevel) this.level, player);
         int looting = 0;
         if (!dropXP) {
@@ -174,7 +172,7 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
                 .withParameter(LootContextParams.ATTACKING_ENTITY, player)
                 .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player)
                 .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, player);
-        table.getRandomItems(context.create(LootContextParamSets.ENTITY)).forEach(stack -> ItemHandlerHelper.insertItem(IItemHandler.of(this.output), stack, false));
+        table.getRandomItems(context.create(LootContextParamSets.ENTITY)).forEach(stack -> this.output.insertItem(stack, false));
         List<ItemEntity> extra = new ArrayList<>();
         //Drop special items
         try {
@@ -188,18 +186,18 @@ public class MobCrusherTile extends IndustrialAreaWorkingTile<MobCrusherTile> {
         }
         CommonHooks.onLivingDrops(entity, source, extra, true);
         extra.forEach(itemEntity -> {
-            ItemHandlerHelper.insertItem(IItemHandler.of(this.output), itemEntity.getItem(), false);
+            this.output.insertItem(itemEntity.getItem(), false);
             itemEntity.remove(Entity.RemovalReason.KILLED);
         });
         if (dropXP)
-            TransferCompat.fillForced(this.tank, new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), experience * 20), IFluidHandler.FluidAction.EXECUTE);
+            TransferCompat.fillForced(this.tank, new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), experience * 20), false);
         entity.setHealth(0);
         entity.remove(Entity.RemovalReason.KILLED);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         return new WorkAction(0.1f, MobCrusherConfig.powerPerOperation);
     }
 
-    private WorkAction damage(Mob entity, FakePlayer player) {
+    private WorkAction damage(Mob entity, net.minecraft.server.level.ServerPlayer player) {
         entity.hurt((entity.damageSources().playerAttack(player)), MobCrusherConfig.attackDamage);
         return new WorkAction(0.1f, MobCrusherConfig.powerPerOperation);
     }

@@ -31,7 +31,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -44,10 +44,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
@@ -60,21 +59,20 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
 
     public static final MapCodec<DissolutionChamberRecipe> CODEC = RecordCodecBuilder.mapCodec(in -> in.group(
             Ingredient.CODEC.listOf(0, 8).fieldOf("input").forGetter(o -> o.input),
-            SizedFluidIngredient.CODEC.fieldOf("inputFluid").forGetter(o -> o.inputFluid),
+            IFFluidIngredient.CODEC.fieldOf("inputFluid").forGetter(o -> o.inputFluid),
             Codec.INT.fieldOf("processingTime").forGetter(o -> o.processingTime),
             net.minecraft.world.item.ItemStackTemplate.CODEC.optionalFieldOf("output").forGetter(o -> o.output),
-            net.neoforged.neoforge.fluids.FluidStackTemplate.CODEC.optionalFieldOf("outputFluid").forGetter(o -> o.outputFluidTemplate)
+            TitaniumFluidStack.CODEC.optionalFieldOf("outputFluid").forGetter(o -> o.outputFluidTemplate)
     ).apply(in, DissolutionChamberRecipe::new));
 
     public List<Ingredient> input;
-    public SizedFluidIngredient inputFluid;
+    public IFFluidIngredient inputFluid;
     public int processingTime;
     /** 26.1: stored as a template (ItemStacks can't be created during datagen); use {@link #getOutputStack()}. */
     public Optional<net.minecraft.world.item.ItemStackTemplate> output;
-    /** 26.1: fluid stacks can't be built while recipes load (components unbound); stored as a template. */
-    private Optional<net.neoforged.neoforge.fluids.FluidStackTemplate> outputFluidTemplate;
+    private Optional<TitaniumFluidStack> outputFluidTemplate;
 
-    public DissolutionChamberRecipe(List<Ingredient> input, SizedFluidIngredient inputFluid, int processingTime, Optional<net.minecraft.world.item.ItemStackTemplate> output, Optional<net.neoforged.neoforge.fluids.FluidStackTemplate> outputFluid) {
+    public DissolutionChamberRecipe(List<Ingredient> input, IFFluidIngredient inputFluid, int processingTime, Optional<net.minecraft.world.item.ItemStackTemplate> output, Optional<TitaniumFluidStack> outputFluid) {
         this.input = input;
         this.inputFluid = inputFluid;
         this.processingTime = processingTime;
@@ -82,16 +80,16 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
         this.outputFluidTemplate = outputFluid;
     }
 
-    public DissolutionChamberRecipe(List<Ingredient> input, FluidStack inputFluid, int processingTime, Optional<net.minecraft.world.item.ItemStackTemplate> output, Optional<FluidStack> outputFluid) {
+    public DissolutionChamberRecipe(List<Ingredient> input, TitaniumFluidStack inputFluid, int processingTime, Optional<net.minecraft.world.item.ItemStackTemplate> output, Optional<TitaniumFluidStack> outputFluid) {
         this.input = input;
-        this.inputFluid = IFRecipeHelper.sizedFluid(inputFluid);
+        this.inputFluid = IFFluidIngredient.of(inputFluid);
         this.processingTime = processingTime;
         this.output = output;
-        this.outputFluidTemplate = outputFluid.filter(stack -> !stack.isEmpty()).map(net.neoforged.neoforge.fluids.FluidStackTemplate::fromNonEmptyStack);
+        this.outputFluidTemplate = outputFluid.filter(stack -> !stack.isEmpty());
     }
 
-    public Optional<FluidStack> getOutputFluid() {
-        return outputFluidTemplate.map(net.neoforged.neoforge.fluids.FluidStackTemplate::create);
+    public Optional<TitaniumFluidStack> getOutputFluid() {
+        return outputFluidTemplate;
     }
 
     public ItemStack getOutputStack() {
@@ -106,7 +104,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
         var rl = generateRL(name);
         var key = IFRecipeHelper.key(rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         List<ICondition> conditions = new ArrayList<>();
@@ -120,10 +118,10 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
     }
 
     public boolean matches(ResourceHandler<ItemResource> handler, FluidTankComponent<?> tank) {
-        return matches(IItemHandler.of(handler), tank);
+        return matches(handler, tank);
     }
 
-    public boolean matches(IItemHandler handler, FluidTankComponent tank) {
+    public boolean matches(IItemStorage handler, FluidTankComponent tank) {
         if (input == null || tank == null || inputFluid == null) return false;
         List<ItemStack> handlerItems = new ArrayList<>();
         for (int i = 0; i < handler.getSlots(); i++) {
@@ -149,7 +147,7 @@ public class DissolutionChamberRecipe implements Recipe<CraftingInput> {
         // check the tank fluid is in ingredient
         boolean flag = inputFluid.test(tank.getFluid());
 
-        return handlerItems.isEmpty() && flag && TransferCompat.drainForced(tank, tank.getFluid().copyWithAmount(inputFluid.amount()), IFluidHandler.FluidAction.SIMULATE).getAmount() == inputFluid.amount();
+        return handlerItems.isEmpty() && flag && TransferCompat.drainForced(tank, tank.getFluid().copyWithAmount(inputFluid.amount()), true).getAmount() == inputFluid.amount();
     }
 
     @Override

@@ -30,7 +30,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -43,8 +43,7 @@ import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeBookCategories;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
 
@@ -88,7 +87,7 @@ public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
         var rl = generateRL(name);
         var key = IFRecipeHelper.key(rl);
         var advancementHolder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeOutput.lookup(net.minecraft.core.registries.Registries.RECIPE).getOrThrow(key)))
                 .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR).build(rl);
         recipeOutput.accept(key, recipe, advancementHolder);
@@ -152,8 +151,8 @@ public class StoneWorkGenerateRecipe implements Recipe<CraftingInput> {
     }
 
     public void consume(FluidTankComponent fluidTank, FluidTankComponent fluidTank2) {
-        TransferCompat.drainForced(fluidTank, waterConsume, IFluidHandler.FluidAction.EXECUTE);
-        TransferCompat.drainForced(fluidTank2, lavaConsume, IFluidHandler.FluidAction.EXECUTE);
+        TransferCompat.drainForced(fluidTank, waterConsume, false);
+        TransferCompat.drainForced(fluidTank2, lavaConsume, false);
     }
 
 }

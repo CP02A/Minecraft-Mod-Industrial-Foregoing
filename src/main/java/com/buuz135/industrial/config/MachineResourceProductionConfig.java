@@ -23,8 +23,8 @@
 package com.buuz135.industrial.config;
 
 import com.hrznstudio.titanium.annotation.config.ConfigFile;
-import net.neoforged.fml.config.ModConfig;
+import com.hrznstudio.titanium.annotation.config.ConfigType;
 
-@ConfigFile(value = "machine-resource-production", type = ModConfig.Type.COMMON)
+@ConfigFile(value = "machine-resource-production", type = ConfigType.COMMON)
 public class MachineResourceProductionConfig {
 }

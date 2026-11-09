@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_death"
+        "recipes": "industrialforegoing:mycelial_death"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

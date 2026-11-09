@@ -69,9 +69,9 @@ public class InfinityBackpackCurios implements ICurio, ICurioRenderer {
             matrixStack.pushPose();
             if (entity.isCrouching()) {
                 matrixStack.translate(0D, 0.2D, 0D);
-                matrixStack.mulPose(Axis.XP.rotationDegrees((float) (90F / Math.PI)));
+                matrixStack.rotate(Axis.XP.rotationDegrees((float) (90F / Math.PI)));
             }
-            matrixStack.mulPose(Axis.XP.rotationDegrees(180));
+            matrixStack.rotate(Axis.XP.rotationDegrees(180));
             //matrixStack.translate(0,0.25,0.265);
             matrixStack.translate(0, -0.4, -0.2);
             matrixStack.scale(0.65f, 0.65f, 0.65f);

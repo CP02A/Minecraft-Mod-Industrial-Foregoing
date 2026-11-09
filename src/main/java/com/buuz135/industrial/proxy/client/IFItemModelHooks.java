@@ -47,7 +47,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nullable;
 
@@ -136,7 +136,7 @@ public class IFItemModelHooks {
 
         @Override
         public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity) {
-            IFluidHandler fluidHandlerItem = TransferCompat.fluidItem(stack);
+            IFluidStorage fluidHandlerItem = TransferCompat.fluidItem(stack);
             if (fluidHandlerItem != null && fluidHandlerItem.getFluidInTank(0).getAmount() > 0) {
                 int color = FluidUtils.getFluidColor(fluidHandlerItem.getFluidInTank(0));
                 if (color != -1) return ARGB.opaque(color);

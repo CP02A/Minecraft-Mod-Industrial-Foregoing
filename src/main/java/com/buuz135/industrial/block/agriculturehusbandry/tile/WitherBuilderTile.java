@@ -46,7 +46,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.ItemStackHandler;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nonnull;
@@ -107,7 +106,7 @@ public class WitherBuilderTile extends IndustrialAreaWorkingTile<WitherBuilderTi
                 IFCompat.shrinkSlot(handler, slot, 1);
             }
         }
-        var wither = (WitherBoss) EntityType.WITHER.create(level, EntitySpawnReason.TRIGGERED);
+        var wither = (WitherBoss) net.minecraft.world.entity.EntityTypes.WITHER.create(level, EntitySpawnReason.TRIGGERED);
         BlockPos pos = this.worldPosition.offset(0, 2, 0);
         wither.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5f);
         wither.yBodyRot = this.getFacingDirection().getAxis() != Direction.Axis.X ? 0.0F : 90.0F;

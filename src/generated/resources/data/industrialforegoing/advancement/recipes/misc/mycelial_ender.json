@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_ender"
+        "recipes": "industrialforegoing:mycelial_ender"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

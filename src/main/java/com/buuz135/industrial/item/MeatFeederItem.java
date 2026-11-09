@@ -37,8 +37,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nullable;
 import java.text.NumberFormat;
@@ -78,7 +78,7 @@ public class MeatFeederItem extends IFCustomItem {
     public void drain(ItemStack stack, int amount) {
         var handlerItemStack = TransferCompat.fluidItem(stack);
         if (handlerItemStack != null)
-            handlerItemStack.drain(new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), amount), IFluidHandler.FluidAction.EXECUTE);
+            handlerItemStack.drain(new TitaniumFluidStack(ModuleCore.MEAT.getSourceFluid().get(), amount), false);
     }
 
     @Override

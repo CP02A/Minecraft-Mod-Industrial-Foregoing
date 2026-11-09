@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:material_stonework_factory"
+        "recipes": "industrialforegoing:material_stonework_factory"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

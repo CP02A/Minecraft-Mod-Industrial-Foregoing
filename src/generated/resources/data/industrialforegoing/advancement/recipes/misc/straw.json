@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:straw"
+        "recipes": "industrialforegoing:straw"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

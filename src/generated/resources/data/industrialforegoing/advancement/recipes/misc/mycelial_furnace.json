@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:mycelial_furnace"
+        "recipes": "industrialforegoing:mycelial_furnace"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

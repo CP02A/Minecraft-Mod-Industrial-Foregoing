@@ -32,7 +32,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidStack;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.spongepowered.asm.mixin.Mutable;
 
 import java.util.List;
@@ -55,7 +55,7 @@ public class LaserLensItem extends IFCustomItem {
                 IFIngredients.of(Tags.Items.GLASS_PANES),
                 IFIngredients.of(Tags.Items.GLASS_PANES),
                 IFIngredients.of(color.getTag())
-        ), new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 250), 100, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
+        ), new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 250), 100, Optional.of(new net.minecraft.world.item.ItemStackTemplate(this.asItem())), Optional.empty()));
 
     }
 

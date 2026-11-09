@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:item_transporter_type"
+        "recipes": "industrialforegoing:item_transporter_type"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

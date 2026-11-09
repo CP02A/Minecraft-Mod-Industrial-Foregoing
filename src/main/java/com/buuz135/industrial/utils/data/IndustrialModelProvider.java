@@ -107,7 +107,7 @@ public class IndustrialModelProvider extends ModelProvider {
             }
         }
         for (var ore : List.of(com.buuz135.industrial.module.ModuleCore.RAW_ORE_MEAT, com.buuz135.industrial.module.ModuleCore.FERMENTED_ORE_MEAT)) {
-            buckets.put(ore.getBucketFluid(), ore.getSourceFluid());
+            buckets.put(ore.getBucketFluid().get(), ore.getSourceFluid().get());
         }
         buckets.forEach((bucket, fluid) -> special.put(bucket, new net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel.Unbaked(
                 new net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel.Textures(

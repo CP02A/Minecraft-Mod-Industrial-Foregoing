@@ -22,6 +22,7 @@
 
 package com.buuz135.industrial.recipe.provider;
 
+import com.buuz135.industrial.recipe.IFFluidIngredient;
 import com.buuz135.industrial.utils.IFIngredients;
 import com.buuz135.industrial.module.ModuleCore;
 import com.buuz135.industrial.module.ModuleGenerator;
@@ -35,8 +36,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.List;
 import java.util.Optional;
@@ -45,7 +45,7 @@ public class IndustrialSerializableProvider {
 
     public static void init(RecipeOutput output) {
         DissolutionChamberRecipe.createRecipe(output, "pink_slime_ball",
-                new DissolutionChamberRecipe(List.of(IFIngredients.of(Items.GLASS_PANE)), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 300), 200, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.PINK_SLIME_ITEM.get().asItem())), Optional.of(new FluidStack(Fluids.WATER, 150))));
+                new DissolutionChamberRecipe(List.of(IFIngredients.of(Items.GLASS_PANE)), new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 300), 200, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.PINK_SLIME_ITEM.get().asItem())), Optional.of(new TitaniumFluidStack(Fluids.WATER, 150))));
         DissolutionChamberRecipe.createRecipe(output, "pink_slime_ingot",
                 new DissolutionChamberRecipe(
                         List.of(
@@ -53,7 +53,7 @@ public class IndustrialSerializableProvider {
                                 IFIngredients.of(Tags.Items.INGOTS_IRON),
                                 IFIngredients.of(Tags.Items.INGOTS_GOLD),
                                 IFIngredients.of(Tags.Items.INGOTS_GOLD)
-                        ), new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 1000), 300, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.PINK_SLIME_INGOT.get().asItem())), Optional.empty()));
+                        ), new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 1000), 300, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.PINK_SLIME_INGOT.get().asItem())), Optional.empty()));
         DissolutionChamberRecipe.createRecipe(output, "mechanical_dirt",
                 new DissolutionChamberRecipe(
                         List.of(
@@ -62,7 +62,7 @@ public class IndustrialSerializableProvider {
                                 IFIngredients.of(Items.ROTTEN_FLESH),
                                 IFIngredients.of(Items.ROTTEN_FLESH),
                                 IFIngredients.of(IndustrialTags.Items.MACHINE_FRAME_PITY)
-                        ), new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), 1000), 100, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleResourceProduction.MECHANICAL_DIRT.getBlock().asItem())), Optional.empty()));
+                        ), new TitaniumFluidStack(ModuleCore.MEAT.getSourceFluid().get(), 1000), 100, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleResourceProduction.MECHANICAL_DIRT.getBlock().asItem())), Optional.empty()));
         DissolutionChamberRecipe.createRecipe(output, "simple_machine_frame", new DissolutionChamberRecipe(
                 List.of(
                         IFIngredients.of(IndustrialTags.Items.PLASTIC),
@@ -74,7 +74,7 @@ public class IndustrialSerializableProvider {
                         IFIngredients.of(IndustrialTags.Items.GEAR_GOLD),
                         IFIngredients.of(Tags.Items.INGOTS_IRON)
                 ),
-                new FluidStack(ModuleCore.LATEX.getSourceFluid().get(), 250), 300, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.SIMPLE.get().asItem())), Optional.empty()));
+                new TitaniumFluidStack(ModuleCore.LATEX.getSourceFluid().get(), 250), 300, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.SIMPLE.get().asItem())), Optional.empty()));
         DissolutionChamberRecipe.createRecipe(output, "advanced_machine_frame", new DissolutionChamberRecipe(
                 List.of(
                         IFIngredients.of(IndustrialTags.Items.PLASTIC),
@@ -86,7 +86,7 @@ public class IndustrialSerializableProvider {
                         IFIngredients.of(IndustrialTags.Items.GEAR_DIAMOND),
                         IFIngredients.of(Tags.Items.INGOTS_GOLD)
                 ),
-                new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 500), 300, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.ADVANCED.get().asItem())), Optional.empty()));
+                new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 500), 300, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.ADVANCED.get().asItem())), Optional.empty()));
         DissolutionChamberRecipe.createRecipe(output, "supreme_machine_frame", new DissolutionChamberRecipe(
                 List.of(
                         IFIngredients.of(IndustrialTags.Items.PLASTIC),
@@ -98,7 +98,7 @@ public class IndustrialSerializableProvider {
                         IFIngredients.of(IndustrialTags.Items.GEAR_DIAMOND),
                         IFIngredients.of(Tags.Items.GEMS_DIAMOND)
                 ),
-                new FluidStack(ModuleCore.ETHER.getSourceFluid().get(), 135), 300, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.SUPREME.get().asItem())), Optional.empty()));
+                new TitaniumFluidStack(ModuleCore.ETHER.getSourceFluid().get(), 135), 300, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleCore.SUPREME.get().asItem())), Optional.empty()));
         DissolutionChamberRecipe.createRecipe(output, "mycelial_reactor", new DissolutionChamberRecipe(
                 List.of(
                         IFIngredients.of(IndustrialTags.Items.PLASTIC),
@@ -110,10 +110,10 @@ public class IndustrialSerializableProvider {
                         IFIngredients.of(Items.NETHER_STAR),
                         IFIngredients.of(IndustrialTags.Items.GEAR_DIAMOND)
                 ),
-                new FluidStack(ModuleCore.ETHER.getSourceFluid().get(), 500), 600, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleGenerator.MYCELIAL_REACTOR.getBlock().asItem())), Optional.empty()));
+                new TitaniumFluidStack(ModuleCore.ETHER.getSourceFluid().get(), 500), 600, Optional.of(new net.minecraft.world.item.ItemStackTemplate(ModuleGenerator.MYCELIAL_REACTOR.getBlock().asItem())), Optional.empty()));
         DissolutionChamberRecipe.createRecipe(output, "xp_bottles", new DissolutionChamberRecipe(
                 List.of(),
-                new SizedFluidIngredient(IFRecipeHelper.fluidTag(IndustrialTags.Fluids.EXPERIENCE), 250), 5, Optional.of(new net.minecraft.world.item.ItemStackTemplate(Items.EXPERIENCE_BOTTLE.asItem())), Optional.empty()));
+                IFFluidIngredient.of(IndustrialTags.Fluids.EXPERIENCE, 250), 5, Optional.of(new net.minecraft.world.item.ItemStackTemplate(Items.EXPERIENCE_BOTTLE.asItem())), Optional.empty()));
 
         FluidExtractorRecipe.init(output);
         LaserDrillFluidRecipe.init(output);

@@ -54,7 +54,7 @@ import com.hrznstudio.titanium.network.locator.instance.HeldStackLocatorInstance
 import com.hrznstudio.titanium.network.locator.instance.InventoryStackLocatorInstance;
 import com.buuz135.industrial.recipe.provider.IFShapedRecipeBuilder;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -98,9 +98,8 @@ import net.neoforged.neoforge.common.Tags;
 import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nullable;
 import java.text.NumberFormat;
@@ -154,8 +153,8 @@ public class ItemInfinityBackpack extends ItemInfinity {
                         var handlerItem = TransferCompat.fluidItem(stack);
                         if (handlerItem != null) {
                             ExperienceOrb entity = pickupXp.getOrb();
-                            if (handlerItem.fill(new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), entity.getValue() * 20), IFluidHandler.FluidAction.SIMULATE) > 0) {
-                                handlerItem.fill(new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), entity.getValue() * 20), IFluidHandler.FluidAction.EXECUTE);
+                            if (handlerItem.fill(new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), entity.getValue() * 20), true) > 0) {
+                                handlerItem.fill(new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), entity.getValue() * 20), false);
                                 entity.remove(Entity.RemovalReason.KILLED);
                                 pickupXp.setCanceled(true);
                             }
@@ -281,9 +280,9 @@ public class ItemInfinityBackpack extends ItemInfinity {
                 var handlerItem = TransferCompat.fluidItem(stack);
                 if ((((Player) entityIn).getFoodData().needsFood() || ((Player) entityIn).getFoodData().getSaturationLevel() < 10) && handlerItem != null) {
                     for (int i = 0; i < handlerItem.getTanks(); i++) {
-                        FluidStack fluidStack = handlerItem.getFluidInTank(i);
+                        TitaniumFluidStack fluidStack = handlerItem.getFluidInTank(i);
                         if (!fluidStack.isEmpty() && fluidStack.getAmount() >= 400) {
-                            handlerItem.drain(new FluidStack(ModuleCore.MEAT.getSourceFluid(), 400), IFluidHandler.FluidAction.EXECUTE);
+                            handlerItem.drain(new TitaniumFluidStack(ModuleCore.MEAT.getSourceFluid().get(), 400), false);
                             ((Player) entityIn).getFoodData().eat(1, 1);
                             consumeFuel(stack);
                         }
@@ -328,9 +327,9 @@ public class ItemInfinityBackpack extends ItemInfinity {
     public IFactory<InfinityTankStorage> getTankConstructor(ItemStack stack) {
         int y = 88;
         return () -> new InfinityTankStorage(stack,
-                new InfinityTankStorage.TankDefinition("biofuel", 1_000_000, -21, y + 25 * 0, fluidStack -> fluidStack.getFluid().isSame(ModuleCore.BIOFUEL.getSourceFluid().get()), true, true, FluidTankComponent.Type.SMALL, new FluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), 1000)),
-                new InfinityTankStorage.TankDefinition("essence", 1_000_000, -21, y + 25 * 1, fluidStack -> fluidStack.is(IndustrialTags.Fluids.EXPERIENCE), true, true, FluidTankComponent.Type.SMALL, new FluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), 1000)),
-                new InfinityTankStorage.TankDefinition("meat", 1_000_000, -21, y + 25 * 2, fluidStack -> fluidStack.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get()), false, true, FluidTankComponent.Type.SMALL, new FluidStack(ModuleCore.MEAT.getSourceFluid().get(), 1000))
+                new InfinityTankStorage.TankDefinition("biofuel", 1_000_000, -21, y + 25 * 0, fluidStack -> fluidStack.getFluid().isSame(ModuleCore.BIOFUEL.getSourceFluid().get()), true, true, FluidTankComponent.Type.SMALL, new TitaniumFluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), 1000)),
+                new InfinityTankStorage.TankDefinition("essence", 1_000_000, -21, y + 25 * 1, fluidStack -> fluidStack.is(IndustrialTags.Fluids.EXPERIENCE), true, true, FluidTankComponent.Type.SMALL, new TitaniumFluidStack(ModuleCore.ESSENCE.getSourceFluid().get(), 1000)),
+                new InfinityTankStorage.TankDefinition("meat", 1_000_000, -21, y + 25 * 2, fluidStack -> fluidStack.getFluid().isSame(ModuleCore.MEAT.getSourceFluid().get()), false, true, FluidTankComponent.Type.SMALL, new TitaniumFluidStack(ModuleCore.MEAT.getSourceFluid().get(), 1000))
         );
     }
 
@@ -385,7 +384,7 @@ public class ItemInfinityBackpack extends ItemInfinity {
                                 handler.getSlotDefinition(slot).setStack(ItemStack.EMPTY);
                                 handler.getSlotDefinition(slot).setAmount(0);
                             } else {
-                                ItemHandlerHelper.giveItemToPlayer(playerEntity, handler.extractItem(slot, maxStack, false));
+                                com.buuz135.industrial.utils.IFCompat.giveItemToPlayer(playerEntity, handler.extractItem(slot, maxStack, false));
                             }
                         } else {
                             result = handler.extractItem(slot, maxStack, false);
@@ -468,8 +467,8 @@ public class ItemInfinityBackpack extends ItemInfinity {
             var capability = TransferCompat.fluidItem(stack);
             if (capability != null) {
                 for (int i = 0; i < capability.getTanks(); i++) {
-                    if (capability.getFluidInTank(i).is(ModuleCore.BIOFUEL.getSourceFluid())) {
-                        capability.drain(new FluidStack(ModuleCore.BIOFUEL.getSourceFluid(), FUEL_CONSUMPTION * (1 / (level + 1))), IFluidHandler.FluidAction.EXECUTE);
+                    if (capability.getFluidInTank(i).is(ModuleCore.BIOFUEL.getSourceFluid().get())) {
+                        capability.drain(new TitaniumFluidStack(ModuleCore.BIOFUEL.getSourceFluid().get(), FUEL_CONSUMPTION * (1 / (level + 1))), false);
                         return;
                     }
                 }

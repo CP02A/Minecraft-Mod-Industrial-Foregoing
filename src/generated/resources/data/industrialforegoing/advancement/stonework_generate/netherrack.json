@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:stonework_generate/netherrack"
+        "recipes": "industrialforegoing:stonework_generate/netherrack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

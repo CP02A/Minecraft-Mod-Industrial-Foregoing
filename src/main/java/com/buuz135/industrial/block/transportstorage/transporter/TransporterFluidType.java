@@ -39,7 +39,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.buuz135.industrial.proxy.client.render.DeferredBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -51,8 +51,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -62,18 +62,18 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 
-public class TransporterFluidType extends FilteredTransporterType<FluidStack, IFluidHandler> {
+public class TransporterFluidType extends FilteredTransporterType<TitaniumFluidStack, IFluidStorage> {
 
     public static final int QUEUE_SIZE = 6;
 
-    private final HashMap<Direction, List<FluidStack>> queue;
+    private final HashMap<Direction, List<TitaniumFluidStack>> queue;
 
     public TransporterFluidType(IBlockContainer<?> container, TransporterTypeFactory factory, Direction side, TransporterTypeFactory.TransporterAction action) {
         super(container, factory, side, action);
         this.queue = new HashMap<>();
         for (Direction value : Direction.values()) {
             while (this.queue.computeIfAbsent(value, direction -> new ArrayList<>()).size() < QUEUE_SIZE)
-                this.queue.get(value).addFirst(FluidStack.EMPTY);
+                this.queue.get(value).addFirst(TitaniumFluidStack.EMPTY);
 
             if (this.queue.size() > QUEUE_SIZE)
                 this.queue.get(value).removeLast();
@@ -81,7 +81,7 @@ public class TransporterFluidType extends FilteredTransporterType<FluidStack, IF
     }
 
     @Override
-    public RegulatorFilter<FluidStack, IFluidHandler> createFilter() {
+    public RegulatorFilter<TitaniumFluidStack, IFluidStorage> createFilter() {
         // Max 8192 Buckets - 8 192 000 mb.
         return new FluidFilter(20, 20, 5, 3, 50, 200, 8192000, "mb");
     }
@@ -106,7 +106,7 @@ public class TransporterFluidType extends FilteredTransporterType<FluidStack, IF
                 if (destination == null) continue;
 
                 int possibleAmount = (int) Math.ceil(1000 * getEfficiency());
-                FluidStack simulatedStack = origin.drain(possibleAmount, IFluidHandler.FluidAction.SIMULATE);
+                TitaniumFluidStack simulatedStack = origin.drain(possibleAmount, true);
                 int filteredAmount = Math.min(
                     this.getFilter().getExtractAmount(simulatedStack, origin),
                     fluidTransporter.getFilter().getInsertAmount(simulatedStack, destination)
@@ -114,11 +114,11 @@ public class TransporterFluidType extends FilteredTransporterType<FluidStack, IF
 
                 int amount = Math.min(filteredAmount, possibleAmount);
                 if (amount <= 0) continue;
-                simulatedStack.setAmount(amount);
+                simulatedStack = simulatedStack.copyWithAmount(amount);
 
-                int simulatedInserted = destination.fill(simulatedStack, IFluidHandler.FluidAction.SIMULATE);
+                int simulatedInserted = destination.fill(simulatedStack, true);
                 if (simulatedInserted > 0) {
-                    destination.fill(origin.drain(simulatedInserted, IFluidHandler.FluidAction.EXECUTE), IFluidHandler.FluidAction.EXECUTE);
+                    destination.fill(origin.drain(simulatedInserted, false), false);
                     fluidTransporter.addTransferredStack(getSide(), simulatedStack);
                 }
             }
@@ -130,16 +130,16 @@ public class TransporterFluidType extends FilteredTransporterType<FluidStack, IF
         super.updateClient();
         for (Direction value : Direction.values()) {
             while (this.queue.computeIfAbsent(value, direction -> new ArrayList<>()).size() < QUEUE_SIZE)
-                this.queue.get(value).addFirst(FluidStack.EMPTY);
+                this.queue.get(value).addFirst(TitaniumFluidStack.EMPTY);
 
-            this.queue.get(value).addFirst(FluidStack.EMPTY);
+            this.queue.get(value).addFirst(TitaniumFluidStack.EMPTY);
 
             while (this.queue.get(value).size() > QUEUE_SIZE)
                 this.queue.get(value).removeLast();
         }
     }
 
-    public void addTransferredStack(Direction direction, @NotNull FluidStack stack) {
+    public void addTransferredStack(Direction direction, @NotNull TitaniumFluidStack stack) {
         syncRender(direction, com.buuz135.industrial.utils.IFCompat.saveFluid(getLevel().registryAccess(), stack));
     }
 
@@ -149,16 +149,16 @@ public class TransporterFluidType extends FilteredTransporterType<FluidStack, IF
     }
 
     @Override
-    public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, MultiBufferSource buffer, float frame, Level level) {
+    public void renderTransfer(Vector3f pos, Direction direction, int step, PoseStack stack, int combinedOverlayIn, DeferredBufferSource buffer, float frame, Level level) {
         super.renderTransfer(pos, direction, step, stack, combinedOverlayIn, buffer, frame, level);
         if (step < queue.computeIfAbsent(direction, v -> new ArrayList<>()).size()) {
             float scale = 0.10f;
             stack.scale(scale, scale, scale);
-            FluidStack fluidStack = queue.get(direction).get(step);
+            TitaniumFluidStack fluidStack = queue.get(direction).get(step);
             stack.pushPose();
-            stack.mulPose(TransporterTESR.cameraOrientation());
-            //stack.mulPose(Axis.ZP.rotationDegrees(90f));
-            stack.mulPose(Axis.XP.rotationDegrees(-90f));
+            stack.rotate(TransporterTESR.cameraOrientation());
+            //stack.rotate(Axis.ZP.rotationDegrees(90f));
+            stack.rotate(Axis.XP.rotationDegrees(-90f));
             VertexConsumer buffer1 = buffer.getBuffer(TransporterTESR.TYPE);
             Matrix4f matrix = stack.last().pose();
             float pX1 = 1;

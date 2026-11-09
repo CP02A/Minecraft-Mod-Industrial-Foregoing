@@ -50,8 +50,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
+import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -80,7 +80,8 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
         super(ModuleResourceProduction.FERMENTATION_STATION, 90, 40, blockPos, blockState);
         addTank(this.input = (SidedFluidTankComponent<FermentationStationTile>) new IFSidedFluidTankComponent<FermentationStationTile>("input", 4000, 50, 20, 0) {
                     @Override
-                    protected void onContentsChanged(int index, net.neoforged.neoforge.fluids.FluidStack previousContents) {
+                    public void onContentsChanged() {
+                        super.onContentsChanged();
                         syncObject(FermentationStationTile.this.input);
                     }
 
@@ -91,11 +92,12 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
                 }
                         .setColor(DyeColor.BROWN)
                         .setTankAction(FluidTankComponent.Action.FILL)
-                        .setValidator(fluidStack -> !isSealed && fluidStack.getFluid().isSame(ModuleCore.RAW_ORE_MEAT.getSourceFluid()))
+                        .setValidator(fluidStack -> !isSealed && fluidStack.getFluid().isSame(ModuleCore.RAW_ORE_MEAT.getSourceFluid().get()))
         );
         addTank(this.output = (SidedFluidTankComponent<FermentationStationTile>) new IFSidedFluidTankComponent<FermentationStationTile>("output", 32000, 130, 20, 1) {
                     @Override
-                    protected void onContentsChanged(int index, net.neoforged.neoforge.fluids.FluidStack previousContents) {
+                    public void onContentsChanged() {
+                        super.onContentsChanged();
                         syncObject(FermentationStationTile.this.output);
                     }
 
@@ -146,7 +148,7 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
                                 ProductionType type = ProductionType.values()[production];
                                 List<Component> list = new ArrayList<>(super.getTooltipLines());
                                 list.add(Component.translatable("text.industrialforegoing.tooltip.fermentation_station.time").append(type.getTicks() / 20 + "s"));
-                                list.add(Component.translatable("text.industrialforegoing.tooltip.fermentation_station.catalyst").append(type.getNeededFluid().isEmpty() ? Component.translatable("text.industrialforegoing.display.none").getString() : type.getNeededFluid().getHoverName().getString()));
+                                list.add(Component.translatable("text.industrialforegoing.tooltip.fermentation_station.catalyst").append(type.getNeededFluid().isEmpty() ? Component.translatable("text.industrialforegoing.display.none").getString() : com.buuz135.industrial.utils.FluidUtils.getFluidName(type.getNeededFluid()).getString()));
 
                                 return list;
                             }
@@ -185,10 +187,10 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
             var toDrain = Math.min(SealType.values()[this.seal].sealAmount.apply(this.input), this.input.getFluidAmount());
             if (toDrain > 0) {
                 int multipliedAmount = productionType.amount * toDrain;
-                FluidStack stack = OreTitaniumFluidType.getFluidWithTag(ModuleCore.FERMENTED_ORE_MEAT, multipliedAmount, Identifier.parse(OreTitaniumFluidType.getFluidTag(this.input.getFluid())));
-                TransferCompat.fillForced(this.output, stack, IFluidHandler.FluidAction.EXECUTE);
-                TransferCompat.drainForced(this.catalyst, productionType.neededFluid.getAmount() * toDrain / 100, IFluidHandler.FluidAction.EXECUTE);
-                TransferCompat.drainForced(this.input, toDrain, IFluidHandler.FluidAction.EXECUTE);
+                TitaniumFluidStack stack = OreTitaniumFluidType.getFluidWithTag(ModuleCore.FERMENTED_ORE_MEAT, multipliedAmount, Identifier.parse(OreTitaniumFluidType.getFluidTag(this.input.getFluid())));
+                TransferCompat.fillForced(this.output, stack, false);
+                TransferCompat.drainForced(this.catalyst, productionType.neededFluid.getAmount() * toDrain / 100, false);
+                TransferCompat.drainForced(this.input, toDrain, false);
             }
         };
     }
@@ -235,18 +237,18 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
 
     public enum ProductionType {
 
-        X_2(2, FermentationStationConfig.ticksFor2XProduction, FluidStack.EMPTY, new StateButtonInfo(0, IndustrialAssetProvider.FERMENTATION_PROCESSING_TWO, "text.industrialforegoing.tooltip.fermentation_station.processing_two")), //10 Seg
-        X_3(3, FermentationStationConfig.ticksFor3XProduction, FluidStack.EMPTY, new StateButtonInfo(1, IndustrialAssetProvider.FERMENTATION_PROCESSING_THREE, "text.industrialforegoing.tooltip.fermentation_station.processing_three")), //45 seg
-        X_4(4, FermentationStationConfig.ticksFor4XProduction, new FluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2), new StateButtonInfo(2, IndustrialAssetProvider.FERMENTATION_PROCESSING_FOUR, "text.industrialforegoing.tooltip.fermentation_station.processing_four")), //2 min
-        X_5(5, FermentationStationConfig.ticksFor5XProduction, new FluidStack(ModuleCore.ETHER.getSourceFluid().get(), 1), new StateButtonInfo(3, IndustrialAssetProvider.FERMENTATION_PROCESSING_FIVE, "text.industrialforegoing.tooltip.fermentation_station.processing_five")) //5 min
+        X_2(2, FermentationStationConfig.ticksFor2XProduction, TitaniumFluidStack.EMPTY, new StateButtonInfo(0, IndustrialAssetProvider.FERMENTATION_PROCESSING_TWO, "text.industrialforegoing.tooltip.fermentation_station.processing_two")), //10 Seg
+        X_3(3, FermentationStationConfig.ticksFor3XProduction, TitaniumFluidStack.EMPTY, new StateButtonInfo(1, IndustrialAssetProvider.FERMENTATION_PROCESSING_THREE, "text.industrialforegoing.tooltip.fermentation_station.processing_three")), //45 seg
+        X_4(4, FermentationStationConfig.ticksFor4XProduction, new TitaniumFluidStack(ModuleCore.PINK_SLIME.getSourceFluid().get(), 2), new StateButtonInfo(2, IndustrialAssetProvider.FERMENTATION_PROCESSING_FOUR, "text.industrialforegoing.tooltip.fermentation_station.processing_four")), //2 min
+        X_5(5, FermentationStationConfig.ticksFor5XProduction, new TitaniumFluidStack(ModuleCore.ETHER.getSourceFluid().get(), 1), new StateButtonInfo(3, IndustrialAssetProvider.FERMENTATION_PROCESSING_FIVE, "text.industrialforegoing.tooltip.fermentation_station.processing_five")) //5 min
         ;
 
         private final int amount;
         private final int ticks;
-        private final FluidStack neededFluid;
+        private final TitaniumFluidStack neededFluid;
         private final StateButtonInfo info;
 
-        ProductionType(int amount, int ticks, FluidStack neededFluid, StateButtonInfo info) {
+        ProductionType(int amount, int ticks, TitaniumFluidStack neededFluid, StateButtonInfo info) {
             this.amount = amount;
             this.ticks = ticks;
             this.neededFluid = neededFluid;
@@ -257,7 +259,7 @@ public class FermentationStationTile extends IndustrialProcessingTile<Fermentati
             return ticks;
         }
 
-        public FluidStack getNeededFluid() {
+        public TitaniumFluidStack getNeededFluid() {
             return neededFluid;
         }
     }

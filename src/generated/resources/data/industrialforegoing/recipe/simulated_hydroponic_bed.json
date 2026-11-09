@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "B": "industrialforegoing:fertilizer",
     "D": "industrialforegoing:hydroponic_simulation_processor",

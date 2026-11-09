@@ -35,9 +35,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 import java.util.List;
 
@@ -57,14 +55,6 @@ public final class IFRecipeHelper {
         return new SizedIngredient(IFIngredients.of(tag), count);
     }
 
-    public static FluidIngredient fluidTag(TagKey<Fluid> tag) {
-        return FluidIngredient.of(BuiltInRegistries.FLUID.get(tag).orElseGet(() -> HolderSet.emptyNamed(BuiltInRegistries.FLUID, tag)));
-    }
-
-    public static SizedFluidIngredient sizedFluid(FluidStack stack) {
-        return new SizedFluidIngredient(FluidIngredient.of(stack.getFluid()), stack.getAmount());
-    }
-
     /**
      * Replacement for the removed {@code Ingredient#getItems()}: one stack (count 1) per matching item.
      */
@@ -76,10 +66,4 @@ public final class IFRecipeHelper {
         return ingredient.ingredient().items().map(holder -> new ItemStack(holder, ingredient.count())).toList();
     }
 
-    /**
-     * Replacement for the removed {@code SizedFluidIngredient#getFluids()}.
-     */
-    public static List<FluidStack> fluids(SizedFluidIngredient ingredient) {
-        return ingredient.ingredient().fluids().stream().map(holder -> new FluidStack(holder, ingredient.amount())).toList();
-    }
 }

@@ -156,7 +156,7 @@ public class InfinityLauncherProjectileEntity extends AbstractArrow {
                     ((LivingEntity) entity1).setLastHurtMob(entity);
                 }
             }
-            boolean flag = entity.getType() == EntityType.ENDERMAN;
+            boolean flag = entity.getType() == net.minecraft.world.entity.EntityTypes.ENDERMAN;
             int k = entity.getRemainingFireTicks();
             if (this.isOnFire() && !flag) {
                 entity.igniteForSeconds(5);

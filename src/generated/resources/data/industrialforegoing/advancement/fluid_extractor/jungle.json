@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:fluid_extractor/jungle"
+        "recipes": "industrialforegoing:fluid_extractor/jungle"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

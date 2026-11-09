@@ -31,8 +31,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
+import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 
 public class ItemStackFilter extends AbstractFilter<Entity> {
 
@@ -55,7 +54,7 @@ public class ItemStackFilter extends AbstractFilter<Entity> {
         for (GhostSlot stack : this.getFilter()) {
             if (entity instanceof ItemEntity && ItemStack.isSameItem(stack.getStack(), ((ItemEntity) entity).getItem()))
                 return true;
-            if (entity instanceof LivingEntity && stack.getStack().is(ModuleTool.MOB_IMPRISONMENT_TOOL) && ((MobImprisonmentToolItem) ModuleTool.MOB_IMPRISONMENT_TOOL.get()).containsEntity(stack.getStack())
+            if (entity instanceof LivingEntity && stack.getStack().is(ModuleTool.MOB_IMPRISONMENT_TOOL.get()) && ((MobImprisonmentToolItem) ModuleTool.MOB_IMPRISONMENT_TOOL.get()).containsEntity(stack.getStack())
                     && BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equalsIgnoreCase(((MobImprisonmentToolItem) ModuleTool.MOB_IMPRISONMENT_TOOL.get()).getID(stack.getStack()))) {
                 return true;
             }
@@ -77,15 +76,15 @@ public class ItemStackFilter extends AbstractFilter<Entity> {
     }
 
     @Override
-    public boolean matches(FluidStack fluidStack) {
+    public boolean matches(TitaniumFluidStack fluidStack) {
         boolean isEmpty = true;
         for (GhostSlot stack : this.getFilter()) {
             if (!stack.getStack().isEmpty()) isEmpty = false;
         }
         if (isEmpty) return false;
         for (GhostSlot stack : this.getFilter()) {
-            FluidStack original = FluidUtil.getFluidContained(stack.getStack()).orElse(null);
-            if (original != null && FluidStack.isSameFluidSameComponents(original, fluidStack)) return true;
+            TitaniumFluidStack original = com.buuz135.industrial.utils.TransferCompat.fluidContained(stack.getStack());
+            if (!original.isEmpty() && TitaniumFluidStack.isSameFluidSameComponents(original, fluidStack)) return true;
         }
         return false;
     }

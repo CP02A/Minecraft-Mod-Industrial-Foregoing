@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:plant_sower"
+        "recipes": "industrialforegoing:plant_sower"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "industrialforegoing:spores_recreator"
+        "recipes": "industrialforegoing:spores_recreator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

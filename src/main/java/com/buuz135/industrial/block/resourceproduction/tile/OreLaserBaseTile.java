@@ -24,7 +24,7 @@ package com.buuz135.industrial.block.resourceproduction.tile;
 
 import com.buuz135.industrial.utils.IFCompat;
 
-import net.neoforged.neoforge.items.IItemHandler;
+import com.hrznstudio.titanium.api.transfer.IItemStorage;
 import com.buuz135.industrial.block.tile.IndustrialMachineTile;
 import com.buuz135.industrial.config.machine.resourceproduction.OreLaserBaseConfig;
 import com.buuz135.industrial.module.ModuleCore;
@@ -73,7 +73,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -144,7 +143,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
             }
         });
         this.addGuiAddonFactory(() -> {
-            var edit = new EditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(this.miningDepth + "")) {
+            var edit = new com.buuz135.industrial.gui.FilteredEditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(this.miningDepth + "")) {
                 @Override
                 public String getValue() {
                     return miningDepth + "";
@@ -196,7 +195,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
                 .toList();
             if (!items.isEmpty()) {
                 ItemStack stack = WeightedRandom.getRandomItem(this.level.getRandom(), items, ItemStackWeightedItem::getWeight).get().getStack();
-                ItemHandlerHelper.insertItem(IItemHandler.of(output), stack, false);
+                output.insertItem(stack, false);
             }
         }
     }
