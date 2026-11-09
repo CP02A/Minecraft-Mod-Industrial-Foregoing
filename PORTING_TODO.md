@@ -13,7 +13,7 @@ Branch: `26.3`. Goal (from the user): update the mod to Minecraft 26.3, then mak
   warnings (only the old `block/catears` missing texture reference).
   A client also joined a world and ran for a few minutes without errors; that run found two crashes, both fixed: the
   backpack key used `-1` as "unbound" (26.x uses `InputConstants.UNKNOWN`, key 0), and Titanium's
-  `PlayerInventoryFinder` used `Player#getSlot` (fixed in `../Minecraft-Mod-Titanium`, **not committed there yet**).
+  `PlayerInventoryFinder` used `Player#getSlot` (fixed in Titanium commit `258b3edf`).
   Machines and tools are still **not** tested in game.
 - **Step 3 (Fabric) — not started.** This is next.
 
