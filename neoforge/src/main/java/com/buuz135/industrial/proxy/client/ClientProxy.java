@@ -84,9 +84,9 @@ public class ClientProxy extends CommonProxy {
             TransporterBlockModel.modifyBakingResult(event);
         }).subscribe();
         EventManager.mod(RegisterColorHandlersEvent.BlockTintSources.class).process(ClientProxy::registerBlockTints).subscribe();
-        EventManager.mod(RegisterColorHandlersEvent.ItemTintSources.class).process(IFItemModelHooks::registerTints).subscribe();
-        EventManager.mod(RegisterConditionalItemModelPropertyEvent.class).process(IFItemModelHooks::registerConditionalProperties).subscribe();
-        EventManager.mod(RegisterItemModelsEvent.class).process(IFItemModelHooks::registerItemModels).subscribe();
+        EventManager.mod(RegisterColorHandlersEvent.ItemTintSources.class).process(event -> IFItemModelHooks.registerTints(event::register)).subscribe();
+        EventManager.mod(RegisterConditionalItemModelPropertyEvent.class).process(event -> IFItemModelHooks.registerConditionalProperties(event::register)).subscribe();
+        EventManager.mod(RegisterItemModelsEvent.class).process(event -> IFItemModelHooks.registerItemModels(event::register)).subscribe();
         EventManager.mod(RegisterParticleGroupsEvent.class).process(event -> event.register(ParticleVex.RENDER, ParticleVex.Group::new)).subscribe();
     }
 
@@ -109,39 +109,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     private static void registerBlockTints(RegisterColorHandlersEvent.BlockTintSources event) {
-        event.register(List.of(new BlockTintSource() {
-            @Override
-            public int color(BlockState state) {
-                return 0xFFFFFFFF;
-            }
-
-            @Override
-            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
-                BlockEntity entity = level.getBlockEntity(pos);
-                if (entity instanceof ConveyorTile conveyorTile) {
-                    return conveyorTile.getColor();
-                }
-                return 0xFFFFFFFF;
-            }
-        }), ModuleTransportStorage.CONVEYOR.getBlock());
+        event.register(List.of(IFClientRegistrations.CONVEYOR_TINT), ModuleTransportStorage.CONVEYOR.getBlock());
     }
 
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        registerAreaRender(event, ModuleCore.FLUID_EXTRACTOR);
-        registerAreaRender(event, ModuleAgricultureHusbandry.PLANT_GATHERER);
-        registerAreaRender(event, ModuleAgricultureHusbandry.PLANT_SOWER);
-        registerAreaRender(event, ModuleAgricultureHusbandry.SEWER);
-        registerAreaRender(event, ModuleAgricultureHusbandry.PLANT_FERTILIZER);
-        registerAreaRender(event, ModuleAgricultureHusbandry.SLAUGHTER_FACTORY);
-        registerAreaRender(event, ModuleAgricultureHusbandry.ANIMAL_RANCHER);
-        registerAreaRender(event, ModuleAgricultureHusbandry.ANIMAL_FEEDER);
-        registerAreaRender(event, ModuleAgricultureHusbandry.ANIMAL_BABY_SEPARATOR);
-        registerAreaRender(event, ModuleAgricultureHusbandry.MOB_CRUSHER);
-        registerAreaRender(event, ModuleAgricultureHusbandry.WITHER_BUILDER);
-        registerAreaRender(event, ModuleMisc.STASIS_CHAMBER);
-        registerAreaRender(event, ModuleResourceProduction.LASER_DRILL);
-        registerAreaRender(event, ModuleAgricultureHusbandry.MOB_DUPLICATOR);
-        registerAreaRender(event, ModuleMisc.MOB_DETECTOR);
+        IFClientRegistrations.workingAreaMachines().forEach(machine -> registerAreaRender(event, machine));
 
         event.registerBlockEntityRenderer((BlockEntityType<? extends MycelialReactorTile>) ModuleGenerator.MYCELIAL_REACTOR.type().get(), MycelialReactorTESR::new);
 
@@ -169,11 +141,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(InfinityTridentRenderer.TRIDENT_LAYER, InfinityTridentModel::createBodyLayer);
-        event.registerLayerDefinition(InfinityNukeRenderer.NUKE_LAYER, InfinityNukeModel::createBodyLayer);
-        event.registerLayerDefinition(InfinityNukeRenderer.NUKE_ARMED_LAYER, () -> InfinityNukeModelArmed.createBodyLayer(new CubeDeformation(0f)));
-        event.registerLayerDefinition(InfinityNukeRenderer.NUKE_ARMED_BIG_LAYER, () -> InfinityNukeModelArmed.createBodyLayer(new CubeDeformation(0.2f)));
-        event.registerLayerDefinition(InfinityLauncherProjectileRenderer.PROJECTILE_LAYER, InfinityLauncherProjectileModel::createBodyLayer);
+        IFClientRegistrations.registerLayerDefinitions(event::registerLayerDefinition);
     }
 
     @Override

@@ -35,6 +35,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -44,16 +45,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import com.hrznstudio.titanium.api.transfer.IFluidStorage;
 
 import javax.annotation.Nullable;
+import java.util.function.BiConsumer;
 
 /**
  * 26.1 port: item colors, item properties and custom item renderers are data driven now. This class registers the IF specific
- * tint sources / conditional properties / item model types; the item definitions in assets/industrialforegoing/items/*.json
+ * tint sources / conditional properties / item model types (the loader modules pass their registration callbacks); the item definitions in assets/industrialforegoing/items/*.json
  * must reference them:
  * - tint industrialforegoing:mob_imprisonment_tool (field "index": 1, 2 or 3) for the mob imprisonment tool layers
  * - tint industrialforegoing:infinity_tier for layer 0 of the infinity tools/backpack
@@ -70,19 +69,19 @@ public class IFItemModelHooks {
     public static final Identifier LAUNCHER_READY = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "launcher_ready");
     public static final Identifier SETTINGS_STORED = Identifier.fromNamespaceAndPath(Reference.MOD_ID, "settings_stored");
 
-    public static void registerTints(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(MOB_IMPRISONMENT_TINT, MobImprisonmentTint.MAP_CODEC);
-        event.register(INFINITY_TIER_TINT, InfinityTierTint.MAP_CODEC);
-        event.register(FLUID_BUCKET_TINT, FluidBucketTint.MAP_CODEC);
+    public static void registerTints(BiConsumer<Identifier, MapCodec<? extends ItemTintSource>> register) {
+        register.accept(MOB_IMPRISONMENT_TINT, MobImprisonmentTint.MAP_CODEC);
+        register.accept(INFINITY_TIER_TINT, InfinityTierTint.MAP_CODEC);
+        register.accept(FLUID_BUCKET_TINT, FluidBucketTint.MAP_CODEC);
     }
 
-    public static void registerConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(LAUNCHER_READY, LauncherReady.MAP_CODEC);
-        event.register(SETTINGS_STORED, SettingsStored.MAP_CODEC);
+    public static void registerConditionalProperties(BiConsumer<Identifier, MapCodec<? extends ConditionalItemModelProperty>> register) {
+        register.accept(LAUNCHER_READY, LauncherReady.MAP_CODEC);
+        register.accept(SETTINGS_STORED, SettingsStored.MAP_CODEC);
     }
 
-    public static void registerItemModels(RegisterItemModelsEvent event) {
-        event.register(HydroponicSimProcessorISTER.ID, HydroponicSimProcessorISTER.Unbaked.MAP_CODEC);
+    public static void registerItemModels(BiConsumer<Identifier, MapCodec<? extends ItemModel.Unbaked>> register) {
+        register.accept(HydroponicSimProcessorISTER.ID, HydroponicSimProcessorISTER.Unbaked.MAP_CODEC);
     }
 
     public record MobImprisonmentTint(int index) implements ItemTintSource {
