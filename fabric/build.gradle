@@ -46,12 +46,24 @@ dependencies {
     localRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
 }
 
+// Game tests live in their own source set and test mod (industrialforegoing_gametest), so they stay out of the
+// released jar. They run with `gradlew :fabric:runGametest`.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
 loom {
     accessWidenerPath.set(file('src/main/resources/industrialforegoing.accesswidener'))
     // Groups the classes and resources of the mod in dev, so the mod root paths contain both
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
+        }
+        "${mod_id}_gametest" {
+            sourceSet sourceSets.gametest
         }
     }
     runs {
@@ -70,6 +82,7 @@ loom {
         // Boots a server, runs the game tests and exits; a loading smoke test.
         gametest {
             server()
+            source(sourceSets.gametest)
             setConfigName('Fabric Game Test Server')
             vmArg('-Dfabric-api.gametest')
             runDir('runs/gametest')

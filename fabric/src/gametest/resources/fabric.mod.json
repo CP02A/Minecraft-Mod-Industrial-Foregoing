@@ -1,0 +1,18 @@
+{
+    "schemaVersion": 1,
+    "id": "industrialforegoing_gametest",
+    "version": "1.0.0",
+    "name": "Industrial Foregoing Game Tests",
+    "description": "Dev-only game tests of Industrial Foregoing's Fabric transfer bridges. Not part of the released jar.",
+    "license": "MIT",
+    "environment": "*",
+    "entrypoints": {
+        "fabric-gametest": [
+            "com.buuz135.industrial.fabric.gametest.TransferBridgeTests"
+        ]
+    },
+    "depends": {
+        "industrialforegoing": "*",
+        "fabric-gametest-api-v1": "*"
+    }
+}
