@@ -10,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(VegetationBlock.class) // 26.1: mayPlaceOn moved up from BushBlock to VegetationBlock
 public interface IBushBlockMixin {
     @Invoker("mayPlaceOn")
-    boolean invokeMayPlaceOn(BlockState state, BlockGetter level, BlockPos pos);
+    boolean industrialforegoing$invokeMayPlaceOn(BlockState state, BlockGetter level, BlockPos pos);
 }

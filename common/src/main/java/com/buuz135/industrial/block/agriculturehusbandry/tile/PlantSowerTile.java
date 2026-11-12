@@ -107,7 +107,7 @@ public class PlantSowerTile extends IndustrialAreaWorkingTile<PlantSowerTile> {
                 !stack.isEmpty() &&
                 stack.getItem() instanceof BlockItem blockItem &&
                 blockItem.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock bushBlock &&
-                ((IBushBlockMixin) bushBlock).invokeMayPlaceOn(this.level.getBlockState(pos.below()), level, pos.below())
+                ((IBushBlockMixin) bushBlock).industrialforegoing$invokeMayPlaceOn(this.level.getBlockState(pos.below()), level, pos.below())
             ) {
                 BlockState blockstate1 = blockItem.getBlock().defaultBlockState();
                 level.setBlockAndUpdate(pos, blockstate1);
