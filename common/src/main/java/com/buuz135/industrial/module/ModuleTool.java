@@ -98,9 +98,12 @@ public class ModuleTool implements IModule {
         TRIDENT_ENTITY_TYPE = registryHelper.registerEntityType("trident_entity", () -> EntityType.Builder.<InfinityTridentEntity>of(InfinityTridentEntity::new, MobCategory.MISC).sized(0.5F, 0.5F)
                 /*.setCustomClientFactory((spawnEntity, world) -> new InfinityTridentEntity((EntityType<? extends InfinityTridentEntity>) TRIDENT_ENTITY_TYPE.get(), world))*/.clientTrackingRange(5).updateInterval(1).build(net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Reference.MOD_ID, "trident_entity"))));
         INFINITY_BACKPACK = registryHelper.registerGeneric(Registries.ITEM, "infinity_backpack", () -> new ItemInfinityBackpack());
+        // The block is a local so the block entity type supplier doesn't read the field before it's assigned (Fabric
+        // registers right away)
+        var backpackBlock = registryHelper.registerGeneric(Registries.BLOCK, "infinity_backpack_block", InfinityBackpackBlock::new);
         INFINITY_BACKPACK_BLOCK = new BlockWithTile(
-                registryHelper.registerGeneric(Registries.BLOCK, "infinity_backpack_block", InfinityBackpackBlock::new),
-                registryHelper.registerBlockEntityType("infinity_backpack", () -> new BlockEntityType<>(((BasicTileBlock<?>) INFINITY_BACKPACK_BLOCK.getBlock()).getTileEntityFactory(), java.util.Set.of(INFINITY_BACKPACK_BLOCK.getBlock())))
+                backpackBlock,
+                registryHelper.registerBlockEntityType("infinity_backpack", () -> new BlockEntityType<>(((BasicTileBlock<?>) backpackBlock.get()).getTileEntityFactory(), java.util.Set.of(backpackBlock.get())))
         );
         INFINITY_LAUNCHER = registryHelper.registerGeneric(Registries.ITEM, "infinity_launcher", () -> new ItemInfinityLauncher(TAB_TOOL));
         INFINITY_LAUNCHER_PROJECTILE_ENTITY_TYPE = registryHelper.registerEntityType("launcher_projectile_entity", () -> EntityType.Builder.<InfinityLauncherProjectileEntity>of(InfinityLauncherProjectileEntity::new, MobCategory.MISC).sized(0.5F, 0.5F)
