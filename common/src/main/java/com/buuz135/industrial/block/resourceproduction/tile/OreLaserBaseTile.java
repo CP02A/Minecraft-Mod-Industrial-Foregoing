@@ -53,8 +53,6 @@ import com.hrznstudio.titanium.network.locator.instance.TileEntityLocatorInstanc
 import com.hrznstudio.titanium.network.messages.ButtonClickNetworkMessage;
 import com.hrznstudio.titanium.util.RecipeUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -140,32 +138,7 @@ public class OreLaserBaseTile extends IndustrialMachineTile<OreLaserBaseTile> im
                 return ChatFormatting.DARK_GRAY + Component.translatable("text.industrialforegoing.depth").getString();
             }
         });
-        this.addGuiAddonFactory(() -> {
-            var edit = new com.buuz135.industrial.gui.FilteredEditBox(Minecraft.getInstance().font, 80, 26, 40, 12, Component.literal(this.miningDepth + "")) {
-                @Override
-                public String getValue() {
-                    return miningDepth + "";
-                }
-            };
-            edit.setValue(miningDepth + "");
-            edit.setFilter(string -> {
-                if (string.isEmpty() || string.equals("-")) return true;
-                try {
-                    Integer.decode(string);
-                    return true;
-                } catch (NumberFormatException e) {
-                    return false;
-                }
-            });
-            edit.setResponder(string -> {
-                if (!string.isEmpty() && !string.equals("-")) {
-                    CompoundTag compoundTag = new CompoundTag();
-                    compoundTag.putInt("MiningLevel", Integer.decode(string));
-                    Titanium.NETWORK.sendToServer(new ButtonClickNetworkMessage(new TileEntityLocatorInstance(this.getBlockPos()), 5487, compoundTag));
-                }
-            });
-            return new WidgetScreenAddon(102, 85, edit);
-        });
+        this.addGuiAddonFactory(() -> com.buuz135.industrial.gui.IntegerEditBoxAddon.create(102, 85, this.getBlockPos(), () -> miningDepth, true, 5487, "MiningLevel"));
     }
 
     @Override
