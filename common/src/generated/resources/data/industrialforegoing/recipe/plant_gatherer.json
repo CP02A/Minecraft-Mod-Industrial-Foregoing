@@ -5,6 +5,13 @@
       "value": "industrialforegoing:plant_gatherer"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:plant_gatherer"
+    ]
+  },
   "type": "minecraft:crafting_shaped",
   "key": {
     "A": "minecraft:iron_axe",

@@ -5,6 +5,13 @@
       "value": "industrialforegoing:world_transporter_type"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:world_transporter_type"
+    ]
+  },
   "type": "minecraft:crafting_shaped",
   "key": {
     "C": "minecraft:dropper",

@@ -5,6 +5,13 @@
       "value": "industrialforegoing:black_laser_lens"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:black_laser_lens"
+    ]
+  },
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
     "#c:glass_panes",

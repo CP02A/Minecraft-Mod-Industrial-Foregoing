@@ -8,6 +8,13 @@
       }
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:tags_populated",
+    "registry": "minecraft:item",
+    "values": [
+      "c:raw_materials/silver"
+    ]
+  },
   "type": "industrialforegoing:laser_drill_ore",
   "catalyst": "industrialforegoing:gray_laser_lens",
   "output": {

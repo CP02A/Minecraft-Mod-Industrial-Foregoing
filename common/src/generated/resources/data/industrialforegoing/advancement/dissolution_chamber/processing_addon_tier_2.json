@@ -5,6 +5,13 @@
       "value": "industrialforegoing:processing_addon_tier_2"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:processing_addon_tier_2"
+    ]
+  },
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {

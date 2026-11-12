@@ -6,6 +6,13 @@
       "value": "patchouli:guide_book"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "patchouli:guide_book"
+    ]
+  },
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     "minecraft:book",

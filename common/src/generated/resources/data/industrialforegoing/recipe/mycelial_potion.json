@@ -5,6 +5,13 @@
       "value": "industrialforegoing:mycelial_potion"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:mycelial_potion"
+    ]
+  },
   "type": "minecraft:crafting_shaped",
   "key": {
     "B": "minecraft:nether_wart",

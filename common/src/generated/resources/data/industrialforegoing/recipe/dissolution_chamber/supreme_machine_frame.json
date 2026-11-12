@@ -5,6 +5,13 @@
       "value": "industrialforegoing:machine_frame_supreme"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:machine_frame_supreme"
+    ]
+  },
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
     "#c:plastics",

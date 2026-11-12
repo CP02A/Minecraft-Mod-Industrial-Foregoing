@@ -5,6 +5,13 @@
       "value": "industrialforegoing:conveyor_blinking_upgrade"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:conveyor_blinking_upgrade"
+    ]
+  },
   "type": "minecraft:crafting_shaped",
   "key": {
     "C": "industrialforegoing:conveyor",

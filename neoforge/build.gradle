@@ -47,6 +47,65 @@ neoForge {
     }
 }
 
+// Fabric doesn't read NeoForge's "neoforge:conditions": after the data run, each generated file with conditions also
+// gets the same conditions as a "fabric:load_conditions" object, written right after the NeoForge ones.
+def toFabricCondition
+toFabricCondition = { Map condition ->
+    switch (condition.type) {
+        case 'neoforge:not':
+            def inner = toFabricCondition(condition.value as Map)
+            return inner.condition == 'fabric:not' ? inner.value : [condition: 'fabric:not', value: inner]
+        case 'neoforge:and':
+        case 'neoforge:or':
+            return [condition: condition.type.replace('neoforge:', 'fabric:'), values: condition.values.collect { toFabricCondition(it as Map) }]
+        case 'neoforge:mod_loaded':
+            return [condition: 'fabric:all_mods_loaded', values: [condition.modid]]
+        case 'neoforge:registered':
+            return [condition: 'fabric:registry_contains', registry: condition.registry ?: 'minecraft:item', values: [condition.value]]
+        case 'neoforge:tag_empty':
+            return [condition: 'fabric:not', value: [condition: 'fabric:tags_populated', registry: condition.registry ?: 'minecraft:item', values: [condition.tag]]]
+        default:
+            throw new GradleException("No Fabric equivalent for the condition ${condition.type}")
+    }
+}
+// Same layout as Minecraft's data writer (two spaces), so the files stay readable
+def NL = '\n'
+def writeJson
+writeJson = { Object value, String indent ->
+    if (value instanceof Map) {
+        if (value.isEmpty()) return '{}'
+        def inner = indent + '  '
+        return '{' + NL + value.collect { k, v -> inner + groovy.json.JsonOutput.toJson(k as String) + ': ' + writeJson(v, inner) }.join(',' + NL) + NL + indent + '}'
+    }
+    if (value instanceof List) {
+        if (value.isEmpty()) return '[]'
+        def inner = indent + '  '
+        return '[' + NL + value.collect { inner + writeJson(it, inner) }.join(',' + NL) + NL + indent + ']'
+    }
+    return groovy.json.JsonOutput.toJson(value)
+}
+tasks.register('addFabricLoadConditions') {
+    def dataDir = rootProject.file('common/src/generated/resources/data')
+    doLast {
+        def slurper = new groovy.json.JsonSlurper()
+        def endOfConditions = NL + '  ],' + NL
+        dataDir.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+            if (!file.name.endsWith('.json')) return
+            def text = file.getText('UTF-8')
+            if (!text.contains('"neoforge:conditions"') || text.contains('"fabric:load_conditions"')) return
+            def json = slurper.parseText(text) as Map
+            def conditions = (json['neoforge:conditions'] as List).collect { toFabricCondition(it as Map) }
+            def fabric = conditions.size() == 1 ? conditions[0] : [condition: 'fabric:and', values: conditions]
+            // The NeoForge conditions are the first entry of the object, insert the Fabric ones after them
+            def end = text.indexOf(endOfConditions)
+            if (!text.startsWith('{' + NL + '  "neoforge:conditions": [') || end < 0) throw new GradleException("Unexpected layout of ${file}")
+            end += endOfConditions.length()
+            file.setText(text.substring(0, end) + '  "fabric:load_conditions": ' + writeJson(fabric, '  ') + ',' + NL + text.substring(end), 'UTF-8')
+        }
+    }
+}
+tasks.matching { it.name == 'runData' }.configureEach { finalizedBy 'addFabricLoadConditions' }
+
 // Same exclusions as the common project, whose sources are compiled here too.
 tasks.named('compileJava', JavaCompile) {
     exclude 'com/buuz135/industrial/plugin/emi/**'

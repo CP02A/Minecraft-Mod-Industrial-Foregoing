@@ -5,6 +5,12 @@
       "modid": "minecraft"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:all_mods_loaded",
+    "values": [
+      "minecraft"
+    ]
+  },
   "type": "industrialforegoing:laser_drill_fluid",
   "catalyst": "industrialforegoing:purple_laser_lens",
   "entity_data": {

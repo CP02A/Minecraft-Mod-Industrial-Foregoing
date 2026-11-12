@@ -5,6 +5,13 @@
       "value": "industrialforegoing:spores_recreator"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:spores_recreator"
+    ]
+  },
   "type": "minecraft:crafting_shaped",
   "key": {
     "I": "#c:mushrooms",

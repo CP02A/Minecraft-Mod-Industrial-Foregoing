@@ -5,6 +5,13 @@
       "value": "industrialforegoing:sewage_composter"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:sewage_composter"
+    ]
+  },
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_item": {

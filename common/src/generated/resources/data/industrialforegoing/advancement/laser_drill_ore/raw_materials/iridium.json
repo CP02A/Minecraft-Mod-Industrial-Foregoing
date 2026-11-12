@@ -8,6 +8,13 @@
       }
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:tags_populated",
+    "registry": "minecraft:item",
+    "values": [
+      "c:raw_materials/iridium"
+    ]
+  },
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {

@@ -8,6 +8,13 @@
       }
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:tags_populated",
+    "registry": "minecraft:item",
+    "values": [
+      "c:ores/arcane"
+    ]
+  },
   "type": "industrialforegoing:laser_drill_ore",
   "catalyst": "industrialforegoing:magenta_laser_lens",
   "output": {

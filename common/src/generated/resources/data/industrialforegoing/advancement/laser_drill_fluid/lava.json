@@ -5,6 +5,12 @@
       "modid": "minecraft"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:all_mods_loaded",
+    "values": [
+      "minecraft"
+    ]
+  },
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_recipe": {

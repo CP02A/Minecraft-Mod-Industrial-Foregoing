@@ -5,6 +5,13 @@
       "value": "industrialforegoing:potion_brewer"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:potion_brewer"
+    ]
+  },
   "type": "minecraft:crafting_shaped",
   "key": {
     "B": "#c:gears/gold",

@@ -5,6 +5,13 @@
       "value": "industrialforegoing:machine_frame_pity"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:machine_frame_pity"
+    ]
+  },
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_item": {

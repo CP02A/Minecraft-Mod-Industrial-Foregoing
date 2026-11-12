@@ -5,6 +5,13 @@
       "value": "industrialforegoing:water_condensator"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:water_condensator"
+    ]
+  },
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_item": {

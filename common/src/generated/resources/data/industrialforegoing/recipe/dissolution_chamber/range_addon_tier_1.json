@@ -5,6 +5,13 @@
       "value": "industrialforegoing:range_addon_tier_1"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:range_addon_tier_1"
+    ]
+  },
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
     "minecraft:redstone",

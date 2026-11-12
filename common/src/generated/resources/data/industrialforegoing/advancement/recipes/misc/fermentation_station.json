@@ -5,6 +5,13 @@
       "value": "industrialforegoing:fermentation_station"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:fermentation_station"
+    ]
+  },
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_item": {

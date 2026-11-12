@@ -5,6 +5,13 @@
       "value": "industrialforegoing:pink_slime_ingot"
     }
   ],
+  "fabric:load_conditions": {
+    "condition": "fabric:registry_contains",
+    "registry": "minecraft:item",
+    "values": [
+      "industrialforegoing:pink_slime_ingot"
+    ]
+  },
   "type": "industrialforegoing:dissolution_chamber",
   "input": [
     "#c:ingots/iron",
