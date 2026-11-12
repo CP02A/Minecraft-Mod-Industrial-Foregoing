@@ -84,7 +84,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class ItemInfinityHammer extends ItemInfinity {
+public class ItemInfinityHammer extends ItemInfinity implements com.buuz135.industrial.item.IFEnchantable {
 
     public static HashMap<Class<?>, Function<Entity, ItemStack>> HEADS = new HashMap<>();
     public static int POWER_CONSUMPTION = 10000;
@@ -124,7 +124,7 @@ public class ItemInfinityHammer extends ItemInfinity {
         builder.set(IFAttachments.INFINITY_HAMMER_BEHEADING.get(), 0);
     }
 
-    // NeoForge IItemExtension; Fabric uses the enchantable item tags
+    @Override
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.value().isSupportedItem(new ItemStack(Items.DIAMOND_SWORD));
     }

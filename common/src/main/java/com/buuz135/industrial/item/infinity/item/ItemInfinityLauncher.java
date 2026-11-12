@@ -67,7 +67,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-public class ItemInfinityLauncher extends ItemInfinity {
+public class ItemInfinityLauncher extends ItemInfinity implements com.buuz135.industrial.item.IFEnchantable {
 
     public static int POWER_CONSUMPTION = 100000;
     public static int FUEL_CONSUMPTION = 30;
@@ -127,7 +127,7 @@ public class ItemInfinityLauncher extends ItemInfinity {
         return 72000 / 2;
     }
 
-    // NeoForge IItemExtension; Fabric uses the enchantable item tags
+    @Override
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.is(Enchantments.UNBREAKING);
     }

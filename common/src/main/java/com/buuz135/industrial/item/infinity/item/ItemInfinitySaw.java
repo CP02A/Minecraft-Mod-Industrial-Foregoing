@@ -54,7 +54,7 @@ import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
-public class ItemInfinitySaw extends ItemInfinity {
+public class ItemInfinitySaw extends ItemInfinity implements com.buuz135.industrial.item.IFEnchantable {
 
     public static LoadingCache<Pair<Level, BlockPos>, TreeCache> SAW_CACHE = CacheBuilder.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).build(new CacheLoader<Pair<Level, BlockPos>, TreeCache>() {
         @Override
@@ -73,7 +73,7 @@ public class ItemInfinitySaw extends ItemInfinity {
         super("infinity_saw", group, new Properties().stacksTo(1), POWER_CONSUMPTION, FUEL_CONSUMPTION, false);
     }
 
-    // NeoForge IItemExtension; Fabric uses the enchantable item tags
+    @Override
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.value().isSupportedItem(new ItemStack(Items.DIAMOND_AXE));
     }

@@ -60,7 +60,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class ItemInfinityDrill extends ItemInfinity {
+public class ItemInfinityDrill extends ItemInfinity implements com.buuz135.industrial.item.IFEnchantable {
 
     public static int POWER_CONSUMPTION = 10000;
     public static int FUEL_CONSUMPTION = 30;
@@ -70,7 +70,7 @@ public class ItemInfinityDrill extends ItemInfinity {
         super("infinity_drill", group, new Properties().stacksTo(1), POWER_CONSUMPTION, FUEL_CONSUMPTION, false);
     }
 
-    // NeoForge IItemExtension; Fabric uses the enchantable item tags
+    @Override
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.value().isSupportedItem(new ItemStack(Items.DIAMOND_PICKAXE)) || enchantment.value().isSupportedItem(new ItemStack(Items.DIAMOND_SHOVEL));
     }

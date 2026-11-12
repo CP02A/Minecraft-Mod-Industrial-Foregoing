@@ -73,7 +73,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-public class ItemInfinityTrident extends ItemInfinity {
+public class ItemInfinityTrident extends ItemInfinity implements com.buuz135.industrial.item.IFEnchantable {
 
     private static String LOYALTY_NBT = "Loyalty";
     private static String RIPTIDE_NBT = "Riptide";
@@ -130,7 +130,7 @@ public class ItemInfinityTrident extends ItemInfinity {
         return super.use(worldIn, playerIn, handIn);
     }
 
-    // NeoForge IItemExtension; Fabric uses the enchantable item tags
+    @Override
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
         if (enchantment.is(Enchantments.LOYALTY) || enchantment.is(Enchantments.RIPTIDE) || enchantment.is(Enchantments.CHANNELING))
             return false;
