@@ -15,7 +15,16 @@ Branch: `26.3`. Goal (from the user): update the mod to Minecraft 26.3, then mak
   backpack key used `-1` as "unbound" (26.x uses `InputConstants.UNKNOWN`, key 0), and Titanium's
   `PlayerInventoryFinder` used `Player#getSlot` (fixed in Titanium commit `258b3edf`).
   Machines and tools are still **not** tested in game.
-- **Step 3 (Fabric) — not started.** This is next.
+- **Step 3 (Fabric) — in progress, committed.** The `fabric` module compiles; `:fabric:runClient` loads all
+  resources and models with no IF errors. NeoForge still passes `runGameTestServer` and its client loads. Tests
+  (see `docs/Isolation-rules.md` for the rules they check):
+  - `:fabric:runGametest`: headless game tests of the Fabric Transfer API bridge, both directions (items, fluids).
+  - `:fabric:runClientGametest` (`-PclientTests=models,showcase,machine,conveyor` to pick): UI tests in the real
+    game window with screenshots in `fabric/runs/clientGametest/screenshots`. They cover models of every block and
+    item, every block placed and item shown, the Latex Processing Unit GUI and a conveyor line.
+  - `:fabric:check` fails if the jar contains classes outside `com.buuz135.industrial`.
+  Energy is not bridged to Team Reborn Energy yet: that needs the bridge in Titanium (in progress there); then add
+  energy game tests. See "Step 3 — Fabric" for what is done and what is left.
 
 Titanium 26.3 comes from `../Minecraft-Mod-Titanium` (branch `26.3`, multiloader) via `./gradlew publishToMavenLocal`
 there → `com.hrznstudio:titanium-{common,neoforge,fabric}:26.3-4.0`. Re-publish after Titanium changes.
@@ -67,52 +76,59 @@ there → `com.hrznstudio:titanium-{common,neoforge,fabric}:26.3-4.0`. Re-publis
 
 ## Step 3 — Fabric
 
-- Create the `fabric/` module from Titanium's `fabric/build.gradle`: Loom 1.18.1, Fabric API 0.165.2+26.3,
-  Forge Config API Port, `titanium-fabric`, JEI for Fabric. Add `include('fabric')` and a `fabric.mod.json` with the
-  main, client and JEI entrypoints.
-- Fabric implementations of the IF services:
-  - `FabricIFTransferHelper`: Titanium's `ItemStorage.SIDED`/`FluidStorage.SIDED` and
-    `TitaniumApiLookups.ENERGY`/`ENERGY_ITEM`. The item fluid storage needs a context that writes back into the stack.
-  - `FabricIFPlatformHelper`:
-    - fake players: `net.fabricmc.fabric.api.entity.FakePlayer`
-    - block breaking: `PlayerBlockBreakEvents.BEFORE`
-    - registries: `FabricRegistryBuilder`
-    - persistent entity data: a Fabric data attachment
-    - rarities: map to vanilla rarities
-    - drop capture: collect the spawned item entities
-    - `tryShear`: vanilla `Shearable`
-    - tile factories: return subclasses with `getRenderData()`
-- Fabric access widener with the entries of IF's `accesstransformer.cfg` (and Titanium's own widener is shipped by
-  Titanium).
-- Fabric implementations of the newer platform methods:
-  - `componentIngredient`: `DefaultCustomIngredients.components(...)`;
-  - `getMilkFluid`: no milk fluid on Fabric, return `Fluids.EMPTY`. Then skip registering `MilkStrawHandler` and the
-    Slimey generator milk recipe/JEI entry when the fluid is empty;
-  - `getBlockExperience`: vanilla drops ore XP in `spawnAfterBreak` (`DropExperienceBlock#xpRange`, needs widening);
-  - `createRegistry`: `FabricRegistryBuilder`.
+Done:
+- `fabric/` module (Loom 1.18.1, Fabric API, Forge Config API Port, `titanium-fabric`, JEI). `fabric.mod.json` has
+  the main, client and `jei_mod_plugin` entrypoints and loads both mixin configs. Access widener:
+  `fabric/src/main/resources/industrialforegoing.accesswidener` (the AT entries, plus `DropExperienceBlock#xpRange`
+  and the client item model `ID_MAPPER`s).
+- Services: `FabricIFPlatformHelper` and `FabricIFTransferHelper`.
+  - `fabric/transfer/FabricStorages`: Fabric storages as Titanium storages (droplets <-> mB).
+  - `FabricItemStacks.inPlace(stack)`: a context that writes into the stack (the item can't change).
+  - IF's own item storages are used directly by the transfer helper.
+- `FabricStorageRegistration` registers the item lookups (infinity energy/fluid, meat feeder, backpack items) and the
+  backpack block. The block uses fallback providers, because Titanium already registered providers for every tile type.
+- Events: Fabric events in `IndustrialForegoingFabric`. Mixins in `fabric/mixin` cover entity tick (pre), player tick
+  (post), item/XP pickup, mount, and drop capture (`Entity#spawnAtLocation`, used by `captureDrops` and `tryShear`).
+- Recipe sync: IF's recipe serializers go through `RecipeSynchronization`. The client gets them from
+  `ClientRecipeSynchronizedEvent` via `IFRecipes.setClientRecipes(Collection)`.
+- `supportsEnchantment`: new common interface `item/IFEnchantable`, and Fabric `EnchantmentEvents.ALLOW_ENCHANTING`.
+- Conditional data: `:neoforge:runData` is finalized by `addFabricLoadConditions`. It writes the
+  `neoforge:conditions` of each generated file again as a `fabric:load_conditions` object. Fabric has to skip these,
+  because recipes are a registry and one bad entry fails the whole load. The two hand-written conditional recipes
+  (`manual.json`, `laser_drill_fluid/oil.json`) carry both by hand.
+- Client (`IndustrialForegoingFabricClient`): screens, key mapping, renderers, layers, particles, conveyor tint, item
+  tints/properties/models, and the drill outline (`LevelRenderEvents.BEFORE_BLOCK_OUTLINE`). Upgrade models of the
+  conveyor and transporter use `fabric/client/FabricBlockModels`, which wraps the models with `emitQuads` and the tile
+  render data.
+- Shared client code moved to common: `IFItemModelHooks` (takes registration callbacks), `InfinityDrillOutline`,
+  `IFClientRegistrations` (working-area machines, conveyor tint, layer definitions).
+- Fluid buckets: the common item definitions use NeoForge's `fluid_container` model. Fabric ships its own definitions:
+  the bucket plus `item/bucket_fluid_mask`, tinted with `industrialforegoing:fluid_bucket`. Fabric's
+  `processResources` leaves out common files that the Fabric module overrides.
+- Dedicated server safety: server-loaded classes must not pass client subtypes (`ClientLevel`, `LocalPlayer`,
+  client widgets/particles/sounds) where a vanilla type is expected. The verifier then loads the client class, and a
+  dedicated server crashes; Fabric enforces this in dev too. Use `proxy/client/ClientAccess` or move the code into a
+  client class (see `NukeClientSounds`, `gui/IntegerEditBoxAddon`, `IFClientHooks.tickSpecialParticles`).
+- Fabric registers right away, so registration suppliers must not read the static field being assigned (fixed for the
+  backpack block entity type).
+
+Left to do:
+- Test in a world on Fabric: machines, transfer with other mods, backpack, infinity tools, conveyors/transporters
+  (upgrade models), JEI (fluid amounts now scale with `JEIFluids.amount`, for droplets on Fabric).
+- Milk: Fabric has no milk fluid (`getMilkFluid` is `Fluids.EMPTY`). The Slimey generator can't run, so **the
+  Mycelial Reactor can't be completed on Fabric**. The animal rancher makes no milk, and the Slimey recipe/JEI entry
+  holds an empty fluid. Option: register an IF milk fluid on Fabric only, with `FluidStorage` for `Items.MILK_BUCKET`.
 - Behaviour that only works through NeoForge extension methods (common keeps them without `@Override`):
-  - infinity tools' `supportsEnchantment`: on Fabric add the items to the vanilla `enchantable/*` item tags;
-  - `ItemInfinityHammer#getDefaultAttributeModifiers(ItemStack)` (damage grows with the tier): on Fabric, update the
-    `ATTRIBUTE_MODIFIERS` component when the power changes;
+  - `ItemInfinityHammer#getDefaultAttributeModifiers(ItemStack)`: on Fabric, update `ATTRIBUTE_MODIFIERS` when the
+    power changes;
   - player-sensitive `getCloneItemStack` (conveyor upgrade pick, transporter, backpack block keeping its data);
   - `getRenderBoundingBox` of `MycelialReactorTESR` and `WorkingAreaTESR` (use `shouldRenderOffScreen` on Fabric);
-  - `HydroponicBedBlock#canSustainPlant`/`onTreeGrow`, `getCreatorModId`.
-- Register IF's own item storages for Fabric lookups (infinity tools energy/fluid, meat feeder, backpack items) and the
-  backpack block storages (see `NeoForgeCapabilities`).
-- Events:
-  - tick and lifecycle callbacks, `UseEntityCallback`, `PlayerBlockBreakEvents`, `DefaultItemComponentEvents.MODIFY`;
-  - recipe sync to clients;
-  - all hooks are in `IFEvents`/`IFClientHooks`; see `IndustrialForegoingNeoForge(Client)` for what each one needs;
-  - mixins where Fabric has no event: entity tick (pre), item/XP pickup, entity mount, living death.
-- Client: renderers, layers and layer definitions, tints, item model properties, conveyor/transporter models (Fabric
-  block state model with render data), menu screens, key mapping, particles, the drill's block outline.
-- No Fabric equivalent yet:
-  - the `Rarity` enum extension;
-  - `NeoForgeMod.enableMilkFluid()`;
-  - NeoForge `FluidType` naming: ore meat names lose the ore suffix outside IF's own tooltips;
-  - recipe `neoforge:conditions`: Fabric ignores them, so conditional recipes may log parse errors. Consider also
-    generating `fabric:load_conditions`.
-- Run the gametest server and the client on both loaders.
+  - `HydroponicBedBlock#canSustainPlant`/`onTreeGrow`, `getCreatorModId`, `onEntitySwing`, `shouldCauseReequipAnimation`.
+- Contributor cat ears: the model uses NeoForge's OBJ loader, so the layer isn't registered on Fabric.
+- No Fabric equivalent: the `Rarity` enum extension (Fabric maps to vanilla rarities), special plantables
+  (`SpecialPlantable`), entity item/fluid capabilities (only `Container` entities expose items), NeoForge
+  `onLivingDrops` and `FinalizeSpawn`-style hooks, and the `FluidType` ore names.
+- Block experience on Fabric (`getBlockExperience`) only knows the vanilla XP blocks.
 
 ## Known follow-ups / regressions to check
 
@@ -164,7 +180,9 @@ there → `com.hrznstudio:titanium-{common,neoforge,fabric}:26.3-4.0`. Re-publis
 ## Useful commands
 
 - `./gradlew :common:compileJava`, `:neoforge:compileJava`, `:neoforge:runData`, `:neoforge:runGameTestServer`,
-  `:neoforge:runClient`.
+  `:neoforge:runClient`, `:fabric:compileJava`, `:fabric:runGametest`, `:fabric:runClient`.
+- Fabric API class signatures: unpack the module jars from
+  `~/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/` and use `javap` (no sources jars are downloaded).
 - 26.3 sources for API lookups (unzip them somewhere and grep):
   - `build/moddev/artifacts/minecraft-patched-26.3.0.101-sources.jar` (from the step 1 build; any NeoForge build
     regenerates it);
