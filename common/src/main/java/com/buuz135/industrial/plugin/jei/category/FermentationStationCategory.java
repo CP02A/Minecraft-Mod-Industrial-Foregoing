@@ -90,8 +90,8 @@ public class FermentationStationCategory implements IRecipeCategory<OreFluidEntr
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, OreFluidEntryFermenter recipe, IFocusGroup focuses) {
-        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.INPUT, 47 - 45, 1).setFluidRenderer(200, false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getInput());
-        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 99 - 45, 1).setFluidRenderer(200, false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getOutput());
+        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.INPUT, 47 - 45, 1).setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(200), false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getInput());
+        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 99 - 45, 1).setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(200), false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getOutput());
     }
 
     @Override

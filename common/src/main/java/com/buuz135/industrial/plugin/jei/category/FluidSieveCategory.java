@@ -100,7 +100,7 @@ public class FluidSieveCategory implements IRecipeCategory<OreFluidEntrySieve> {
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, OreFluidEntrySieve recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 24, 36).addIngredients(IFIngredients.of(recipe.getSieveItem()));
-        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.INPUT, 1, 1).setFluidRenderer(200, false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getInput());
+        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.INPUT, 1, 1).setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(200), false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getInput());
         builder.addSlot(RecipeIngredientRole.OUTPUT, 50, 17).addIngredient(VanillaTypes.ITEM_STACK, recipe.getOutput());
     }
 

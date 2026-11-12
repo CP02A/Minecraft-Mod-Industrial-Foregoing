@@ -206,6 +206,7 @@ public class JEICustomPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registry) {
+        JEIFluids.init(registry.getJeiHelpers().getPlatformFluidHelper().bucketVolume());
         bioReactorRecipeCategory = new BioReactorRecipeCategory(registry.getJeiHelpers().getGuiHelper(), Component.translatable("text.industrialforegoing.jei.recipe.title.bioreactor").getString());
         registry.addRecipeCategories(bioReactorRecipeCategory);
         fluidExtractorCategory = new FluidExtractorCategory(registry.getJeiHelpers().getGuiHelper());

@@ -108,7 +108,7 @@ public class LaserDrillFluidCategory implements IRecipeCategory<LaserDrillFluidR
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, LaserDrillFluidRecipe recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 36, 5).addIngredients(recipe.catalyst);
-        com.buuz135.industrial.plugin.jei.JEIFluids.addAll(builder.addSlot(RecipeIngredientRole.OUTPUT, 60 + 35 + 6, 6).setFluidRenderer(200, false, 12, 13).setOverlay(smallTank, 0, 0), recipe.output.getFluids());
+        com.buuz135.industrial.plugin.jei.JEIFluids.addAll(builder.addSlot(RecipeIngredientRole.OUTPUT, 60 + 35 + 6, 6).setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(200), false, 12, 13).setOverlay(smallTank, 0, 0), recipe.output.getFluids());
 
     }
 

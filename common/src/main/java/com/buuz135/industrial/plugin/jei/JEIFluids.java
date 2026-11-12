@@ -28,16 +28,33 @@ import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import java.util.Collection;
 
 /**
- * Adds Titanium fluid stacks to JEI slots through JEI's loader independent fluid methods.
+ * Adds Titanium fluid stacks to JEI slots through JEI's loader independent fluid methods. JEI uses the fluid unit of
+ * the platform (droplets on Fabric), Titanium stacks are in millibuckets.
  */
 public final class JEIFluids {
+
+    private static long unitsPerMillibucket = 1;
 
     private JEIFluids() {
     }
 
+    /**
+     * @param bucketVolume the bucket volume of the platform, from JEI's platform fluid helper
+     */
+    public static void init(long bucketVolume) {
+        unitsPerMillibucket = Math.max(1, bucketVolume / TitaniumFluidStack.BUCKET_VOLUME);
+    }
+
+    /**
+     * @return the amount in JEI's fluid unit
+     */
+    public static long amount(int millibuckets) {
+        return millibuckets * unitsPerMillibucket;
+    }
+
     public static <T extends IIngredientAcceptor<T>> T add(T acceptor, TitaniumFluidStack stack) {
         if (stack.isEmpty()) return acceptor;
-        return acceptor.addFluidStack(stack.getFluid(), stack.getAmount(), stack.getComponentsPatch());
+        return acceptor.add(stack.getFluid(), amount(stack.getAmount()), stack.getComponentsPatch());
     }
 
     public static <T extends IIngredientAcceptor<T>> T addAll(T acceptor, Collection<TitaniumFluidStack> stacks) {

@@ -104,7 +104,7 @@ public class MachineProduceCategory implements IRecipeCategory<MachineProduceWra
         Ingredient outputItem = recipe.getOutputItem();
         if (outputItem == null) {
             com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 57 + 2, 5 + 2)
-                    .setFluidRenderer(1000, false, 12, 13)
+                    .setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(1000), false, 12, 13)
                     .setOverlay(smallTank, 0, 0)
                     , recipe.getOutputFluid());
         } else {

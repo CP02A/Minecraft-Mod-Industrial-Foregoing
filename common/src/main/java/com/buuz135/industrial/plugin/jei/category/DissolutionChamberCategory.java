@@ -109,7 +109,7 @@ public class DissolutionChamberCategory implements IRecipeCategory<DissolutionCh
         }
         if (recipe.inputFluid != null && recipe.inputFluid.fluids().size() > 0) {
             com.buuz135.industrial.plugin.jei.JEIFluids.addAll(builder.addSlot(RecipeIngredientRole.INPUT, 33 + 12 + 3, 32 + 3)
-                .setFluidRenderer(1000, false, 12, 13)
+                .setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(1000), false, 12, 13)
                 .setOverlay(smallTank, 0, 0)
                 , recipe.inputFluid.getFluids());
         }
@@ -118,7 +118,7 @@ public class DissolutionChamberCategory implements IRecipeCategory<DissolutionCh
             builder.addSlot(RecipeIngredientRole.OUTPUT, 119, 16).addIngredient(VanillaTypes.ITEM_STACK, stack);
         }
         if (recipe.getOutputFluid() != null && !recipe.getOutputFluid().isEmpty()) {
-            com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 139 + 3, 14 + 3).setFluidRenderer(1000, false, 12, 50).setOverlay(bigTank, 0, 0), recipe.getOutputFluid().get());
+            com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 139 + 3, 14 + 3).setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(1000), false, 12, 50).setOverlay(bigTank, 0, 0), recipe.getOutputFluid().get());
         }
     }
 

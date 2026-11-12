@@ -100,7 +100,7 @@ public class FluidExtractorCategory implements IRecipeCategory<FluidExtractorRec
         if (!out.isEmpty()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, 27, 34).addIngredient(VanillaTypes.ITEM_STACK, out).setBackground(guiHelper.getSlotDrawable(), -1, -1);
         }
-        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(20, false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getOutput());
+        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 57, 1).setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(20), false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getOutput());
 
     }
 

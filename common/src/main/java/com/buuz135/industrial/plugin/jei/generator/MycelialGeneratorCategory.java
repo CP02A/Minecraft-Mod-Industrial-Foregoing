@@ -114,7 +114,7 @@ public class MycelialGeneratorCategory implements IRecipeCategory<MycelialGenera
                         .addItemStacks(recipe.getInputItems().get(i).stream().map(ingredient -> Arrays.asList(IFIngredients.getItems(ingredient))).flatMap(Collection::stream).collect(Collectors.toList()));
             } else if (input == IMycelialGeneratorType.Input.TANK) {
                 com.buuz135.industrial.plugin.jei.JEIFluids.addAll(builder.addSlot(RecipeIngredientRole.INPUT, 20 * i + 3, 3 + Minecraft.getInstance().font.lineHeight / 2)
-                        .setFluidRenderer(1000, false, 12, 13)
+                        .setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(1000), false, 12, 13)
                         .setOverlay(smallTank, 0, 0)
                         , recipe.getFluidItems().get(i));
             }

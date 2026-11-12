@@ -98,9 +98,9 @@ public class OreWasherCategory implements IRecipeCategory<OreFluidEntryRaw> {
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, OreFluidEntryRaw recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 1, 16).addIngredients(IFIngredients.of(recipe.getOre()));
-        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.INPUT, 47, 1).setFluidRenderer(1000, false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getInput());
+        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.INPUT, 47, 1).setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(1000), false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getInput());
 
-        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 99, 1).setFluidRenderer(1000, false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getOutput());
+        com.buuz135.industrial.plugin.jei.JEIFluids.add(builder.addSlot(RecipeIngredientRole.OUTPUT, 99, 1).setFluidRenderer(com.buuz135.industrial.plugin.jei.JEIFluids.amount(1000), false, 12, 48).setOverlay(tankOverlay, 0, 0), recipe.getOutput());
     }
 
     @Override
