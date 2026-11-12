@@ -1,0 +1,21 @@
+{
+    "schemaVersion": 1,
+    "id": "industrialforegoing_client_gametest",
+    "version": "1.0.0",
+    "name": "Industrial Foregoing Client Game Tests",
+    "description": "Dev-only UI tests of the Fabric port, only loaded by the clientGametest run. Not part of the released jar.",
+    "license": "MIT",
+    "environment": "client",
+    "entrypoints": {
+        "fabric-client-gametest": [
+            "com.buuz135.industrial.fabric.clientgametest.ModelsClientGameTest",
+            "com.buuz135.industrial.fabric.clientgametest.ShowcaseClientGameTest",
+            "com.buuz135.industrial.fabric.clientgametest.MachineClientGameTest",
+            "com.buuz135.industrial.fabric.clientgametest.ConveyorClientGameTest"
+        ]
+    },
+    "depends": {
+        "industrialforegoing": "*",
+        "fabric-client-gametest-api-v1": "*"
+    }
+}

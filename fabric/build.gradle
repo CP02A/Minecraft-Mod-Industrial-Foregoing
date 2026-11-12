@@ -46,10 +46,18 @@ dependencies {
     localRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
 }
 
-// Game tests live in their own source set and test mod (industrialforegoing_gametest), so they stay out of the
-// released jar. They run with `gradlew :fabric:runGametest`.
+// Tests live in their own source sets and test mods, so they never end up in the released jar:
+// - gametest: headless server game tests of the mechanics and transfer bridges (`gradlew :fabric:runGametest`),
+//   fast and safe to run on CI
+// - clientGametest: UI tests that open the real game window, play with real input and take screenshots
+//   (`gradlew :fabric:runClientGametest`, optionally `-PclientTests=models,machine` to run only some of them).
+//   They need a display, so they aren't part of build/check
 sourceSets {
     gametest {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+    clientGametest {
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
         runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
     }
@@ -64,6 +72,9 @@ loom {
         }
         "${mod_id}_gametest" {
             sourceSet sourceSets.gametest
+        }
+        "${mod_id}_client_gametest" {
+            sourceSet sourceSets.clientGametest
         }
     }
     runs {
@@ -87,7 +98,22 @@ loom {
             vmArg('-Dfabric-api.gametest')
             runDir('runs/gametest')
         }
+        // Opens the game window, runs the UI tests and exits. Screenshots go to runs/clientGametest/screenshots.
+        clientGametest {
+            client()
+            source(sourceSets.clientGametest)
+            setConfigName('Fabric Client Game Test')
+            vmArg('-Dfabric.client.gametest')
+            // Comma separated test names (models, showcase, machine, conveyor); empty runs all of them
+            vmArg("-Dindustrialforegoing.clientTests=${project.findProperty('clientTests') ?: ''}")
+            runDir('runs/clientGametest')
+        }
     }
+}
+
+// Every UI test run starts with an empty screenshot folder, so old screenshots don't mix with the new ones
+tasks.matching { it.name == 'runClientGametest' }.configureEach {
+    doFirst { delete(file('runs/clientGametest/screenshots')) }
 }
 
 // Isolation check (docs/Isolation-rules.md): the jar must not contain classes outside IF's own packages, so no
