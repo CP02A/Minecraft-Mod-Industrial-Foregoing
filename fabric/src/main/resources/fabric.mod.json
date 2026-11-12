@@ -1,0 +1,43 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${version}",
+    "name": "${mod_name}",
+    "description": "${description}",
+    "authors": [
+        "${mod_author}"
+    ],
+    "contact": {
+        "sources": "https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing",
+        "issues": "https://github.com/InnovativeOnlineIndustries/Industrial-Foregoing/issues"
+    },
+    "license": "${license}",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "com.buuz135.industrial.fabric.IndustrialForegoingFabric"
+        ],
+        "client": [
+            "com.buuz135.industrial.fabric.IndustrialForegoingFabricClient"
+        ],
+        "jei_mod_plugin": [
+            "com.buuz135.industrial.plugin.jei.JEICustomPlugin"
+        ]
+    },
+    "mixins": [
+        "META-INF/industrialforegoing.mixins.json",
+        "industrialforegoing.fabric.mixins.json"
+    ],
+    "accessWidener": "industrialforegoing.accesswidener",
+    "depends": {
+        "fabricloader": ">=${fabric_loader_version}",
+        "fabric-api": "*",
+        "forgeconfigapiport": "*",
+        "titanium": "*",
+        "minecraft": "~${minecraft_version}",
+        "java": ">=${java_version}"
+    },
+    "suggests": {
+        "jei": "*"
+    }
+}

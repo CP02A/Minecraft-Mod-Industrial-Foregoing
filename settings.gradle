@@ -28,4 +28,5 @@ plugins {
 rootProject.name = 'industrial-foregoing'
 includeBuild('build-logic')
 include('common')
+include('fabric')
 include('neoforge')
