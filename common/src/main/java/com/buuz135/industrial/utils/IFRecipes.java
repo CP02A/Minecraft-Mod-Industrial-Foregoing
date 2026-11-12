@@ -43,7 +43,7 @@ import java.util.function.Supplier;
 public final class IFRecipes {
 
     private static final List<Supplier<? extends RecipeType<?>>> SYNCED_TYPES = new ArrayList<>();
-    private static RecipeMap clientRecipes = RecipeMap.EMPTY;
+    private static java.util.function.Function<RecipeType<?>, java.util.Collection<? extends RecipeHolder<?>>> clientRecipes = type -> List.of();
 
     private IFRecipes() {
     }
@@ -68,13 +68,26 @@ public final class IFRecipes {
         return SYNCED_TYPES.stream().<RecipeType<?>>map(Supplier::get).toList();
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void setClientRecipes(RecipeMap map) {
-        clientRecipes = map;
+        clientRecipes = type -> map.byType((RecipeType) type);
+    }
+
+    /**
+     * Sets the recipes the client received, for platforms that don't give a {@link RecipeMap}.
+     */
+    public static void setClientRecipes(java.util.Collection<? extends RecipeHolder<?>> recipes) {
+        com.google.common.collect.ImmutableMultimap.Builder<RecipeType<?>, RecipeHolder<?>> byType = com.google.common.collect.ImmutableMultimap.builder();
+        recipes.forEach(holder -> byType.put(holder.value().getType(), holder));
+        var map = byType.build();
+        clientRecipes = map::get;
     }
 
     public static <T extends Recipe<?>> List<RecipeHolder<T>> getRecipeHolders(Level level, RecipeType<T> type) {
-        RecipeMap map = level != null && level.recipeAccess() instanceof RecipeManager manager ? manager.recipes : clientRecipes;
-        return new ArrayList<>(map.byType((RecipeType) type));
+        if (level != null && level.recipeAccess() instanceof RecipeManager manager) {
+            return new ArrayList<>(manager.recipes.byType((RecipeType) type));
+        }
+        return new ArrayList<>((java.util.Collection<RecipeHolder<T>>) clientRecipes.apply(type));
     }
 
     public static <T extends Recipe<?>> List<T> getRecipes(Level level, RecipeType<T> type) {
