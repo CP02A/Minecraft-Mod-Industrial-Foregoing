@@ -7,7 +7,6 @@ import com.buuz135.industrial.plugin.jei.StoneWorkWrapper;
 import com.buuz135.industrial.plugin.jei.category.BioReactorRecipeCategory;
 import com.buuz135.industrial.recipe.StoneWorkGenerateRecipe;
 import com.hrznstudio.titanium.util.RecipeUtil;
-import net.minecraft.client.Minecraft;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +27,7 @@ public class RecipeViewerHelper {
     }
 
     public static ItemStack getStoneWorkOutputFrom(ItemStack stack, MaterialStoneWorkFactoryTile.StoneWorkAction mode) {
-        return mode.getWork().apply(Minecraft.getInstance().level, stack.copyWithCount(9));
+        return mode.getWork().apply(com.buuz135.industrial.proxy.client.ClientAccess.level(), stack.copyWithCount(9));
     }
 
     public static ItemStack getStoneWorkOutputFrom(ItemStack stack, List<MaterialStoneWorkFactoryTile.StoneWorkAction> modes) {
@@ -57,7 +56,7 @@ public class RecipeViewerHelper {
 
     public static List<StoneWorkWrapper> getStoneWork() {
         List<StoneWorkWrapper> perfectStoneWorkWrappers = new ArrayList<>();
-        for (StoneWorkGenerateRecipe generatorRecipe : com.buuz135.industrial.utils.IFRecipes.getRecipes(Minecraft.getInstance().level, (RecipeType<StoneWorkGenerateRecipe>) ModuleCore.STONEWORK_GENERATE_TYPE.get())) {
+        for (StoneWorkGenerateRecipe generatorRecipe : com.buuz135.industrial.utils.IFRecipes.getRecipes(com.buuz135.industrial.proxy.client.ClientAccess.level(), (RecipeType<StoneWorkGenerateRecipe>) ModuleCore.STONEWORK_GENERATE_TYPE.get())) {
             List<StoneWorkWrapper> wrappers = findAllStoneWorkOutputs(generatorRecipe.getOutputStack(), new ArrayList<>());
             for (StoneWorkWrapper workWrapper : new ArrayList<>(wrappers)) {
                 if (perfectStoneWorkWrappers.stream().noneMatch(stoneWorkWrapper -> ItemStack.isSameItem(workWrapper.output(), stoneWorkWrapper.output()))) {

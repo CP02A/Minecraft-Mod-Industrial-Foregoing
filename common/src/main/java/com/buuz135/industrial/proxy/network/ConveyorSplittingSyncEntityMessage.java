@@ -26,7 +26,6 @@ import com.buuz135.industrial.api.conveyor.ConveyorUpgrade;
 import com.buuz135.industrial.block.transportstorage.conveyor.ConveyorSplittingUpgrade;
 import com.buuz135.industrial.block.transportstorage.tile.ConveyorTile;
 import com.hrznstudio.titanium.network.Message;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -54,7 +53,7 @@ public class ConveyorSplittingSyncEntityMessage extends Message {
     @Override
     public void handleClientMessage(MessageContext context) {
         context.enqueueWork(() -> {
-            BlockEntity entity = Minecraft.getInstance().player.level().getBlockEntity(pos);
+            BlockEntity entity = com.buuz135.industrial.proxy.client.ClientAccess.level().getBlockEntity(pos);
             Direction facingDirection = Direction.byName(facingCurrent);
             if (entity instanceof ConveyorTile) {
                 if (((ConveyorTile) entity).hasUpgrade(facingDirection)) {

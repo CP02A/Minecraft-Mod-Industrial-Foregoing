@@ -23,7 +23,6 @@
 package com.buuz135.industrial.utils;
 
 import com.buuz135.industrial.utils.TransferCompat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -60,10 +59,8 @@ public class ItemStackUtils {
 
 
     public static int getColor(ItemStack stack) {
-        var renderState = new net.minecraft.client.renderer.item.ItemStackRenderState();
-        Minecraft.getInstance().getItemModelResolver().updateForTopItem(renderState, stack, net.minecraft.world.item.ItemDisplayContext.GUI, Minecraft.getInstance().level, Minecraft.getInstance().player, 0);
-        var particle = renderState.pickParticleMaterial(net.minecraft.util.RandomSource.create(0));
-        return particle == null ? -1 : ColorUtils.getColorFrom(particle.sprite());
+        // Client only
+        return com.buuz135.industrial.proxy.client.ClientAccess.itemColor(stack);
     }
 
 }
