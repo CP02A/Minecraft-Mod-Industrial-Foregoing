@@ -24,15 +24,21 @@ package com.buuz135.industrial.proxy.client;
 
 import com.buuz135.industrial.IndustrialForegoing;
 import com.buuz135.industrial.item.infinity.OneThreeFiveHandler;
+import com.buuz135.industrial.proxy.client.particle.ParticleVex;
 import com.buuz135.industrial.proxy.network.BackpackOpenMessage;
 import com.buuz135.industrial.utils.Reference;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Calendar;
 import java.util.List;
@@ -50,10 +56,26 @@ public final class IFClientHooks {
     }
 
     public static void onClientTickPost() {
-        OneThreeFiveHandler.onClientTick();
+        tickSpecialParticles();
         if (OPEN_BACKPACK.consumeClick()) {
             IndustrialForegoing.NETWORK.sendToServer(new BackpackOpenMessage(Minecraft.getInstance().hasControlDown()));
         }
+    }
+
+    /**
+     * Shows the vex particles around the special entities and the players with a special infinity tool.
+     */
+    private static void tickSpecialParticles() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null && minecraft.player.level() != null && !minecraft.isPaused() && minecraft.player.level().getGameTime() % 5 == 0) {
+            BlockPos pos = minecraft.player.blockPosition();
+            AABB area = new AABB(Vec3.atCenterOf(pos.offset(32, 32, 32)), Vec3.atCenterOf(pos.offset(-32, -32, -32)));
+            minecraft.player.level().getEntitiesOfClass(LivingEntity.class, area, OneThreeFiveHandler::isSpecial)
+                    .forEach(living -> minecraft.particleEngine.add(new ParticleVex(living)));
+            minecraft.player.level().getEntitiesOfClass(Player.class, area, player -> OneThreeFiveHandler.SPECIAL_ENTITIES.containsKey(player.getUUID()))
+                    .forEach(living -> minecraft.particleEngine.add(new ParticleVex(living)));
+        }
+        OneThreeFiveHandler.removeExpired();
     }
 
     public static void onItemTooltip(ItemStack stack, List<Component> tooltip) {
