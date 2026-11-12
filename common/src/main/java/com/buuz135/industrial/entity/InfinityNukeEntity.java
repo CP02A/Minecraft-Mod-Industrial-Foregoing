@@ -23,12 +23,9 @@ package com.buuz135.industrial.entity;
 
 import com.buuz135.industrial.item.infinity.item.ItemInfinityNuke;
 import com.buuz135.industrial.module.ModuleTool;
-import com.buuz135.industrial.proxy.client.sound.TickeableSound;
 import com.buuz135.industrial.utils.IFAttachments;
 import com.buuz135.industrial.utils.explosion.ExplosionTickHandler;
 import com.buuz135.industrial.utils.explosion.ProcessExplosion;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -62,8 +59,8 @@ public class InfinityNukeEntity extends Entity {
     private int radius = 1;
     private int ticksExploding = 1;
     private ProcessExplosion explosionHelper;
-    private TickeableSound chargingSound;
-    private TickeableSound explodingSound;
+    // Client only: the sound state, see NukeClientSounds
+    private Object clientSounds;
 
     public InfinityNukeEntity(EntityType<? extends InfinityNukeEntity> entityTypeIn, Level worldIn) {
         super(entityTypeIn, worldIn);
@@ -114,18 +111,7 @@ public class InfinityNukeEntity extends Entity {
     }
 
     private void tickClient() {
-        if (chargingSound == null && this.getEntityData().get(EXPLODING)) {
-            Minecraft.getInstance().getSoundManager().play(chargingSound = new TickeableSound(this.level(), this.blockPosition(), ModuleTool.NUKE_CHARGING.get(), getRadius(), 10, this.level().getRandom()));
-        }
-        if (chargingSound != null) {
-            chargingSound.setDistance(getRadius());
-            chargingSound.increase();
-            if (!Minecraft.getInstance().getSoundManager().isActive(chargingSound) && explodingSound == null) {
-                explodingSound = new TickeableSound(this.level(), this.blockPosition(), ModuleTool.NUKE_EXPLOSION.get(), getRadius(), 10, this.level().getRandom());
-                explodingSound.setPitch(1);
-                Minecraft.getInstance().getSoundManager().play(explodingSound);
-            }
-        }
+        clientSounds = com.buuz135.industrial.proxy.client.sound.NukeClientSounds.tick(this, clientSounds);
     }
 
 
@@ -185,7 +171,7 @@ public class InfinityNukeEntity extends Entity {
     }
 
     private void arm() {
-        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(ModuleTool.NUKE_ARMING.get(), SoundSource.BLOCKS, 1, 1, Minecraft.getInstance().level.getRandom(), this.blockPosition()));
+        com.buuz135.industrial.proxy.client.sound.NukeClientSounds.playArming(this);
     }
 
     @Override
