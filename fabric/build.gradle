@@ -77,6 +77,29 @@ loom {
     }
 }
 
+// Isolation check (docs/Isolation-rules.md): the jar must not contain classes outside IF's own packages, so no
+// other mod's copy of a class can be replaced by ours or replace ours. Libraries bundled on purpose go in as nested
+// jars (META-INF/jars/), which are not checked here.
+def checkJarPackages = tasks.register('checkJarPackages') {
+    def jarFile = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    inputs.file(jarFile)
+    doLast {
+        def allowed = ['com/buuz135/industrial/']
+        def foreign = []
+        new java.util.zip.ZipFile(jarFile.get().asFile).withCloseable { zip ->
+            zip.entries().each { entry ->
+                if (entry.name.endsWith('.class') && !entry.name.startsWith('META-INF/') && !allowed.any { entry.name.startsWith(it) }) {
+                    foreign << entry.name
+                }
+            }
+        }
+        if (!foreign.isEmpty()) {
+            throw new GradleException("The Fabric jar contains classes outside IF's packages ${allowed}:\n  " + foreign.join('\n  '))
+        }
+    }
+}
+tasks.named('check') { dependsOn(checkJarPackages) }
+
 tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
     apiToken = System.env['CURSE_API']
 
