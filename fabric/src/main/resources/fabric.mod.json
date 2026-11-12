@@ -37,6 +37,9 @@
         "minecraft": "~${minecraft_version}",
         "java": ">=${java_version}"
     },
+    "breaks": {
+        "connector": "*"
+    },
     "suggests": {
         "jei": "*"
     }
