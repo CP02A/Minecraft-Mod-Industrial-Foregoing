@@ -6,3 +6,37 @@ plugins {
     id 'com.modrinth.minotaur' version '2.9.0' apply false
     id 'net.darkhax.curseforgegradle' version '1.3.33' apply false
 }
+
+// Standard commands, the same in every port (run from the repository root):
+//   gradlew uiTest      - Fabric UI tests: opens the game window and plays the client game tests (-PclientTests=a,b
+//                         runs only some of them). Real keyboard/mouse input is ignored, the mouse is never captured
+//                         and sound is off, so the PC can be used meanwhile.
+//   gradlew nonUiTest   - every test that needs no window: headless Fabric and NeoForge game tests and all `check`
+//                         verifications. JUnit XML reports go to */build/test-results/.
+//   gradlew buildFabric - the release Fabric jar, copied to build/dist/fabric/
+//   gradlew buildForge  - the release NeoForge jar, copied to build/dist/neoforge/
+tasks.register('uiTest') {
+    group = 'standard'
+    description = 'Runs the Fabric UI tests (opens the game window; no real input, no mouse capture, no sound).'
+    dependsOn(':fabric:runClientGametest')
+}
+
+tasks.register('nonUiTest') {
+    group = 'standard'
+    description = 'Runs every test that needs no game window: headless game tests (Fabric and NeoForge) and checks.'
+    dependsOn(':common:check', ':fabric:check', ':neoforge:check', ':fabric:runGametest', ':neoforge:runGameTestServer')
+}
+
+tasks.register('buildFabric', Sync) {
+    group = 'standard'
+    description = 'Builds the release Fabric jar into build/dist/fabric/.'
+    from { project(':fabric').tasks.named('jar') }
+    into(layout.buildDirectory.dir('dist/fabric'))
+}
+
+tasks.register('buildForge', Sync) {
+    group = 'standard'
+    description = 'Builds the release NeoForge jar into build/dist/neoforge/.'
+    from { project(':neoforge').tasks.named('jar') }
+    into(layout.buildDirectory.dir('dist/neoforge'))
+}

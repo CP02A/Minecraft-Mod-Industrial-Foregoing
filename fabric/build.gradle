@@ -32,6 +32,11 @@ processResources {
     }
 }
 
+// Same for the sources jar: the Fabric sources come first, so the common duplicates are dropped
+tasks.named('sourcesJar', Jar) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
 dependencies {
     minecraft("com.mojang:minecraft:${minecraft_version}")
     implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
@@ -96,19 +101,34 @@ loom {
             source(sourceSets.gametest)
             setConfigName('Fabric Game Test Server')
             vmArg('-Dfabric-api.gametest')
+            // JUnit XML report, picked up by CI (Jenkins) together with the other test results
+            vmArg("-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('test-results/gametest/TEST-fabric-gametest.xml').get().asFile}")
             runDir('runs/gametest')
         }
         // Opens the game window, runs the UI tests and exits. Screenshots go to runs/clientGametest/screenshots.
+        // Fabric's client gametest API ignores real keyboard/mouse input, focus changes and resizes of the window
+        // while it runs, so using the PC meanwhile doesn't disturb the tests.
         clientGametest {
             client()
             source(sourceSets.clientGametest)
             setConfigName('Fabric Client Game Test')
             vmArg('-Dfabric.client.gametest')
-            // Comma separated test names (models, showcase, machine, conveyor); empty runs all of them
+            // Comma separated test names (models, showcase, machine, conveyor, infinity, transporter); empty runs all
+            // of them
             vmArg("-Dindustrialforegoing.clientTests=${project.findProperty('clientTests') ?: ''}")
             runDir('runs/clientGametest')
+            // Don't take the keyboard focus from whatever the user is doing when the window opens, and never capture
+            // the mouse. Sound and the remaining mouse grab are switched off by the test mod's own mixins
+            // (industrialforegoing_client_gametest.mixins.json).
+            environmentVariable('SDL_WINDOW_ACTIVATE_WHEN_SHOWN', '0')
+            environmentVariable('SDL_MOUSE_AUTO_CAPTURE', '0')
         }
     }
+}
+
+// The game test report is written by the game, which doesn't create its folder
+tasks.matching { it.name == 'runGametest' }.configureEach {
+    doFirst { mkdir(layout.buildDirectory.dir('test-results/gametest')) }
 }
 
 // Every UI test run starts with an empty screenshot folder, so old screenshots don't mix with the new ones

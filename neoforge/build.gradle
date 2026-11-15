@@ -30,6 +30,8 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // JUnit XML report, picked up by CI (Jenkins) together with the other test results
+            programArguments.addAll '--report', this.layout.buildDirectory.file('test-results/gameTestServer/TEST-neoforge-gametest.xml').get().asFile.absolutePath
             gameDirectory = this.mkdir(this.file('runs/gametest'))
         }
         // IF's model/item-definition providers are client side, so generate with the client data run. The output is
@@ -45,6 +47,11 @@ neoForge {
             sourceSet sourceSets.main
         }
     }
+}
+
+// The game test report is written by the game, which doesn't create its folder
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { mkdir(layout.buildDirectory.dir('test-results/gameTestServer')) }
 }
 
 // Fabric doesn't read NeoForge's "neoforge:conditions": after the data run, each generated file with conditions also

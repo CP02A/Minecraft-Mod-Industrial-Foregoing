@@ -11,9 +11,14 @@
             "com.buuz135.industrial.fabric.clientgametest.ModelsClientGameTest",
             "com.buuz135.industrial.fabric.clientgametest.ShowcaseClientGameTest",
             "com.buuz135.industrial.fabric.clientgametest.MachineClientGameTest",
-            "com.buuz135.industrial.fabric.clientgametest.ConveyorClientGameTest"
+            "com.buuz135.industrial.fabric.clientgametest.ConveyorClientGameTest",
+            "com.buuz135.industrial.fabric.clientgametest.InfinityToolsClientGameTest",
+            "com.buuz135.industrial.fabric.clientgametest.TransporterClientGameTest"
         ]
     },
+    "mixins": [
+        "industrialforegoing_client_gametest.mixins.json"
+    ],
     "depends": {
         "industrialforegoing": "*",
         "fabric-client-gametest-api-v1": "*"

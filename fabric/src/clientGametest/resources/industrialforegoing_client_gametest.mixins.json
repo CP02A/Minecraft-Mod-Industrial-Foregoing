@@ -1,0 +1,13 @@
+{
+  "package": "com.buuz135.industrial.fabric.clientgametest.mixin",
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SoundEngineMixin",
+    "WindowMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
