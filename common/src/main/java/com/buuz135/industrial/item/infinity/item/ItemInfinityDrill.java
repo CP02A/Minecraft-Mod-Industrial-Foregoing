@@ -53,9 +53,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import com.hrznstudio.titanium.fluid.TitaniumFluidStack;
 import org.apache.commons.lang3.tuple.Pair;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -83,10 +86,8 @@ public class ItemInfinityDrill extends ItemInfinity implements com.buuz135.indus
     @Override
     public boolean mineBlock(ItemStack stack, Level worldIn, BlockState state, BlockPos pos, LivingEntity entityLiving) {
         if (entityLiving instanceof Player) {
-            HitResult rayTraceResult = RayTraceUtils.rayTraceSimple(worldIn, entityLiving, 16, 0);
-            if (rayTraceResult.getType() == HitResult.Type.BLOCK) {
-                BlockHitResult blockResult = (BlockHitResult) rayTraceResult;
-                Direction facing = blockResult.getDirection();
+            Direction facing = getMinedFace(worldIn, entityLiving, state, pos);
+            if (facing != null) {
                 InfinityTier currentTier = getSelectedTier(stack);
                 Pair<BlockPos, BlockPos> area = getArea(pos, facing, currentTier, true);
                 List<ItemStack> totalDrops = new ArrayList<>();
@@ -127,6 +128,22 @@ public class ItemInfinityDrill extends ItemInfinity implements com.buuz135.indus
             }
         }
         return super.mineBlock(stack, worldIn, state, pos, entityLiving);
+    }
+
+    /**
+     * The face of the mined block the player looks at. NeoForge calls {@link #mineBlock} before the block is removed,
+     * vanilla (and so Fabric) after: a ray trace through the world would miss the already removed block on Fabric and
+     * only mine 1 block. Tracing against the shape of the mined state works on both.
+     */
+    @Nullable
+    private static Direction getMinedFace(Level level, LivingEntity entity, BlockState state, BlockPos pos) {
+        Vec3 eye = entity.getEyePosition();
+        Vec3 end = eye.add(entity.getViewVector(1).scale(16));
+        BlockHitResult hit = state.getShape(level, pos).clip(eye, end, pos);
+        if (hit == null) hit = Shapes.block().clip(eye, end, pos);
+        if (hit != null) return hit.getDirection();
+        HitResult result = RayTraceUtils.rayTraceSimple(level, entity, 16, 0);
+        return result instanceof BlockHitResult blockResult && result.getType() == HitResult.Type.BLOCK ? blockResult.getDirection() : null;
     }
 
     @Override

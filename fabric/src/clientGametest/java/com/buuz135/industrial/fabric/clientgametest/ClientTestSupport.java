@@ -25,6 +25,9 @@ package com.buuz135.industrial.fabric.clientgametest;
 import com.buuz135.industrial.utils.Reference;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,7 +36,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
@@ -99,6 +104,30 @@ final class ClientTestSupport {
         return count;
     }
 
+    /**
+     * Puts the stack into the first hotbar slot and selects that slot with the hotbar key, like a player.
+     */
+    static void holdInMainHand(ClientGameTestContext context, TestSingleplayerContext world, ItemStack stack) {
+        world.getServer().runOnServer(server -> player(server).getInventory().setItem(0, stack));
+        context.getInput().pressKey(options -> options.keyHotbarSlots[0]);
+        context.waitFor(client -> client.player != null && client.player.getInventory().getSelectedSlot() == 0
+                && client.player.getMainHandItem().is(stack.getItem()));
+    }
+
+    /**
+     * Turns the camera so the crosshair points at the given point, for aiming at a specific face of a block.
+     */
+    static void lookAtPoint(ClientGameTestContext context, Vec3 target) {
+        Vec3 eye = context.computeOnClient(client -> client.player.getEyePosition());
+        double dx = target.x - eye.x;
+        double dy = target.y - eye.y;
+        double dz = target.z - eye.z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        context.getInput().lookAt(yaw, pitch);
+        context.waitTick();
+    }
+
     // ------------------------------------------------------------------ real mouse input in container screens
 
     /**
@@ -115,6 +144,24 @@ final class ClientTestSupport {
         double scale = context.computeOnClient(client -> (double) client.getWindow().getScreenWidth() / client.getWindow().getGuiScaledWidth());
         context.getInput().setCursorPos(guiPos[0] * scale, guiPos[1] * scale);
         context.getInput().pressMouse(button);
+        context.waitTick();
+    }
+
+    /**
+     * Shift-clicks the slot through the screen's own click handling. The test input always sends mouse clicks without
+     * modifiers, and container screens take shift from the click event, so a held shift key doesn't make a quick move.
+     */
+    static void shiftClickSlot(ClientGameTestContext context, int slotIndex) {
+        context.runOnClient(client -> {
+            if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
+                throw new AssertionError("Expected a container screen to be open, found " + client.gui.screen());
+            }
+            Slot slot = screen.getMenu().getSlot(slotIndex);
+            MouseButtonEvent event = new MouseButtonEvent(intField(screen, "leftPos") + slot.x + 8, intField(screen, "topPos") + slot.y + 8,
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT));
+            screen.mouseClicked(event, false);
+            screen.mouseReleased(event);
+        });
         context.waitTick();
     }
 

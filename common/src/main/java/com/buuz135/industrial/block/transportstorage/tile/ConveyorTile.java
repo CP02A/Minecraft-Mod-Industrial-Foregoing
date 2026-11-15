@@ -193,6 +193,15 @@ public class ConveyorTile extends ActiveTile<ConveyorTile> implements IBlockCont
         markForUpdate();
     }
 
+    /**
+     * Titanium's update packet only carries its own synced fields, and this tile keeps its state in IFData: the full
+     * update tag is sent instead, so other players see the changes (as in 1.21).
+     */
+    @Override
+    public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
     // 26.1 bridge: block entities persist through ValueOutput/ValueInput. The existing CompoundTag logic is kept
     // in save/loadLegacy and stored as one nested compound.
     @Override

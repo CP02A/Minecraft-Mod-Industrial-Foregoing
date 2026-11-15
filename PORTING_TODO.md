@@ -19,9 +19,11 @@ Branch: `26.3`. Goal (from the user): update the mod to Minecraft 26.3, then mak
   resources and models with no IF errors. NeoForge still passes `runGameTestServer` and its client loads. Tests
   (see `docs/Isolation-rules.md` for the rules they check):
   - `:fabric:runGametest`: headless game tests of the Fabric Transfer API bridge, both directions (items, fluids).
-  - `:fabric:runClientGametest` (`-PclientTests=models,showcase,machine,conveyor` to pick): UI tests in the real
-    game window with screenshots in `fabric/runs/clientGametest/screenshots`. They cover models of every block and
-    item, every block placed and item shown, the Latex Processing Unit GUI and a conveyor line.
+  - `:fabric:runClientGametest` (`-PclientTests=models,showcase,machine,conveyor,infinity,transporter` to pick): UI
+    tests in the real game window with screenshots in `fabric/runs/clientGametest/screenshots`. They cover models of
+    every block and item, every block placed and item shown, the Latex Processing Unit GUI, a conveyor line, the
+    infinity drill/saw/backpack and an item transporter (the transporter test also checks that clients get the
+    transporter state through block updates).
   - `:fabric:check` fails if the jar contains classes outside `com.buuz135.industrial`.
   Energy is not bridged to Team Reborn Energy yet: that needs the bridge in Titanium (in progress there); then add
   energy game tests. See "Step 3 — Fabric" for what is done and what is left.
